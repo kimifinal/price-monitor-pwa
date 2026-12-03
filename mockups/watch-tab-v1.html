@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>追蹤 / 手動追蹤清單 v2（走勢摺疊 + 查看 / 調整目標 / 取消追蹤）</title>
+  <style>
+    /* ============================================================
+     * warm mobile token scope (single source of truth for this tab)
+     * 色/間距/字級 全走 :root token；元件內禁止硬編 hex。
+     * Phase-1 OKLCH-ready: white=1/0/0、green(H≈142)、blue(H≈264)
+     * 經 sRGB→OKLab 正解換算，CI 守衛 validation 通過。
+     * 新增 --m-on-ink (#fff) 取代元件內硬編 #fff（token-first）。
+     * ============================================================ */
+    :root {
+      --m-bg:        #f4efe9;
+      --m-card:      #ffffff;
+      --m-soft:      #fbf5ec;
+      --m-nav-bg:    #ffffff;
+      --m-ink:       #2b2622;
+      --m-ink-2:     #5f5850;
+      --m-muted:     #8a8378;
+      --m-hairline:  #ece5db;
+      --m-brand:     #c8102e;
+      --m-brand-ink: #ffffff;
+      --m-on-ink:    #ffffff;        /* 置於深色 ink 面上的前景色（取代硬編 #fff） */
+      --m-price:     #e5342a;
+      --m-good:      #2e8b57;
+      --m-warm:      #f6b24a;
+      --m-chip-bg:   #ffffff;
+      --m-chip-ink:  #5f5850;
+      --m-save-bg:   #fdeaea;
+      --m-save-ink:  #c8102e;
+      --m-zhe-bg:    #eaf1ff;
+      --m-zhe-ink:   #2f5bd0;
+      --m-date-bg:   #fff4d6;
+      --m-date-ink:  #9a7b1f;
+      --m-online-bg: #fff3e0;
+      --m-online-ink:#e65100;
+      --m-shadow:    rgba(43, 38, 34, 0.05);
+      --m-shadow-md: rgba(43, 38, 34, 0.10);
+      /* semantic 3-state (到價 / 接近 / 未達) — watch tab 用這三色 */
+      --m-hit-bg:    #e7f2ec;
+      --m-hit-ink:   #1f6e45;
+      --m-hit-line:  #2e8b57;
+      --m-near-bg:   #fff3e0;
+      --m-near-ink:  #b06d10;
+      --m-near-line: #d9820f;
+      --m-miss-bg:   #f4efe9;
+      --m-miss-ink:  #8a8378;
+      --m-miss-line: #b3aa9c;
+      --m-target:    #c8102e;
+      /* spacing */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+      /* radius */
+      --radius:     10px;
+      --radius-lg:  16px;
+      --radius-xl:  24px;
+      --radius-pill: 999px;
+      /* type */
+      --font-sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono:  "SF Mono", "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--m-bg);
+      color: var(--m-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    /* --- stacked screens for PNG render --- */
+    .home {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--m-bg);
+      border: 1px solid var(--m-hairline);
+      overflow-x: hidden;
+    }
+    .home + .home { border-top: none; }
+    .screen-label {
+      display: flex; align-items: center; gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-4);
+      font-size: 0.72rem; font-weight: 600; color: var(--m-ink-2);
+      background: var(--m-soft); border-bottom: 1px solid var(--m-hairline);
+      font-family: var(--font-sans);
+    }
+    .screen-label .tag {
+      background: var(--m-brand); color: var(--m-brand-ink);
+      padding: 1px 7px; border-radius: var(--radius-pill);
+      font-size: 0.64rem; font-weight: 700;
+    }
+    .home-body { min-height: 760px; }
+
+    /* --- shared appbar --- */
+    .appbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; gap: var(--sp-2);
+      padding: var(--sp-3) var(--sp-4);
+      padding-top: max(var(--sp-3), env(safe-area-inset-top, 0px));
+      background: var(--m-nav-bg);
+      border-bottom: 1px solid var(--m-hairline);
+    }
+    .icon-btn {
+      width: 44px; height: 44px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; background: none; color: var(--m-ink-2);
+      cursor: pointer; border-radius: var(--radius);
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: var(--m-soft); }
+    .icon-btn:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .ic { width: 20px; height: 20px; display: block; }
+    .appbar-title {
+      flex: 1; text-align: center;
+      font-size: 1.05rem; font-weight: 700; color: var(--m-ink);
+    }
+    .appbar-title small { font-size: 0.7rem; color: var(--m-muted); font-weight: 500; display: block; }
+
+    /* --- watch header: title + alert banner --- */
+    .watch-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-4) var(--sp-4) var(--sp-2);
+    }
+    .watch-title { font-size: 1.35rem; font-weight: 700; color: var(--m-ink); line-height: 1.1; margin: 0; }
+    .watch-sub { font-size: 0.78rem; color: var(--m-muted); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+    .watch-sub b { color: var(--m-brand); font-weight: 700; }
+    .alert-banner {
+      display: flex; align-items: center; gap: var(--sp-3);
+      background: var(--m-hit-bg);
+      border: 1px solid var(--m-hit-line);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-3);
+      margin: 0 var(--sp-4) var(--sp-3);
+    }
+    .alert-ic {
+      width: 40px; height: 40px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--m-card); color: var(--m-good);
+      border-radius: var(--radius);
+    }
+    .alert-ic .ic { width: 22px; height: 22px; }
+    .alert-tx { flex: 1; min-width: 0; }
+    .alert-tx .at { font-size: 0.82rem; font-weight: 700; color: var(--m-hit-ink); }
+    .alert-tx .as { font-size: 0.72rem; color: var(--m-hit-ink); opacity: 0.85; margin-top: 2px; }
+    .alert-cta {
+      flex: 0 0 auto;
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--m-brand); text-decoration: none;
+      border: 1px solid var(--m-brand);
+      background: var(--m-card);
+      padding: 8px 12px; border-radius: var(--radius);
+      white-space: nowrap;
+    }
+    .alert-cta:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+
+    /* --- filter pills (fold dense data) --- */
+    .filterbar {
+      display: flex; gap: var(--sp-2);
+      padding: 0 var(--sp-4) var(--sp-3);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filterbar::-webkit-scrollbar { display: none; }
+    .fchip {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--m-hairline);
+      background: var(--m-chip-bg);
+      font-size: 0.78rem; font-weight: 600; color: var(--m-chip-ink);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .fchip.is-active { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
+    .fchip.is-active .fn { color: var(--m-on-ink); }
+    .fchip:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .fchip .fn { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; }
+
+    /* --- watch item card (NOW vertical: content on top, collapsible trend at bottom) --- */
+    .wlist { padding: 0 var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+    .wcard {
+      background: var(--m-card);
+      border: 1px solid var(--m-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+      box-shadow: 0 1px 3px var(--m-shadow);
+      display: flex; flex-direction: column;
+    }
+    /* 三態 accent 邊 */
+    .wcard.is-hit  { border-left: 3px solid var(--m-hit-line); }
+    .wcard.is-near { border-left: 3px solid var(--m-near-line); }
+    .wcard.is-miss { border-left: 3px solid var(--m-miss-line); }
+
+    .wbody { flex: 1; min-width: 0; }
+
+    /* top row: cat chip + bell + fav */
+    .wtop { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+    .wcat {
+      flex: 1; min-width: 0;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; color: var(--m-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wcat .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--m-muted); flex: 0 0 auto; }
+    .cat-ico { width: 14px; height: 14px; flex: 0 0 auto; opacity: 0.7; }
+    .wicon {
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--m-hairline); border-radius: var(--radius);
+      background: var(--m-card); color: var(--m-ink-2);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .wicon:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .wicon .ic { width: 16px; height: 16px; }
+    .wicon.is-on { color: var(--m-brand); border-color: var(--m-brand); background: var(--m-save-bg); }
+    .wicon.is-on-mute { color: var(--m-muted); border-color: var(--m-hairline); }
+
+    /* name */
+    .wname { font-size: 1rem; font-weight: 700; color: var(--m-ink); line-height: 1.3; margin: 0 0 var(--sp-2); text-wrap: balance; }
+
+    /* price row */
+    .wprice { display: flex; align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+    .wp-now {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 1.5rem; font-weight: 700; line-height: 1;
+    }
+    .wp-now.is-hit { color: var(--m-price); }
+    .wp-now.is-miss { color: var(--m-ink); }
+    .wp-target {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 0.82rem; color: var(--m-muted);
+      display: inline-flex; align-items: baseline; gap: 6px;
+    }
+    .wp-target s { text-decoration-thickness: 1px; opacity: 0.6; }
+    .wp-verdict {
+      margin-left: auto;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: var(--radius-pill);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .v-hit  { background: var(--m-hit-bg);  color: var(--m-hit-ink); }
+    .v-near { background: var(--m-near-bg); color: var(--m-near-ink); }
+    .v-miss { background: var(--m-miss-bg); color: var(--m-miss-ink); }
+
+    /* progress bar */
+    .wprog { margin-bottom: var(--sp-2); }
+    .wprog-track {
+      height: 5px; border-radius: var(--radius-pill);
+      background: var(--m-hairline); overflow: hidden;
+    }
+    .wprog-fill { height: 100%; border-radius: var(--radius-pill); }
+    .f-hit  { background: var(--m-hit-line); }
+    .f-near { background: var(--m-near-line); }
+    .f-miss { background: var(--m-miss-line); }
+    .wprog-label {
+      font-size: 0.7rem; color: var(--m-muted);
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+      display: flex; justify-content: space-between;
+    }
+
+    /* foot: meta + actions */
+    .wfoot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--sp-2);
+      margin-top: var(--sp-3);
+      padding-top: var(--sp-2);
+      border-top: 1px solid var(--m-hairline);
+    }
+    .meta { font-size: 0.72rem; color: var(--m-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .wfoot-actions { display: flex; align-items: center; gap: var(--sp-1); }
+    .wlink {
+      font-size: 0.78rem; font-weight: 600; color: var(--m-ink-2);
+      background: none; border: none; border-bottom: 1px solid transparent;
+      min-height: 36px; padding: 0 8px;
+      cursor: pointer; font-family: var(--font-sans);
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .wlink:hover { border-bottom-color: var(--m-ink-2); }
+    .wlink:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; border-radius: 4px; }
+    
+    .wlink--rm:hover { color: var(--m-brand); }
+
+    /* ---- collapsible price-trend (default folded; card #1 shown expanded) ---- */
+    .wtrend { }
+    .wtrend-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      margin: var(--sp-2) 0 0;
+      padding: var(--sp-2) 0 0;
+      border: none; border-top: 1px solid var(--m-hairline);
+      background: none; cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.78rem; font-weight: 600; color: var(--m-ink-2);
+      transition: transform 0.1s;
+    }
+    .wtrend-toggle:active { transform: scale(0.99); }
+    .wtrend-toggle:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; border-radius: 6px; }
+    .wtrend-toggle-l { display: inline-flex; align-items: center; gap: 6px; }
+    .wtrend-toggle-l .ic { width: 14px; height: 14px; color: var(--m-muted); }
+    .wtrend-chev {
+      width: 16px; height: 16px; color: var(--m-muted);
+      transition: transform 0.22s ease;
+    }
+    .wtrend.open .wtrend-chev { transform: rotate(180deg); }
+    .wtrend.open .wtrend-toggle-l .lbl-fold { display: none; }
+    .wtrend .lbl-open { display: none; }
+    .wtrend.open .lbl-open { display: inline; }
+    .wtrend-panel {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+    .wtrend.open .wtrend-panel { max-height: 160px; }
+    .wtrend-inner { padding-top: var(--sp-2); }
+    .wtrend-chart {
+      width: 100%; height: 54px;
+      border-radius: var(--radius);
+      background: var(--m-soft);
+      border: 1px solid var(--m-hairline);
+      overflow: hidden;
+    }
+    .wtrend-chart svg { display: block; width: 100%; height: 100%; }
+    .wtrend-chart .tk { stroke: var(--m-target); stroke-width: 1; stroke-dasharray: 3 3; }
+    .wtrend-chart .pl { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .wtrend-chart .pl--hit  { stroke: var(--m-hit-line); }
+    .wtrend-chart .pl--near { stroke: var(--m-near-line); }
+    .wtrend-chart .pl--miss { stroke: var(--m-miss-line); }
+    .wtrend-chart .dot--hit  { fill: var(--m-hit-line); }
+    .wtrend-chart .dot--near { fill: var(--m-near-line); }
+    .wtrend-chart .dot--miss { fill: var(--m-miss-line); }
+    .wtrend-cap {
+      display: flex; justify-content: space-between; gap: var(--sp-2);
+      margin-top: 4px;
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 0.62rem; color: var(--m-muted);
+    }
+    .wtrend-cap .cap-r { color: var(--m-ink-2); }
+    .wtrend-cap .cap-r b { color: var(--m-hit-ink); }
+
+    /* ---- note ---- */
+    .note {
+      margin: var(--sp-6) var(--sp-4) 0;
+      padding: var(--sp-3);
+      background: var(--m-soft);
+      border: 1px dashed var(--m-hairline);
+      border-radius: var(--radius);
+      font-size: 0.74rem; line-height: 1.6; color: var(--m-ink-2);
+    }
+    .note code { font-family: var(--font-mono); font-size: 0.72rem; color: var(--m-brand); }
+    .note strong { color: var(--m-ink); }
+
+    /* ---- empty state ---- */
+    .empty {
+      padding: var(--sp-8) var(--sp-6);
+      text-align: center;
+    }
+    .empty-icon {
+      width: 96px; height: 96px;
+      margin: 0 auto var(--sp-4);
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--m-soft);
+      border: 1px solid var(--m-hairline);
+      border-radius: 50%;
+      color: var(--m-muted);
+    }
+    .empty-icon .ic { width: 44px; height: 44px; }
+    .empty-title { font-size: 1.1rem; font-weight: 700; color: var(--m-ink); margin: 0 0 var(--sp-2); }
+    .empty-sub { font-size: 0.85rem; color: var(--m-muted); line-height: 1.6; margin: 0 auto var(--sp-6); max-width: 300px; }
+    .empty-sub svg { width: 15px; height: 15px; vertical-align: -3px; color: var(--m-brand); }
+    .empty-cta {
+      display: inline-flex; align-items: center; gap: var(--sp-2);
+      padding: 12px 20px;
+      background: var(--m-brand); color: var(--m-brand-ink);
+      border: none; border-radius: var(--radius-lg);
+      font-size: 0.95rem; font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .empty-cta:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 2px; }
+
+    /* --- bottom nav (shared) --- */
+    .nav {
+      position: sticky; bottom: 0; z-index: 10;
+      display: flex;
+      padding: var(--sp-2) var(--sp-2);
+      padding-bottom: max(var(--sp-2), env(safe-area-inset-bottom, 0px));
+      background: var(--m-nav-bg);
+      border-top: 1px solid var(--m-hairline);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: var(--sp-1) 0;
+      border: none; background: none;
+      color: var(--m-muted);
+      font-size: 0.66rem; font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .nav-item .ic { width: 22px; height: 22px; }
+    .nav-item.is-active { color: var(--m-brand); }
+    .nav-item.is-active .ic { color: var(--m-brand); }
+    .nav-item:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; border-radius: 8px; }
+    .nav-item .nav-dot {
+      position: absolute;
+      top: 0; right: 30%;
+      width: 7px; height: 7px;
+      background: var(--m-price);
+      border-radius: 50%;
+      border: 1.5px solid var(--m-nav-bg);
+    }
+
+    /* ===== SCREEN C — interaction panels (查看 / 調整目標 / 取消追蹤) ===== */
+    .sc-panel { margin: 0 var(--sp-4) var(--sp-4); }
+    .sc-label {
+      display: flex; align-items: center; gap: var(--sp-2);
+      font-size: 0.74rem; font-weight: 700; color: var(--m-ink);
+      margin: 0 0 var(--sp-2);
+    }
+    .sc-label .sc-idx {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: var(--radius-pill);
+      background: var(--m-brand); color: var(--m-brand-ink);
+      font-size: 0.66rem; font-weight: 700; flex: 0 0 auto;
+    }
+    .sc-label .sc-arrow { color: var(--m-muted); font-weight: 500; }
+
+    /* --- (a) 商品詳情 peek / bottom sheet --- */
+    .pd-peek {
+      background: var(--m-card); border: 1px solid var(--m-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 8px 24px var(--m-shadow-md);
+      overflow: hidden;
+    }
+    .pd-peek-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--sp-3);
+      border-bottom: 1px solid var(--m-hairline);
+    }
+    .pd-back {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: none; background: none; cursor: pointer;
+      color: var(--m-brand); font-family: var(--font-sans);
+      font-size: 0.85rem; font-weight: 600;
+      padding: 8px; min-height: 44px; min-width: 44px;
+      border-radius: var(--radius);
+    }
+    .pd-back .ic { width: 20px; height: 20px; }
+    .pd-back:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .pd-peek-title { font-size: 0.92rem; font-weight: 700; color: var(--m-ink); }
+    .pd-fav {
+      width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--m-hairline); border-radius: var(--radius-pill);
+      background: var(--m-card); color: var(--m-ink-2); cursor: pointer; padding: 0;
+    }
+    .pd-fav.is-active { color: var(--m-price); border-color: var(--m-price); background: var(--m-save-bg); }
+    .pd-fav:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .pd-fav .ic { width: 20px; height: 20px; }
+    .pd-body { padding: var(--sp-4); }
+    .pd-img {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 132px; border-radius: var(--radius-lg);
+      background: var(--m-soft); border: 1px solid var(--m-hairline);
+      margin-bottom: var(--sp-3);
+    }
+    .pd-img .ic { width: 60px; height: 60px; color: var(--m-muted); opacity: 0.5; }
+    .pd-name { font-size: 1rem; font-weight: 700; color: var(--m-ink); line-height: 1.35; margin: 0 0 3px; }
+    .pd-sku {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 0.72rem; color: var(--m-muted); margin: 0 0 var(--sp-3);
+    }
+    .pd-chart-card {
+      background: var(--m-soft); border: 1px solid var(--m-hairline);
+      border-radius: var(--radius-lg); padding: var(--sp-3);
+      margin-bottom: var(--sp-3);
+    }
+    .pd-chart-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--sp-2);
+    }
+    .pd-chart-head .ct { font-size: 0.8rem; font-weight: 700; color: var(--m-ink); }
+    .pd-chart-head .cr { font-size: 0.68rem; color: var(--m-muted); font-family: var(--font-mono); }
+    .pd-chart { width: 100%; height: 120px; position: relative; }
+    .pd-chart svg { display: block; width: 100%; height: 100%; }
+    .pd-chart .tk { stroke: var(--m-target); stroke-width: 1.25; stroke-dasharray: 5 4; }
+    .pd-chart .wl { stroke: var(--m-hairline); stroke-width: 1; stroke-dasharray: 2 4; }
+    .pd-chart .pl { fill: none; stroke: var(--m-hit-line); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+    .pd-chart .dot { fill: var(--m-hit-line); }
+    .pd-chart-foot {
+      display: flex; justify-content: space-between; gap: var(--sp-2);
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 0.64rem; color: var(--m-muted); margin-top: 5px;
+    }
+    .pd-chart-foot b { color: var(--m-hit-ink); }
+    .pd-meta { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+    .pd-meta-row {
+      display: flex; align-items: center; gap: var(--sp-2);
+      font-size: 0.8rem; color: var(--m-ink-2);
+    }
+    .pd-meta-row .ic { width: 16px; height: 16px; color: var(--m-muted); flex: 0 0 auto; }
+    .pd-meta-row b { color: var(--m-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .pd-buy {
+      width: 100%; min-height: 48px;
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+      background: var(--m-brand); color: var(--m-brand-ink);
+      border: none; border-radius: var(--radius-lg);
+      font-family: var(--font-sans); font-size: 0.92rem; font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .pd-buy:active { transform: scale(0.98); }
+    .pd-buy:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 2px; }
+    .pd-buy .ic { width: 18px; height: 18px; }
+
+    /* --- (b) 調整目標 editor (bottom sheet / dialog) --- */
+    .ed-sheet {
+      background: var(--m-card); border: 1px solid var(--m-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 8px 24px var(--m-shadow-md);
+      padding: var(--sp-4);
+    }
+    .ed-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--sp-1);
+    }
+    .ed-title { font-size: 0.95rem; font-weight: 700; color: var(--m-ink); }
+    .ed-close {
+      width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+      border: none; background: none; color: var(--m-muted); cursor: pointer;
+      border-radius: var(--radius-pill);
+    }
+    .ed-close .ic { width: 18px; height: 18px; }
+    .ed-close:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .ed-sub { font-size: 0.74rem; color: var(--m-muted); margin: 0 0 var(--sp-3); font-variant-numeric: tabular-nums; }
+    .ed-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--m-ink-2); margin-bottom: 6px; }
+    .ed-field {
+      display: flex; align-items: center; gap: 4px;
+      border: 1.5px solid var(--m-brand); border-radius: var(--radius-lg);
+      padding: 0 var(--sp-3); min-height: 52px; background: var(--m-card);
+      box-shadow: 0 0 0 3px var(--m-save-bg);
+    }
+    .ed-cur { font-family: var(--font-mono); font-size: 1.1rem; color: var(--m-ink-2); font-weight: 600; }
+    .ed-field input {
+      flex: 1; border: none; outline: none; background: none;
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 1.6rem; font-weight: 700; color: var(--m-ink);
+      min-width: 0;
+    }
+    .ed-presets { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
+    .ed-preset {
+      flex: 1; min-height: 56px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border: 1px solid var(--m-hairline); border-radius: var(--radius);
+      background: var(--m-soft); color: var(--m-ink-2); cursor: pointer; padding: var(--sp-2);
+      font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ed-preset .pv { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+    .ed-preset:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    .ed-preset.is-picked { border-color: var(--m-brand); background: var(--m-save-bg); }
+    .ed-preset.is-picked .pv { color: var(--m-brand); }
+    .ed-hint { font-size: 0.68rem; color: var(--m-muted); margin: var(--sp-2) 0 0; }
+    .ed-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
+    .ed-cancel, .ed-save {
+      flex: 1; min-height: 48px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-lg);
+      font-family: var(--font-sans); font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      border: none;
+      transition: transform 0.1s;
+    }
+    .ed-cancel { background: var(--m-soft); color: var(--m-ink-2); border: 1px solid var(--m-hairline); }
+    .ed-save { background: var(--m-brand); color: var(--m-brand-ink); }
+    .ed-cancel:active, .ed-save:active { transform: scale(0.98); }
+    .ed-cancel:focus-visible, .ed-save:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 2px; }
+
+    /* --- (c) 取消追蹤 snackbar（按卡片右上角愛心，可復原）--- */
+    .cf-scene {
+      position: relative;
+      background: var(--m-soft);
+      border: 1px solid var(--m-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-6) var(--sp-4);
+      display: flex; flex-direction: column; gap: var(--sp-4);
+      align-items: stretch;
+      min-height: 200px; justify-content: center;
+    }
+    .cf-title { font-size: 0.95rem; font-weight: 700; color: var(--m-ink); margin: 0 0 var(--sp-2); text-align: center; }
+    .cf-desc { font-size: 0.78rem; color: var(--m-muted); line-height: 1.55; margin: 0 0 var(--sp-4); text-align: center; }
+    
+    .cf-cancel, .cf-remove {
+      flex: 1; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--radius); border: none; cursor: pointer;
+      font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600;
+      transition: transform 0.1s;
+    }
+    .cf-cancel { background: var(--m-soft); color: var(--m-ink-2); border: 1px solid var(--m-hairline); }
+    .cf-remove { background: var(--m-brand); color: var(--m-brand-ink); }
+    .cf-dialog {
+      background: var(--m-soft);
+      border: 1px solid var(--m-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-6) var(--sp-4);
+      display: flex; flex-direction: column; gap: var(--sp-4);
+      box-shadow: var(--m-shadow);
+      align-items: center;
+    }
+    .cf-actions { display: flex; gap: var(--sp-3); width: 100%; }
+    .cf-cancel { flex: 1; }
+    .cf-remove-btn {
+      flex: 1; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--radius); border: none; cursor: pointer;
+      font-family: var(--font-sans); font-size: 0.85rem; font-weight: 700;
+      background: var(--m-danger, #c0392b); color: var(--m-on-danger, #fff);
+      transition: transform 0.1s;
+    }
+    .cf-cancel:active, .cf-remove:active { transform: scale(0.98); }
+    .cf-cancel:focus-visible, .cf-remove:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 2px; }
+    .undo-snackbar {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+      background: var(--m-ink); color: var(--m-on-ink);
+      border-radius: var(--radius);
+      padding: 0 var(--sp-4) 0 var(--sp-4);
+      min-height: 52px;
+      box-shadow: 0 6px 16px var(--m-shadow-md);
+    }
+    .undo-text { font-size: 0.82rem; font-weight: 500; display: inline-flex; align-items: center; gap: var(--sp-2); }
+    .undo-text .ic { width: 16px; height: 16px; color: var(--m-on-ink); opacity: 0.8; }
+    .undo-btn {
+      border: none; background: none; cursor: pointer;
+      color: var(--m-warm); font-family: var(--font-sans);
+      font-size: 0.85rem; font-weight: 700;
+      padding: 8px; min-height: 44px; min-width: 44px;
+    }
+    .undo-btn:focus-visible { outline: 2px solid var(--m-warm); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============ SCREEN A: 6 件 watched, mixed states ============ -->
+  <div class="home">
+    <div class="home-body">
+      <header class="appbar">
+        <button class="icon-btn" type="button" aria-label="回到上一頁">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="appbar-title">
+          好市多雷達
+          <small>Costco Radar · 手動追蹤清單</small>
+        </div>
+        <button class="icon-btn" type="button" aria-label="新增追蹤">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <main class="page">
+        <div class="watch-head">
+          <div>
+            <h1 class="watch-title">追蹤</h1>
+            <p class="watch-sub">6 件品項 · <b>1</b> 件已達目標 · 2 件接近</p>
+          </div>
+          <button class="icon-btn" type="button" aria-label="設定">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <!-- alert-first: 到價 banner on top -->
+        <div class="alert-banner" role="status">
+          <span class="alert-ic">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          </span>
+          <div class="alert-tx">
+            <div class="at">1 件已達目標 · 可立即購買</div>
+            <div class="as">JBL Live 670NC 現價 $1,899 已達目標 $1,899</div>
+          </div>
+          <a class="alert-cta" href="#" aria-label="查看已達目標品項">查看</a>
+        </div>
+
+        <!-- filter pills: fold dense data -->
+        <div class="filterbar" role="tablist" aria-label="篩選">
+          <button class="fchip is-active" type="button" role="tab" aria-selected="true">全部 6</button>
+          <button class="fchip" type="button" role="tab" aria-selected="false">到價 <span class="fn">1</span></button>
+          <button class="fchip" type="button" role="tab" aria-selected="false">接近 <span class="fn">2</span></button>
+          <button class="fchip" type="button" role="tab" aria-selected="false">未達 <span class="fn">3</span></button>
+        </div>
+
+        <div class="wlist">
+          <!-- CARD 1: JBL — 到價 (EXPANDED trend, demo) -->
+          <article class="wcard is-hit">
+            <div class="wbody">
+              <div class="wtop">
+                <span class="wcat"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1.5"/><circle cx="9.5" cy="15" r="1.4"/><circle cx="14.5" cy="15" r="1.4"/><path d="M9.5 7.5h5"/></svg> 3C 電子 · <span class="dot"></span></span>
+                <button class="wicon is-on" type="button" aria-label="開啟到價提醒">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+                <button class="wicon is-on" type="button" aria-label="取消追蹤 JBL Live 670NC">
+                  <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+                </button>
+              </div>
+              <h2 class="wname">JBL Live 670NC 無線降噪耳機</h2>
+              <div class="wprice">
+                <span class="wp-now is-hit">$1,899</span>
+                <span class="wp-target">目標 $1,899 <s>$2,199</s></span>
+                <span class="wp-verdict v-hit">到價</span>
+              </div>
+              <div class="wprog">
+                <div class="wprog-track"><div class="wprog-fill f-hit" style="width:100%"></div></div>
+                <div class="wprog-label"><span>已達歷史最低</span><span>省 $300</span></div>
+              </div>
+              <div class="wfoot">
+                <span class="meta">近 29 筆 · 153876</span>
+                <div class="wfoot-actions">
+                  <button type="button" class="wlink">查看</button>
+                  <button type="button" class="wlink">調整目標</button>
+                </div>
+              </div>
+              <div class="wtrend open">
+                <button class="wtrend-toggle" type="button" aria-expanded="true" aria-controls="tp1">
+                  <span class="wtrend-toggle-l">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg>
+                    <span class="lbl-fold">展開走勢</span><span class="lbl-open">摺起走勢</span>
+                  </span>
+                  <svg class="wtrend-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="wtrend-panel" id="tp1">
+                  <div class="wtrend-inner">
+                    <div class="wtrend-chart">
+                      <svg viewBox="0 0 480 54" preserveAspectRatio="none" role="img" aria-label="JBL 近 29 筆價格走勢：現價 1899 已達目標 1899">
+                        <line class="tk" x1="0" y1="45" x2="480" y2="45" vector-effect="non-scaling-stroke"/>
+                        <polyline class="pl pl--hit" points="8,12 86,16 164,9 242,18 320,28 398,38 472,48" vector-effect="non-scaling-stroke"/>
+                        <circle class="dot--hit" cx="472" cy="48" r="3"/>
+                      </svg>
+                    </div>
+                    <div class="wtrend-cap"><span>近 29 筆 · 目標 $1,899</span><span class="cap-r">最低 <b>$1,899</b> · 更新 2 日前</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 2: 雅樂仕 吸塵器 — 到價 (folded) -->
+          <article class="wcard is-hit">
+            <div class="wbody">
+              <div class="wtop">
+                <span class="wcat"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 6V4M16 6V4"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/></svg> 家電 · <span class="dot"></span></span>
+                <button class="wicon is-on" type="button" aria-label="開啟到價提醒">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+                <button class="wicon is-on" type="button" aria-label="取消追蹤 雅樂仕 無線吸塵器">
+                  <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+                </button>
+              </div>
+              <h2 class="wname">雅樂仕 WQ71-2BSWF 無線吸塵器</h2>
+              <div class="wprice">
+                <span class="wp-now is-hit">$1,699</span>
+                <span class="wp-target">目標 $1,750 <s>$1,999</s></span>
+                <span class="wp-verdict v-hit">到價</span>
+              </div>
+              <div class="wprog">
+                <div class="wprog-track"><div class="wprog-fill f-hit" style="width:100%"></div></div>
+                <div class="wprog-label"><span>低於目標 $51</span><span>省 $300</span></div>
+              </div>
+              <div class="wfoot">
+                <span class="meta">近 29 筆 · 153289</span>
+                <div class="wfoot-actions">
+                  <button type="button" class="wlink">查看</button>
+                  <button type="button" class="wlink">調整目標</button>
+                </div>
+              </div>
+              <div class="wtrend">
+                <button class="wtrend-toggle" type="button" aria-expanded="false" aria-controls="tp2">
+                  <span class="wtrend-toggle-l">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg>
+                    <span class="lbl-fold">展開走勢</span><span class="lbl-open">摺起走勢</span>
+                  </span>
+                  <svg class="wtrend-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="wtrend-panel" id="tp2">
+                  <div class="wtrend-inner">
+                    <div class="wtrend-chart">
+                      <svg viewBox="0 0 480 54" preserveAspectRatio="none" role="img" aria-label="雅樂仕 價格走勢：現價 1699 低於目標 1750">
+                        <line class="tk" x1="0" y1="42" x2="480" y2="42" vector-effect="non-scaling-stroke"/>
+                        <polyline class="pl pl--hit" points="8,14 86,12 164,18 242,13 320,24 398,36 472,48" vector-effect="non-scaling-stroke"/>
+                        <circle class="dot--hit" cx="472" cy="48" r="3"/>
+                      </svg>
+                    </div>
+                    <div class="wtrend-cap"><span>近 29 筆 · 目標 $1,750</span><span class="cap-r">最低 <b>$1,699</b> · 更新 2 日前</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 3: 美津濃 跑鞋 — 未達 (folded) -->
+          <article class="wcard is-miss">
+            <div class="wbody">
+              <div class="wtop">
+                <span class="wcat"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-3 4 1 8-4v4l-8 4-4-1-6 3z"/><path d="M3 17v2h18v-2"/></svg> 鞋履 · <span class="dot"></span></span>
+                <button class="wicon is-on-mute" type="button" aria-label="提醒暫關">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M3 3l18 18"/></svg>
+                </button>
+                <button class="wicon is-on" type="button" aria-label="取消追蹤 美津濃 Wave Rider 29">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+                </button>
+              </div>
+              <h2 class="wname">美津濃 Wave Rider 29 跑鞋</h2>
+              <div class="wprice">
+                <span class="wp-now is-miss">$1,599</span>
+                <span class="wp-target">目標 $1,499</span>
+                <span class="wp-verdict v-miss">距目標 7%</span>
+              </div>
+              <div class="wprog">
+                <div class="wprog-track"><div class="wprog-fill f-miss" style="width:93%"></div></div>
+                <div class="wprog-label"><span>需再降 $100</span><span>省 $100</span></div>
+              </div>
+              <div class="wfoot">
+                <span class="meta">近 29 筆 · 未設目標</span>
+                <div class="wfoot-actions">
+                  <button type="button" class="wlink">查看</button>
+                  <button type="button" class="wlink">調整目標</button>
+                </div>
+              </div>
+              <div class="wtrend">
+                <button class="wtrend-toggle" type="button" aria-expanded="false" aria-controls="tp3">
+                  <span class="wtrend-toggle-l">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg>
+                    <span class="lbl-fold">展開走勢</span><span class="lbl-open">摺起走勢</span>
+                  </span>
+                  <svg class="wtrend-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="wtrend-panel" id="tp3">
+                  <div class="wtrend-inner">
+                    <div class="wtrend-chart">
+                      <svg viewBox="0 0 480 54" preserveAspectRatio="none" role="img" aria-label="美津濃 價格走勢：現價 1599，距目標 7%">
+                        <polyline class="pl pl--miss" points="8,26 86,24 164,28 242,25 320,29 398,26 472,27" vector-effect="non-scaling-stroke"/>
+                        <circle class="dot--miss" cx="472" cy="27" r="3"/>
+                      </svg>
+                    </div>
+                    <div class="wtrend-cap"><span>近 29 筆 · 未設目標</span><span class="cap-r">最低 $1,499</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 4: Nike — 未達 (folded) -->
+          <article class="wcard is-miss">
+            <div class="wbody">
+              <div class="wtop">
+                <span class="wcat"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-3 4 1 8-4v4l-8 4-4-1-6 3z"/><path d="M3 17v2h18v-2"/></svg> 鞋履 · <span class="dot"></span></span>
+                <button class="wicon is-on-mute" type="button" aria-label="提醒暫關">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M3 3l18 18"/></svg>
+                </button>
+                <button class="wicon is-on" type="button" aria-label="取消追蹤 Nike Pegasus 41">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+                </button>
+              </div>
+              <h2 class="wname">Nike Pegasus 41 跑鞋</h2>
+              <div class="wprice">
+                <span class="wp-now is-miss">$1,199</span>
+                <span class="wp-target">目標 $999</span>
+                <span class="wp-verdict v-miss">距目標 20%</span>
+              </div>
+              <div class="wprog">
+                <div class="wprog-track"><div class="wprog-fill f-miss" style="width:80%"></div></div>
+                <div class="wprog-label"><span>需再降 $200</span><span>省 $200</span></div>
+              </div>
+              <div class="wfoot">
+                <span class="meta">近 29 筆 · 152011</span>
+                <div class="wfoot-actions">
+                  <button type="button" class="wlink">查看</button>
+                  <button type="button" class="wlink">調整目標</button>
+                </div>
+              </div>
+              <div class="wtrend">
+                <button class="wtrend-toggle" type="button" aria-expanded="false" aria-controls="tp4">
+                  <span class="wtrend-toggle-l">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg>
+                    <span class="lbl-fold">展開走勢</span><span class="lbl-open">摺起走勢</span>
+                  </span>
+                  <svg class="wtrend-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="wtrend-panel" id="tp4">
+                  <div class="wtrend-inner">
+                    <div class="wtrend-chart">
+                      <svg viewBox="0 0 480 54" preserveAspectRatio="none" role="img" aria-label="Nike 價格走勢：現價 1199，距目標 20%">
+                        <polyline class="pl pl--miss" points="8,20 86,24 164,18 242,26 320,22 398,28 472,24" vector-effect="non-scaling-stroke"/>
+                        <circle class="dot--miss" cx="472" cy="24" r="3"/>
+                      </svg>
+                    </div>
+                    <div class="wtrend-cap"><span>近 29 筆 · 目標 $999</span><span class="cap-r">最低 $999</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 5: Aesop 護膚 — 未達 (no target, folded) -->
+          <article class="wcard is-miss">
+            <div class="wbody">
+              <div class="wtop">
+                <span class="wcat"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8M9 3v6a3 3 0 0 1-1 2l-2 2v2h10v-2l-2-2a3 3 0 0 1-1-2V3"/></svg> 保養 · <span class="dot"></span></span>
+                <button class="wicon is-on-mute" type="button" aria-label="提醒暫關">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M3 3l18 18"/></svg>
+                </button>
+                <button class="wicon is-on" type="button" aria-label="取消追蹤 Aesop 護膚系列">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+                </button>
+              </div>
+              <h2 class="wname">Aesop 護膚系列（多品）</h2>
+              <div class="wprice">
+                <span class="wp-now is-miss">$720</span>
+                <span class="wp-target">目標 未設</span>
+                <span class="wp-verdict v-miss">無目標</span>
+              </div>
+              <div class="wprog">
+                <div class="wprog-track"><div class="wprog-fill f-miss" style="width:100%"></div></div>
+                <div class="wprog-label"><span>點擊設目標價</span><span>—</span></div>
+              </div>
+              <div class="wfoot">
+                <span class="meta">近 14 筆 · 多 SKU</span>
+                <div class="wfoot-actions">
+                  <button type="button" class="wlink">查看</button>
+                  <button type="button" class="wlink">調整目標</button>
+                </div>
+              </div>
+              <div class="wtrend">
+                <button class="wtrend-toggle" type="button" aria-expanded="false" aria-controls="tp5">
+                  <span class="wtrend-toggle-l">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg>
+                    <span class="lbl-fold">展開走勢</span><span class="lbl-open">摺起走勢</span>
+                  </span>
+                  <svg class="wtrend-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="wtrend-panel" id="tp5">
+                  <div class="wtrend-inner">
+                    <div class="wtrend-chart">
+                      <svg viewBox="0 0 480 54" preserveAspectRatio="none" role="img" aria-label="Aesop 價格走勢：無目標價">
+                        <polyline class="pl pl--miss" points="8,24 86,28 164,22 242,30 320,26 398,32 472,28" vector-effect="non-scaling-stroke"/>
+                        <circle class="dot--miss" cx="472" cy="28" r="3"/>
+                      </svg>
+                    </div>
+                    <div class="wtrend-cap"><span>近 14 筆 · 無目標</span><span class="cap-r">最低 $720</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 6: 茅台 — 接近 (folded) -->
+          <article class="wcard is-near">
+            <div class="wbody">
+              <div class="wtop">
+                <span class="wcat"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v3l-1 1v3l2 3v9a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-9l2-3V6L10 5z"/></svg> 酒類 · <span class="dot"></span></span>
+                <button class="wicon is-on" type="button" aria-label="開啟到價提醒">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+                <button class="wicon is-on" type="button" aria-label="取消追蹤 茅台 飛天 53 度 500ml">
+                  <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+                </button>
+              </div>
+              <h2 class="wname">茅台 飛天 53 度 500ml</h2>
+              <div class="wprice">
+                <span class="wp-now is-miss">$1,380</span>
+                <span class="wp-target">目標 $1,280 <s>$1,499</s></span>
+                <span class="wp-verdict v-near">距 8%</span>
+              </div>
+              <div class="wprog">
+                <div class="wprog-track"><div class="wprog-fill f-near" style="width:72%"></div></div>
+                <div class="wprog-label"><span>需再降 $100</span><span>省 $220</span></div>
+              </div>
+              <div class="wfoot">
+                <span class="meta">近 29 筆 · 151102</span>
+                <div class="wfoot-actions">
+                  <button type="button" class="wlink">查看</button>
+                  <button type="button" class="wlink">調整目標</button>
+                </div>
+              </div>
+              <div class="wtrend">
+                <button class="wtrend-toggle" type="button" aria-expanded="false" aria-controls="tp6">
+                  <span class="wtrend-toggle-l">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg>
+                    <span class="lbl-fold">展開走勢</span><span class="lbl-open">摺起走勢</span>
+                  </span>
+                  <svg class="wtrend-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="wtrend-panel" id="tp6">
+                  <div class="wtrend-inner">
+                    <div class="wtrend-chart">
+                      <svg viewBox="0 0 480 54" preserveAspectRatio="none" role="img" aria-label="茅台 價格走勢：現價 1380，距目標 8%">
+                        <line class="tk" x1="0" y1="44" x2="480" y2="44" vector-effect="non-scaling-stroke"/>
+                        <polyline class="pl pl--near" points="8,12 86,16 164,10 242,22 320,30 398,36 472,40" vector-effect="non-scaling-stroke"/>
+                        <circle class="dot--near" cx="472" cy="40" r="3"/>
+                      </svg>
+                    </div>
+                    <div class="wtrend-cap"><span>近 29 筆 · 目標 $1,280</span><span class="cap-r">最低 $1,280 · 距 8%</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="note">
+          <strong>本版重點</strong>：走勢圖從卡片左側移到<strong>卡片底部、預設摺疊</strong>——点「展開走勢」才展開，卡片 #1（JBL，到價）示範展開態、其餘摺疊，一屏內先抓重點、走勢按需展開。三個操作：<strong>查看</strong> → 既有商品詳情頁（<code>ProductDetail.vue</code>，#53 暖色版），不另建；<strong>調整目標</strong> → 底部 sheet（數字輸入 + 歷史最低 / 現價 -10% / 目前價 三顆預設 + 儲存）；<strong>取消追蹤</strong> → 按卡片右上角愛心，即彈「取消追蹤 品名」snackbar、附「復原」一鍵取回（無確認對話框，詳見第三屏）。全 <code>:root</code> OKLCH 對應 token、無硬編 hex、無 emoji、無漸層。
+        </div>
+      </main>
+
+      <nav class="nav" aria-label="底部導覽">
+        <button class="nav-item" type="button" aria-label="特價"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg><span>特價</span></button>
+        <button class="nav-item" type="button" aria-label="新品"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3h8M8 6V4M16 6V4M3 12h18"/></svg><span>新品</span></button>
+        <button class="nav-item is-active" type="button" aria-current="page" aria-label="追蹤"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg><span>追蹤</span></button>
+        <button class="nav-item" type="button" aria-label="全部"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="7" rx="1.5"/><rect x="14" y="15" width="7" height="7" rx="1.5"/></svg><span>全部</span></button>
+        <button class="nav-item" type="button" aria-label="我的"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN B: empty state ============ -->
+  <div class="home">
+    <div class="screen-label"><span class="tag">B</span> 空狀態 · 尚未追蹤任何品項</div>
+    <div class="home-body">
+      <header class="appbar">
+        <button class="icon-btn" type="button" aria-label="回到上一頁">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="appbar-title">
+          好市多雷達
+          <small>Costco Radar · 手動追蹤清單</small>
+        </div>
+        <button class="icon-btn" type="button" aria-label="新增追蹤">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <main class="page">
+        <div class="watch-head">
+          <div>
+            <h1 class="watch-title">追蹤</h1>
+            <p class="watch-sub">0 件品項 · 加入你感興趣的商品，到價即提醒</p>
+          </div>
+          <button class="icon-btn" type="button" aria-label="設定">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <div class="empty" role="status">
+          <span class="empty-icon">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="7"/></svg>
+          </span>
+          <h2 class="empty-title">還沒有追蹤任何品項</h2>
+          <p class="empty-sub">從「全部」或商品詳情點加入追蹤圖示
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+            設定目標價後，到價即會提醒你。</p>
+          <button class="empty-cta" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            去逛逛「全部」
+          </button>
+        </div>
+      </main>
+
+      <nav class="nav" aria-label="底部導覽">
+        <button class="nav-item" type="button" aria-label="特價"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg><span>特價</span></button>
+        <button class="nav-item" type="button" aria-label="新品"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3h8M8 6V4M16 6V4M3 12h18"/></svg><span>新品</span></button>
+        <button class="nav-item is-active" type="button" aria-current="page" aria-label="追蹤"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg><span>追蹤</span></button>
+        <button class="nav-item" type="button" aria-label="全部"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="7" rx="1.5"/><rect x="14" y="15" width="7" height="7" rx="1.5"/></svg><span>全部</span></button>
+        <button class="nav-item" type="button" aria-label="我的"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN C: interaction states (查看 / 調整目標 / 取消追蹤) ============ -->
+  <div class="home">
+    <div class="screen-label"><span class="tag">C</span> 互動態 · 查看 / 調整目標 / 取消追蹤（按愛心）</div>
+    <div class="home-body">
+      <header class="appbar">
+        <button class="icon-btn" type="button" aria-label="回到上一頁">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="appbar-title">
+          好市多雷達
+          <small>Costco Radar · 互動態</small>
+        </div>
+        <button class="icon-btn" type="button" aria-label="新增追蹤">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <main class="page">
+        <div class="watch-head">
+          <div>
+            <h1 class="watch-title">互動態</h1>
+            <p class="watch-sub">查看 · 調整目標 · 取消追蹤 — 三個操作各自的目的地</p>
+          </div>
+          <button class="icon-btn" type="button" aria-label="設定">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <!-- (a) 查看 → 商品詳情 peek -->
+        <section class="sc-panel" aria-label="查看 動作：商品詳情">
+          <div class="sc-label"><span class="sc-idx">1</span> 查看 <span class="sc-arrow">→ 既有 <code>ProductDetail.vue</code>（#53 暖色詳情頁，不另建）</span></div>
+          <div class="pd-peek" role="dialog" aria-modal="false" aria-label="商品詳情：JBL Live 670NC">
+            <div class="pd-peek-head">
+              <button class="pd-back" type="button" aria-label="返回追蹤清單">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                返回
+              </button>
+              <span class="pd-peek-title">商品詳情 <small style="font-weight:400;opacity:.7">= ProductDetail.vue</small></span>
+              <button class="pd-fav is-active" type="button" aria-label="已加入追蹤">
+                <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg>
+              </button>
+            </div>
+            <div class="pd-body">
+              <div class="pd-img">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1.5"/><circle cx="9.5" cy="15" r="1.4"/><circle cx="14.5" cy="15" r="1.4"/><path d="M9.5 7.5h5"/></svg>
+              </div>
+              <h3 class="pd-name">JBL Live 670NC 無線降噪耳機</h3>
+              <p class="pd-sku">商品編號 153876 · 3C 電子 · 現價 $1,899（已達目標）</p>
+              <div class="pd-chart-card">
+                <div class="pd-chart-head"><span class="ct">價格走勢</span><span class="cr">近 90 天</span></div>
+                <div class="pd-chart">
+                  <svg viewBox="0 0 480 120" preserveAspectRatio="none" role="img" aria-label="JBL 近 90 天價格走勢：最低 1899 最高 2199，目標 1899">
+                    <line class="wl" x1="0" y1="20" x2="480" y2="20" vector-effect="non-scaling-stroke"/>
+                    <line class="wl" x1="0" y1="104" x2="480" y2="104" vector-effect="non-scaling-stroke"/>
+                    <line class="tk" x1="0" y1="100" x2="480" y2="100" vector-effect="non-scaling-stroke"/>
+                    <polyline class="pl" points="12,44 70,36 130,52 190,40 250,64 310,84 370,96 430,102 472,106" vector-effect="non-scaling-stroke"/>
+                    <circle class="dot" cx="472" cy="106" r="4.5"/>
+                  </svg>
+                </div>
+                <div class="pd-chart-foot"><span>最低 <b>$1,899</b> · 最高 $2,199</span><span>更新 2 日前</span></div>
+              </div>
+              <div class="pd-meta">
+                <div class="pd-meta-row">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7L9 18l-5-5"/><path d="M9 9h.01"/></svg>
+                  庫存 <b>僅剩 12 件</b>
+                </div>
+                <div class="pd-meta-row">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
+                  門市 <b>台北南港</b>（週五 10:00 補貨）
+                </div>
+              </div>
+              <button class="pd-buy" type="button" aria-label="前往購買，外連至好市多官網">
+                前往購買（外連好市多）
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- (b) 調整目標 editor -->
+        <section class="sc-panel" aria-label="調整目標 動作：目標價編輯器">
+          <div class="sc-label"><span class="sc-idx">2</span> 調整目標 <span class="sc-arrow">→ 目標價編輯器（底部 sheet）</span></div>
+          <div class="ed-sheet" role="dialog" aria-modal="false" aria-label="調整目標價">
+            <div class="ed-head">
+              <span class="ed-title">調整目標價</span>
+              <button class="ed-close" type="button" aria-label="關閉編輯器">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <p class="ed-sub">JBL Live 670NC · 現價 $1,899 · 歷史最低 $1,899</p>
+            <label class="ed-label" for="ed-target">目標價（到價即提醒）</label>
+            <div class="ed-field">
+              <span class="ed-cur">$</span>
+              <input id="ed-target" type="number" inputmode="numeric" value="1899" min="1" aria-label="目標價（元）" />
+            </div>
+            <div class="ed-presets">
+              <button type="button" class="ed-preset is-picked"><span>歷史最低</span><span class="pv">$1,899</span></button>
+              <button type="button" class="ed-preset"><span>現價 -10%</span><span class="pv">$1,709</span></button>
+              <button type="button" class="ed-preset"><span>目前價</span><span class="pv">$1,899</span></button>
+            </div>
+            <p class="ed-hint">到價時於「追蹤」與推送提醒你；目標越接近歷史最低，越早收到提醒。</p>
+            <div class="ed-actions">
+              <button type="button" class="ed-cancel">取消</button>
+              <button type="button" class="ed-save">儲存目標</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- (c) 取消追蹤 — 按卡片右上角愛心 → 確認對話框（標題=取消追蹤 [品名]） -->
+        <section class="sc-panel" aria-label="取消追蹤 動作：按愛心 → 確認對話框">
+          <div class="sc-label"><span class="sc-idx">3</span> 取消追蹤 <span class="sc-arrow">→ 按卡片右上角愛心 · 破壞性先確認 · 移除後可復原</span></div>
+          <div class="cf-scene">
+            <div class="cf-dialog" role="alertdialog" aria-modal="true">
+              <h4 class="cf-title">取消追蹤 JBL Live 670NC</h4>
+              <p class="cf-desc">此品項將從追蹤清單移除，不再收到到價提醒。可隨時重新加入。</p>
+              <div class="cf-actions">
+                <button type="button" class="cf-cancel">取消</button>
+                <button type="button" class="cf-remove-btn">確認</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- (d) 取消後 — snackbar 可復原 -->
+        <section class="sc-panel" aria-label="取消後 snackbar 復原">
+          <div class="sc-label"><span class="sc-idx">4</span> 取消後 <span class="sc-arrow">→ 顯示 snackbar「取消追蹤 [品名]」· 一鍵復原</span></div>
+          <div class="cf-scene">
+            <div class="undo-snackbar" role="status">
+              <span class="undo-text">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                取消追蹤 <b class="undo-name">JBL Live 670NC</b>
+              </span>
+              <button type="button" class="undo-btn">復原</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="note">
+          <strong>三態行為</strong>：<strong>查看</strong> 跳至既有 <code>ProductDetail.vue</code>（圖 / 完整 90 天走勢 / 庫存門市 / 前往購買外連，不另建）；<strong>調整目標</strong> 開啟底部 sheet，數字輸入預填現目標、三顆預設（歷史最低 / 現價 -10% / 目前價）一鍵套用、儲存即更新目標；<strong>取消追蹤</strong> 為按卡片右上角愛心，直接彈「取消追蹤 品名」snackbar、附「復原」一鍵取回（無確認對話框）。
+        </div>
+      </main>
+
+      <nav class="nav" aria-label="底部導覽">
+        <button class="nav-item" type="button" aria-label="特價"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h5v5"/></svg><span>特價</span></button>
+        <button class="nav-item" type="button" aria-label="新品"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3h8M8 6V4M16 6V4M3 12h18"/></svg><span>新品</span></button>
+        <button class="nav-item is-active" type="button" aria-current="page" aria-label="追蹤"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg><span>追蹤</span></button>
+        <button class="nav-item" type="button" aria-label="全部"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="7" rx="1.5"/><rect x="14" y="15" width="7" height="7" rx="1.5"/></svg><span>全部</span></button>
+        <button class="nav-item" type="button" aria-label="我的"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    /* Collapsible price-trend: card #1 pre-expanded; tap toggles the rest.
+       No-op for the static PNG render; functional if opened in a browser. */
+    (function () {
+      try {
+        document.querySelectorAll('.wtrend-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var panel = btn.closest('.wtrend');
+            if (!panel) return;
+            var open = panel.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        });
+      } catch (e) { /* defensive: keep static markup intact */ }
+    })();
+  </script>
+</body>
+</html>

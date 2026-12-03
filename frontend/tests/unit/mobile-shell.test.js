@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import MobileApp from '../../src/components/mobile/MobileApp.vue'
 import MvmMobileCatalog from '../../src/components/mobile/MvmMobileCatalog.vue'
 import NewArrivalsMobile from '../../src/components/mobile/NewArrivalsMobile.vue'
+import WatchMobile from '../../src/components/mobile/WatchMobile.vue'
 import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
 
 // #48 — the warm e-commerce mobile shell (案 B / #49).
@@ -10,7 +11,8 @@ import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
 // The 特價 tab renders the warm MVM 檔期 view (MvmMobileCatalog);
 // the 新品 tab renders the discovery NewArrivalsMobile;
 // the 全部 tab renders the 全庫 CatalogMobile;
-// the 追蹤 / 我的 tabs are honest placeholders.
+// the 追蹤 tab renders the watchlist view (WatchMobile, #61);
+// the 我的 tab is an honest placeholder.
 // The shell coexists with the dark PWA (App.vue mounts it as an on-demand overlay), so this
 // test asserts the shell's own contract in isolation.
 //
@@ -63,23 +65,35 @@ describe('MobileApp.vue — 暖色 shell + 5-tab 導航 (特價/新品/追蹤/�
     expect(w.find('.mvm-seg').exists()).toBe(false)
   })
 
-  it('clicking 追蹤 / 我的 each shows an honest placeholder, not the MVM view', async () => {
+  it('clicking 我的 (index 4) shows an honest placeholder, not the MVM view', async () => {
     const w = mountShell()
     const tabs = w.findAll('.m-tab')
-    // 0=特價 (MVM view), 1=新品 (NewArrivals), 3=全部 (catalog) — placeholders are
-    // 2=追蹤 and 4=我的.
-    for (const idx of [2, 4]) {
-      await tabs[idx].trigger('click')
-      const ph = w.find('.m-placeholder')
-      expect(ph.exists()).toBe(true)
-      expect(ph.attributes('data-tab')).toBe(KEYS[idx])
-      expect(ph.text()).toContain('開發中')
-      // switching to a placeholder unmounts the MVM catalog
-      expect(w.findComponent(MvmMobileCatalog).exists()).toBe(false)
-      expect(w.findAll('.mvm-chip')).toHaveLength(0)
-      // the clicked tab is now active
-      expect(w.findAll('.m-tab')[idx].classes()).toContain('is-active')
-    }
+    // 0=特價 (MVM view), 1=新品 (NewArrivals), 2=追蹤 (WatchMobile), 3=全部 (catalog)
+    // — only 4=我的 is still a placeholder.
+    await tabs[4].trigger('click')
+    const ph = w.find('.m-placeholder')
+    expect(ph.exists()).toBe(true)
+    expect(ph.attributes('data-tab')).toBe(KEYS[4])
+    expect(ph.text()).toContain('開發中')
+    // switching to the placeholder unmounts the MVM catalog
+    expect(w.findComponent(MvmMobileCatalog).exists()).toBe(false)
+    expect(w.findAll('.mvm-chip')).toHaveLength(0)
+    // the clicked tab is now active
+    expect(w.findAll('.m-tab')[4].classes()).toContain('is-active')
+  })
+
+  it('clicking 追蹤 (index 2) mounts the WatchMobile view, NOT a placeholder (#61)', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[2].trigger('click') // 追蹤 (index 2)
+    // the 追蹤 view mounts (it is NOT the placeholder)
+    expect(w.findComponent(WatchMobile).exists()).toBe(true)
+    expect(w.find('.m-placeholder').exists()).toBe(false)
+    // with no `list` prop it loads the real (non-empty DEFAULT) watchlist, so the
+    // card list renders — the empty state itself is covered by watchmobile.test.js.
+    expect(w.find('.w-cards').exists()).toBe(true)
+    // switching to it unmounts the MVM catalog
+    expect(w.findComponent(MvmMobileCatalog).exists()).toBe(false)
+    expect(w.findAll('.m-tab')[2].classes()).toContain('is-active')
   })
 
   it('clicking 新品 (index 1) renders the discovery NewArrivalsMobile, not a placeholder', async () => {
@@ -117,7 +131,7 @@ describe('MobileApp.vue — 暖色 shell + 5-tab 導航 (特價/新品/追蹤/�
 
   it('clicking 特價 from a placeholder brings the MVM 檔期 view back', async () => {
     const w = mountShell()
-    await w.findAll('.m-tab')[2].trigger('click') // 追蹤 placeholder (index 2)
+    await w.findAll('.m-tab')[4].trigger('click') // 我的 placeholder (index 4)
     expect(w.find('.m-placeholder').exists()).toBe(true)
     await w.findAll('.m-tab')[0].trigger('click') // back to 特價 (index 0)
     expect(w.findComponent(MvmMobileCatalog).exists()).toBe(true)

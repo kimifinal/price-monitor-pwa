@@ -12,6 +12,7 @@ import { ref, computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
 import MvmMobileCatalog from './MvmMobileCatalog.vue'
 import NewArrivalsMobile from './NewArrivalsMobile.vue'
+import WatchMobile from './WatchMobile.vue'
 import CatalogMobile from './CatalogMobile.vue'
 import ProductDetail from './ProductDetail.vue'
 import { loadMvmCatalog } from '../../lib/mvm.js'
@@ -133,7 +134,10 @@ function closeDetail() {
       <NewArrivalsMobile v-else-if="active === 'new'" />
       <!-- 全部 tab: the warm 全庫 catalog view (#50) — 賣場/線上 toggle + 10,049 items -->
       <CatalogMobile v-else-if="active === 'all'" :catalog="catalog" @navigate="openDetail" />
-      <!-- 追蹤 / 我的: honest placeholders -->
+      <!-- 追蹤 tab (#64): the watchlist view — per-sku cards + the 調整目標
+           bottom sheet + the 取消追蹤/復原 snackbar. 查看 opens the detail view. -->
+      <WatchMobile v-else-if="active === 'watch'" @view="openDetail" />
+      <!-- 我的: honest placeholder -->
       <section
         v-else
         class="m-placeholder"
