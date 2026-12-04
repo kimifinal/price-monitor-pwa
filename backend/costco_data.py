@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-03 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-04 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -57,67 +57,31 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Office-Equipment-Accessories/Paper-Shredders-Office-Equipment/Hawk-360-Rotating-Height-Adjustable-Monitor-Stand-with-Drawer/p/162427"
   },
   {
-    "name": "Tresanti 電動升降桌",
-    "price": 5999.0,
+    "name": "dormakaba 五合一人臉辨識智慧電子鎖 FA9000",
+    "price": 24399.0,
     "currency": "TWD",
-    "sku": "1646074",
-    "url": "https://www.costco.com.tw/Furniture-Kitchen/Furniture/Computer-Desk-Chair-Sets/Tresanti-Adjustable-Desk/p/1646074",
+    "sku": "141947",
+    "url": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-5-in-1-Digital-Door-Lock-FA9000/p/141947",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Furniture/Computer-Desk-Chair-Sets/Tresanti-Adjustable-Desk/p/1646074"
+    "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-5-in-1-Digital-Door-Lock-FA9000/p/141947"
   },
   {
-    "name": "MMOMENT 512GB 磁性外接可攜式固態硬碟 SSD",
-    "price": 3059.0,
+    "name": "Apple 巧控板 (USB‑C) 白色多點觸控表面",
+    "price": 3585.0,
     "currency": "TWD",
-    "sku": "159542",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Data-Storage/MMOMENT-512GB-Magnetic-External-Portable-SSD/p/159542",
+    "sku": "149558",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Trackpad-USBC-White-Multi-Touch-Surface/p/149558",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Data-Storage/MMOMENT-512GB-Magnetic-External-Portable-SSD/p/159542"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Trackpad-USBC-White-Multi-Touch-Surface/p/149558"
   },
   {
-    "name": "Soodatek PD 65W 氮化鎵高速充電 USB-C 套裝",
-    "price": 825.0,
+    "name": "PQI Qi2 3合1 摺疊磁吸無線充電座",
+    "price": 1199.0,
     "currency": "TWD",
-    "sku": "143371",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Soodatek-GaN-PD-65W-Charger-with-USB-C-Cable-Combo-Pack/p/143371",
+    "sku": "155535",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Soodatek-GaN-PD-65W-Charger-with-USB-C-Cable-Combo-Pack/p/143371"
-  },
-  {
-    "name": "Soodatek GaN PD140W 氮化鎵急速充電 USB-C 套裝",
-    "price": 1479.0,
-    "currency": "TWD",
-    "sku": "157488",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Soodatek-GaN-PD140W-Fast-Charger-with-USB-C-Cable-Combo-pack/p/157488",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Soodatek-GaN-PD140W-Fast-Charger-with-USB-C-Cable-Combo-pack/p/157488"
-  },
-  {
-    "name": "PQI 100W 數位顯示充電器",
-    "price": 1379.0,
-    "currency": "TWD",
-    "sku": "161051",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-100W-Digital-Display-Wall-Charger/p/161051",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-100W-Digital-Display-Wall-Charger/p/161051"
-  },
-  {
-    "name": "Acer Gaming USB-A to USB-C 1公尺 白 + USB-C to USB-C 1.2公尺 白...",
-    "price": 599.0,
-    "currency": "TWD",
-    "sku": "153862",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Acer-Gaming-USB-A-to-USB-C-1-m-White-USB-C-to-USB-C-12-m-White-USB-C-to-USB-C-2-m-White-Silicone-Braided-Cable-3-Pack-Set/p/153862",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Acer-Gaming-USB-A-to-USB-C-1-m-White-USB-C-to-USB-C-12-m-White-USB-C-to-USB-C-2-m-White-Silicone-Braided-Cable-3-Pack-Set/p/153862"
-  },
-  {
-    "name": "PQI 35W 雙孔氮化鎵 PD/QC3.0 快速充電器 附二合一 USB-C to USB-C/Lightnin...",
-    "price": 959.0,
-    "currency": "TWD",
-    "sku": "139339",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-35W-Dual-Port-GaN-PDQC30-Fast-Charger-with-2-in-1-USB-C-to-USB-C-and-Lightning-Cable-120-cm/p/139339",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-35W-Dual-Port-GaN-PDQC30-Fast-Charger-with-2-in-1-USB-C-to-USB-C-and-Lightning-Cable-120-cm/p/139339"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535"
   },
   {
     "name": "Apple 60W USB-C 充電連接線 (1 公尺)",
@@ -129,6 +93,51 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-60W-USB-C-Charge-Cable-1-m/p/147653"
   },
   {
+    "name": "Apple AirPods 5",
+    "price": 4249.0,
+    "currency": "TWD",
+    "sku": "169089",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5/p/169089",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5/p/169089"
+  },
+  {
+    "name": "JLab Epic Sport ANC 3 運動降噪真無線藍牙耳機",
+    "price": 2899.0,
+    "currency": "TWD",
+    "sku": "153868",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Epic-Sport-ANC-3-True-Wireless-Earbuds/p/153868",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Epic-Sport-ANC-3-True-Wireless-Earbuds/p/153868"
+  },
+  {
+    "name": "墨覺 專業游泳骨傳導耳機",
+    "price": 2999.0,
+    "currency": "TWD",
+    "sku": "163848",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Mojawa-Bone-Conduction-Swimming-Headphones/p/163848",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Mojawa-Bone-Conduction-Swimming-Headphones/p/163848"
+  },
+  {
+    "name": "Apple AirPods 5 配備無線充電盒",
+    "price": 4899.0,
+    "currency": "TWD",
+    "sku": "169090",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5-with-Wireless-Charging-Case/p/169090",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5-with-Wireless-Charging-Case/p/169090"
+  },
+  {
+    "name": "Jabra Perform Go 4 藍牙耳機",
+    "price": 2799.0,
+    "currency": "TWD",
+    "sku": "163729",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Perform-Go-4-Single-Ear-Bluetooth-Headset/p/163729",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Perform-Go-4-Single-Ear-Bluetooth-Headset/p/163729"
+  },
+  {
     "name": "PowerA 任天堂官方授權 有線耳機 卡比 NSHS0299-01",
     "price": 979.0,
     "currency": "TWD",
@@ -136,15 +145,6 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Video-Games-Consoles/PowerA-Officially-Licensed-Nintendo-Wired-Headphones-Kirby-NSHS0299-01/p/158849",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Video-Games-Consoles/PowerA-Officially-Licensed-Nintendo-Wired-Headphones-Kirby-NSHS0299-01/p/158849"
-  },
-  {
-    "name": "Sony PlayStation Portal 遙控遊玩機 + PULSE Explore 無線耳塞式耳機 白 |...",
-    "price": 12399.0,
-    "currency": "TWD",
-    "sku": "150376",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Video-Games-Consoles/Sony-PlayStation-Portal-PULSE-Explore-Wireless-Earbuds-White/p/150376",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Video-Games-Consoles/Sony-PlayStation-Portal-PULSE-Explore-Wireless-Earbuds-White/p/150376"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
@@ -192,51 +192,6 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Coffee-Machines-Blenders-Juicers/Recolte-Food-Chopper-RCP-3/p/162967"
   },
   {
-    "name": "Samsung 3.1聲道 兩件式家庭劇院含重低音 HW-S700D/ZW",
-    "price": 9999.0,
-    "currency": "TWD",
-    "sku": "149115",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115"
-  },
-  {
-    "name": "Klipsch Flexus 無線聲霸 Core 100",
-    "price": 9999.0,
-    "currency": "TWD",
-    "sku": "148022",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Klipsch-Flexus-Soundbar-Core-100/p/148022",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Klipsch-Flexus-Soundbar-Core-100/p/148022"
-  },
-  {
-    "name": "飛利浦 2.1 聲道 無線重低音杜比全景聲聲霸 TAB6309",
-    "price": 7599.0,
-    "currency": "TWD",
-    "sku": "147918",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-21-CH-Soundbar-TAB6309/p/147918",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-21-CH-Soundbar-TAB6309/p/147918"
-  },
-  {
-    "name": "Denon 3.1.2 聲道 Dolby Atmos Soundbar 重低音組合 DHT-S517 | Cost...",
-    "price": 14999.0,
-    "currency": "TWD",
-    "sku": "144030",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Denon-312-CH-Soundbar-with-Dolby-Atmos-and-Wireless-Subwoofer-DHT-S517/p/144030",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Denon-312-CH-Soundbar-with-Dolby-Atmos-and-Wireless-Subwoofer-DHT-S517/p/144030"
-  },
-  {
-    "name": "DeWALT 得偉 乾濕兩用吸塵器",
-    "price": 3399.0,
-    "currency": "TWD",
-    "sku": "6677010",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/DeWALT-DryWet-Vacuum/p/6677010",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/DeWALT-DryWet-Vacuum/p/6677010"
-  },
-  {
     "name": "創維 75吋 4K QLED HSR120 AI卡拉OK 聯網液晶顯示器 75Q750GK",
     "price": 20799.0,
     "currency": "TWD",
@@ -255,31 +210,76 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/60-69-TVs/TCL-65-inch-4K-Mini-LED-Google-TV-Smart-Monitor-without-Tuner-Box-65C6K/p/153537"
   },
   {
-    "name": "戴森 雙錐無纏結吸塵器 V10 SV55-A",
-    "price": 13499.0,
+    "name": "Looploop H100 多角度調整電視架",
+    "price": 1099.0,
     "currency": "TWD",
-    "sku": "162395",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/Dyson-Cordless-Vacuum-V10-SV55-A/p/162395",
+    "sku": "156943",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/Looploop-H100-Full-Motion-TV-Mount/p/156943",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/Dyson-Cordless-Vacuum-V10-SV55-A/p/162395"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/Looploop-H100-Full-Motion-TV-Mount/p/156943"
   },
   {
-    "name": "Soundcore Rave 3S 200W AI卡拉 OK 派對音箱",
+    "name": "Hisense 100吋 ULED MiniLED + QD 量子點 144Hz HSR240 VIDDA 智慧連...",
+    "price": 168999.0,
+    "currency": "TWD",
+    "sku": "151006",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/80-Above-TVs/Hisense-100-inch-ULED-MiniLED-QD-144Hz-HSR240-VIDDA-Smart-Monitor-SolarCell-Remote-100U7N/p/151006",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/80-Above-TVs/Hisense-100-inch-ULED-MiniLED-QD-144Hz-HSR240-VIDDA-Smart-Monitor-SolarCell-Remote-100U7N/p/151006"
+  },
+  {
+    "name": "BOSCH 60公分 4系列獨立式洗碗機 SMS4ITW00X",
+    "price": 26859.0,
+    "currency": "TWD",
+    "sku": "143549",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Dishwashers-Dish-Dryers/BOSCH-60-cm-Series-4-Freestanding-Dishwasher-SMS4ITW00X/p/143549",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Dishwashers-Dish-Dryers/BOSCH-60-cm-Series-4-Freestanding-Dishwasher-SMS4ITW00X/p/143549"
+  },
+  {
+    "name": "TCL 55吋 4K Mini LED Google TV 量子智能液晶顯示器 不含視訊盒 55C6K | Cos...",
+    "price": 19999.0,
+    "currency": "TWD",
+    "sku": "153539",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-4K-Mini-LED-Google-TV-Smart-Monitor-without-Tuner-Box-55C6K/p/153539",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-4K-Mini-LED-Google-TV-Smart-Monitor-without-Tuner-Box-55C6K/p/153539"
+  },
+  {
+    "name": "Winix 清淨除濕機 ND17L",
     "price": 9999.0,
     "currency": "TWD",
-    "sku": "152562",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/soundcore-Rave-3S-200W-AI-Karaoke-Party-Speaker/p/152562",
+    "sku": "149370",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Dehumidifiers-Dry-Cabinets/Winix-Air-Purifier-Dehumidifier-ND17L/p/149370",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/soundcore-Rave-3S-200W-AI-Karaoke-Party-Speaker/p/152562"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Dehumidifiers-Dry-Cabinets/Winix-Air-Purifier-Dehumidifier-ND17L/p/149370"
   },
   {
-    "name": "東芝 Regza 75型 4K QLED 144Hz 全陣列背光智慧顯示器 75Z670NT",
-    "price": 38299.0,
+    "name": "Samsung 3.1聲道 兩件式家庭劇院含重低音 HW-S700D/ZW",
+    "price": 9999.0,
     "currency": "TWD",
-    "sku": "152535",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/70-79-TVs/Toshiba-Regza-75-inch-Full-Array-4K-QLED-144Hz-Smart-Monitor-75Z670NT/p/152535",
+    "sku": "149115",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/70-79-TVs/Toshiba-Regza-75-inch-Full-Array-4K-QLED-144Hz-Smart-Monitor-75Z670NT/p/152535"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115"
+  },
+  {
+    "name": "JBL Cinema SB580 3.1聲道家庭劇院",
+    "price": 10099.0,
+    "currency": "TWD",
+    "sku": "163730",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/JBL-Cinema-SB580-31-Channel-Soundbar-with-Virtual-Dolby-Atmos-and-Wireless-Subwoofer/p/163730",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/JBL-Cinema-SB580-31-Channel-Soundbar-with-Virtual-Dolby-Atmos-and-Wireless-Subwoofer/p/163730"
+  },
+  {
+    "name": "Sony 3.1聲道 BRAVIA Theatre Bar 5 單件式喇叭搭配無線重低音揚聲器 HT-B500 |...",
+    "price": 11949.0,
+    "currency": "TWD",
+    "sku": "162420",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Sony-31-Channel-BRAVIA-Theatre-Bar-5-Soundbar-with-Wireless-Subwoofer-HT-B500/p/162420",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Sony-31-Channel-BRAVIA-Theatre-Bar-5-Soundbar-with-Wireless-Subwoofer-HT-B500/p/162420"
   }
 ]
 
