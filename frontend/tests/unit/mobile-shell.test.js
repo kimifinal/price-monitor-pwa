@@ -5,6 +5,7 @@ import MvmMobileCatalog from '../../src/components/mobile/MvmMobileCatalog.vue'
 import NewArrivalsMobile from '../../src/components/mobile/NewArrivalsMobile.vue'
 import WatchMobile from '../../src/components/mobile/WatchMobile.vue'
 import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
+import MeMobile from '../../src/components/mobile/MeMobile.vue'
 
 // #48 — the warm e-commerce mobile shell (案 B / #49).
 // The and 5-tab 底部導航: 特價 / 新品 / 追蹤 / 全部 / 我的.
@@ -12,12 +13,11 @@ import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
 // the 新品 tab renders the discovery NewArrivalsMobile;
 // the 全部 tab renders the 全庫 CatalogMobile;
 // the 追蹤 tab renders the watchlist view (WatchMobile, #61);
-// the 我的 tab is an honest placeholder.
+// the 我的 tab renders the profile view (MeMobile, #66).
 // The shell coexists with the dark PWA (App.vue mounts it as an on-demand overlay), so this
 // test asserts the shell's own contract in isolation.
 //
-// The five 底部導航 tab keys / labels, in order.
-const KEYS = ['deal', 'new', 'watch', 'all', 'me']
+// The five 底部導航 tab labels, in order.
 const LABELS = ['特價', '新品', '追蹤', '全部', '我的']
 
 const mountShell = () => mount(MobileApp)
@@ -65,17 +65,18 @@ describe('MobileApp.vue — 暖色 shell + 5-tab 導航 (特價/新品/追蹤/�
     expect(w.find('.mvm-seg').exists()).toBe(false)
   })
 
-  it('clicking 我的 (index 4) shows an honest placeholder, not the MVM view', async () => {
+  it('clicking 我的 (index 4) mounts the MeMobile profile view, not a placeholder (#66)', async () => {
     const w = mountShell()
     const tabs = w.findAll('.m-tab')
     // 0=特價 (MVM view), 1=新品 (NewArrivals), 2=追蹤 (WatchMobile), 3=全部 (catalog)
-    // — only 4=我的 is still a placeholder.
+    // — 4=我的 now renders MeMobile (追蹤概覽 / 我的資料&隱私 / 關於).
     await tabs[4].trigger('click')
-    const ph = w.find('.m-placeholder')
-    expect(ph.exists()).toBe(true)
-    expect(ph.attributes('data-tab')).toBe(KEYS[4])
-    expect(ph.text()).toContain('開發中')
-    // switching to the placeholder unmounts the MVM catalog
+    // the 我的 view mounts and is NOT a placeholder
+    expect(w.findComponent(MeMobile).exists()).toBe(true)
+    expect(w.find('.m-placeholder').exists()).toBe(false)
+    // its 追蹤概覽 stat grid renders
+    expect(w.find('.me-stat-grid').exists()).toBe(true)
+    // switching to it unmounts the MVM catalog
     expect(w.findComponent(MvmMobileCatalog).exists()).toBe(false)
     expect(w.findAll('.mvm-chip')).toHaveLength(0)
     // the clicked tab is now active
@@ -129,10 +130,10 @@ describe('MobileApp.vue — 暖色 shell + 5-tab 導航 (特價/新品/追蹤/�
     expect(w.find('[data-seg="store"]').classes()).not.toContain('is-active')
   })
 
-  it('clicking 特價 from a placeholder brings the MVM 檔期 view back', async () => {
+  it('clicking 特價 from the 我的 view brings the MVM 檔期 view back', async () => {
     const w = mountShell()
-    await w.findAll('.m-tab')[4].trigger('click') // 我的 placeholder (index 4)
-    expect(w.find('.m-placeholder').exists()).toBe(true)
+    await w.findAll('.m-tab')[4].trigger('click') // 我的 (MeMobile, index 4)
+    expect(w.findComponent(MeMobile).exists()).toBe(true)
     await w.findAll('.m-tab')[0].trigger('click') // back to 特價 (index 0)
     expect(w.findComponent(MvmMobileCatalog).exists()).toBe(true)
     expect(w.findAll('.mvm-chip')).toHaveLength(7) // Kimi 11-22: 黑色購物週 added
