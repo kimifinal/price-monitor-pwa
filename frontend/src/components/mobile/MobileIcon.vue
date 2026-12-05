@@ -45,6 +45,14 @@ const PATHS = {
   // #48 — 新品分頁 glyph: a 4-point "spark" (freshness / new-arrival). Single
   // <path> line-icon, no emoji (gate 30a).
   spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z',
+  // #66 我的 tab glyphs — single-<path> line-icons (the 5 row icons + the chevron),
+  // stroke-only so the profile rows stay emoji-free (gate 30a).
+  download: 'M12 15V4 M8 8l4-4 4 4 M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
+  upload: 'M12 4v11 M8 11l4 4 4-4 M4 19h16',
+  alert: 'M12 3l9 16H3z M12 10v4 M12 16.5h.01',
+  database: 'M5 6a7 3 0 1 0 14 0 7 3 0 1 0 -14 0 M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
+  'wifi-off': 'M3 3l18 18 M8.5 16.5a5 5 0 0 1 7 0 M5 12.5a10 10 0 0 1 3.5-2.2 M19 12.5a10 10 0 0 0-4-2.6',
+  chev: 'M9 6l6 6-6 6',
 }
 
 const d = computed(() => PATHS[props.name] || PATHS.tag)

@@ -202,6 +202,7 @@ select:focus-visible {
   --m-good:       #2e8b57; /* 綠：划算 / 最低 */
   --m-warm:       #f6b24a; /* 品牌 avatar 暖調 */
   --m-warn:       #d9820f; /* 特價紀錄：接近高點 verdict 警示色 */
+  --m-warn-bg:    #fdf3e3; /* 我的 tab：接近高點 dot / armed 行 / 離線 badge 底色 */
 
   /* chips / badges */
   --m-chip-bg:      #ffffff; /* 未選 檔期 chip */
@@ -213,6 +214,7 @@ select:focus-visible {
   --m-date-bg:      #fff4d6; /* 到 MM/DD */
   --m-date-ink:     #9a7b1f;
   --m-shadow:       rgba(43, 38, 34, 0.05); /* 卡陰影（暖調，隨 --m-ink 深淺）*/
+  --m-overlay:      rgba(43, 38, 34, 0.45); /* 底部 sheet 遮罩（暖調 scrim，清除確認用）*/
 
   /* 全部商品 (#50) — 線上 專屬 badge + 買場/線上 toggle */
   --m-online-bg:      #fff3e0; /* 線上 專屬 badge 底色（橙）*/

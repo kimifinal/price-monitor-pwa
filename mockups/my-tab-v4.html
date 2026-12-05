@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>好市多雷達 · 我的 (v4: v1 卡內標題 + v2 內容排版)</title>
+<style>
+/* ============================================================
+   真實 design tokens（唯一真相來源，全 var() 引用，禁 raw hex）
+   僅在 :root 定義一次；元件樣式一律 var()。
+   ============================================================ */
+:root{
+  /* 底 / panel / 導航 */
+  --m-bg:#f4efe9;
+  --m-card:#ffffff;
+  --m-soft:#fbf5ec;
+  --m-nav-bg:#ffffff;
+  /* 文字（暖調，非純黑） */
+  --m-ink:#2b2622;
+  --m-ink-2:#5f5850;
+  --m-ink-3:#7a7368;
+  --m-muted:#8a8378;
+  /* 分割 */
+  --m-hairline:#ece5db;
+  /* 品牌 / active / 危險 */
+  --m-brand:#c8102e;       /* active 導航 + active chip + 危險紅（無 --m-danger） */
+  --m-brand-ink:#ffffff;
+  --m-warm:#f6b24a;        /* 品牌 avatar 暖調 */
+  /* 語意 */
+  --m-good:#2e8b57;
+  --m-warn:#d9820f;
+  --m-price:#e5342a;
+  /* chips / badges */
+  --m-save-bg:#fdeaea; --m-save-ink:#c8102e;
+  --m-online-bg:#fff3e0;  --m-online-ink:#e65100;
+  --m-toggle-bg:#f0ebe4;
+  /* NEW token — 待補入 style.css：warning tint 背景（離線 badge / arm 承底） */
+  --m-warn-bg:#fdf3e3;
+  --m-offline-bg:var(--m-warn-bg);
+  /* 陰影 */
+  --m-shadow:rgba(43,38,34,.05);
+  /* 共用尺度 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --radius-sm:8px; --radius:12px; --radius-lg:16px; --radius-pill:999px;
+  --font-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:#e7e0d6;
+  font-family:var(--font-ui);
+  color:var(--m-ink);
+  display:flex; justify-content:center;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---- 390px 機框 ---- */
+.app{
+  width:390px; max-width:100%;
+  min-height:100vh;
+  background:var(--m-bg);
+  display:flex; flex-direction:column;
+  position:relative;
+}
+
+/* ---- App bar（v2 內容：訪客 avatar + 未登入·本地資料 + 搜尋 + 通知）---- */
+.appbar{
+  position:sticky; top:0; z-index:5;
+  display:flex; align-items:center; gap:var(--sp-3);
+  padding:var(--sp-3) var(--sp-4);
+  padding-top:max(var(--sp-4), env(safe-area-inset-top));
+  background:var(--m-bg);
+}
+.appbar .who{display:flex; align-items:center; gap:var(--sp-3); flex:1; min-width:0;}
+.avatar{
+  width:40px; height:40px; flex:0 0 auto;
+  border-radius:var(--radius-pill);
+  background:var(--m-warm);
+  color:#7a4d00;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 1px 2px var(--m-shadow);
+}
+.who .name{font-size:1.15rem; font-weight:700; line-height:1.1;}
+.who .sub{font-size:0.72rem; color:var(--m-ink-3); line-height:1.2; margin-top:2px;}
+.appbar .iconbtn{
+  width:40px; height:40px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:var(--radius-pill);
+  background:transparent; border:1px solid transparent;
+  color:var(--m-ink-2); cursor:pointer;
+}
+.appbar .iconbtn:hover{background:var(--m-soft);}
+
+/* ---- 圖示：線性 ---- */
+.ico{width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;}
+.ico svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+
+/* ---- 內容區 ---- */
+.scroll{flex:1; overflow-y:auto; padding:var(--sp-4) var(--sp-4) var(--sp-6);}
+.section{margin-bottom:var(--sp-5);}
+
+/* ---- 卡（v1 樣式：標題在卡內 .m-card-head）---- */
+.m-card{
+  background:var(--m-card);
+  border:1px solid var(--m-hairline);
+  border-radius:var(--radius-lg);
+  box-shadow:0 1px 3px var(--m-shadow);
+  padding:var(--sp-3);
+  display:flex; flex-direction:column; gap:var(--sp-3);
+}
+.m-card-head{display:flex; align-items:center; gap:var(--sp-2);}
+.m-card-ico{
+  width:32px; height:32px; flex:0 0 auto;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:var(--radius);
+  background:var(--m-soft); color:var(--m-ink-2);
+}
+.m-card-ico--brand{background:var(--m-save-bg); color:var(--m-brand);}
+.m-card-head-txt{flex:1; min-width:0;}
+.m-card-title{margin:0; font-size:1.0rem; font-weight:700; color:var(--m-ink); line-height:1.2;}
+.m-card-sub{margin:2px 0 0; font-size:0.74rem; color:var(--m-muted); line-height:1.3;}
+
+/* ---- 磁磚（v2 內容：num + dot + lbl）---- */
+.m-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-2);}
+.m-stat{
+  background:var(--m-soft);
+  border-radius:var(--radius);
+  padding:var(--sp-3) var(--sp-1);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  text-align:center;
+}
+.m-stat .num{font-size:1.5rem; font-weight:800; line-height:1; letter-spacing:-.02em;}
+.m-stat.neutral .num{color:var(--m-ink);}
+.m-stat.good .num{color:var(--m-good);}
+.m-stat.warn .num{color:var(--m-warn);}
+.m-stat .dot{display:inline-block; width:6px; height:6px; border-radius:var(--radius-pill); margin-right:5px; vertical-align:middle;}
+.m-stat.good .dot{background:var(--m-good);}
+.m-stat.warn .dot{background:var(--m-warn);}
+.m-stat .lbl{font-size:0.76rem; font-weight:600; color:var(--m-ink-2);}
+
+/* ---- 體驗提示（v2）---- */
+.hint{
+  font-size:0.72rem; color:var(--m-ink-3);
+  padding:var(--sp-2) var(--sp-3);
+  background:var(--m-soft);
+  border-radius:var(--radius-sm);
+  border:1px dashed var(--m-hairline);
+  line-height:1.45;
+}
+
+/* ---- row（v1 結構 + v2 內容）---- */
+.m-rows{display:flex; flex-direction:column;}
+.m-row{
+  display:flex; align-items:center; gap:var(--sp-3);
+  padding:11px 0; min-height:44px;
+  border-bottom:1px solid var(--m-hairline);
+  position:relative;
+}
+.m-row:last-child{border-bottom:none;}
+.m-row.clickable{cursor:pointer;}
+.m-row-ico{
+  width:36px; height:36px; flex:0 0 auto;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:var(--radius);
+  background:var(--m-soft); color:var(--m-ink-2);
+}
+.m-row-ico--danger{background:var(--m-save-bg); color:var(--m-brand);}
+.m-row-txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.m-row-label{font-size:0.92rem; font-weight:600; color:var(--m-ink); line-height:1.25;}
+.m-row-sub{font-size:0.72rem; color:var(--m-muted); line-height:1.3;}
+.m-chev{color:var(--m-muted); flex:0 0 auto;}
+.m-chev svg{width:18px; height:18px;}
+
+/* 危險 row（arm 二步確認）*/
+.m-row.danger .m-row-label{color:var(--m-brand); font-weight:700;}
+.m-row.danger .m-row-ico--danger{background:var(--m-save-bg); color:var(--m-brand);}
+.m-row.danger.armed{
+  background:var(--m-save-bg);
+  box-shadow:inset 0 0 0 1px var(--m-brand);
+  border-radius:var(--radius);
+}
+.arm-progress{position:absolute; left:0; bottom:0; height:3px; width:0; background:var(--m-brand);}
+
+/* 儲存空間進度條 */
+.m-bar{flex:1; height:8px; background:var(--m-toggle-bg); border-radius:var(--radius-pill); overflow:hidden; margin-top:6px;}
+.m-bar > i{display:block; height:100%; width:2.4%; background:var(--m-good); border-radius:var(--radius-pill);}
+.bar-meta{font-size:0.72rem; color:var(--m-ink-3); margin-top:var(--sp-2); display:flex; justify-content:space-between;}
+
+/* 離線 badge（inline in title，v2 內容）*/
+.badge{
+  font-size:0.72rem; font-weight:700;
+  padding:3px var(--sp-3); border-radius:var(--radius-pill);
+  display:inline-flex; align-items:center; gap:5px;
+  vertical-align:middle;
+}
+.badge.offline{background:var(--m-offline-bg); color:var(--m-warn); border:1px solid var(--m-warn);}
+.badge .ico{width:14px; height:14px;}
+.na{color:var(--m-muted); font-style:italic;}
+
+/* 關於 about-row（v2 內容）*/
+.about-row{
+  display:flex; justify-content:space-between; gap:var(--sp-3);
+  padding:10px 0; border-bottom:1px solid var(--m-hairline);
+}
+.about-row:last-child{border-bottom:none;}
+.about-row .k{color:var(--m-ink-3); font-size:0.85rem;}
+.about-row .v{color:var(--m-ink); font-size:0.85rem; text-align:right; font-weight:600;}
+.about-row .v .sub{color:var(--m-ink-3); font-weight:400;}
+
+/* 註腳 */
+.foot{
+  text-align:center; color:var(--m-muted);
+  font-size:0.72rem; line-height:1.5;
+  padding:var(--sp-3) 0 0;
+}
+
+/* 底部 5 分頁 */
+.tabbar{
+  display:flex; justify-content:space-around;
+  background:var(--m-nav-bg);
+  border-top:1px solid var(--m-hairline);
+  padding:8px 4px max(12px, env(safe-area-inset-bottom));
+  flex:0 0 auto;
+}
+.tab{
+  flex:1; min-height:56px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; color:var(--m-muted);
+  background:transparent; border:none; cursor:pointer;
+  font-size:0.68rem; font-weight:600;
+}
+.tab.active{color:var(--m-brand);}
+.tab.active .tab-label{font-weight:700;}
+
+/* 確認對話（arm 後才顯示，v2 內容）*/
+.overlay{position:absolute; inset:0; background:rgba(43,38,34,.32); display:flex; align-items:flex-end; justify-content:center; z-index:20;}
+.overlay[hidden]{display:none;}
+.sheet{
+  width:100%; background:var(--m-card);
+  border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  padding:var(--sp-4);
+  box-shadow:0 -8px 32px var(--m-shadow);
+}
+.sheet h3{margin:0 0 var(--sp-2); font-size:1.15rem; color:var(--m-ink);}
+.sheet .warnline{color:var(--m-warn); font-size:0.85rem; margin-bottom:var(--sp-4); display:flex; align-items:center; gap:var(--sp-2);}
+.sheet .btns{display:flex; gap:var(--sp-3);}
+.btn{flex:1; text-align:center; padding:var(--sp-3); border-radius:var(--radius); font-size:1rem; font-weight:700; cursor:pointer; border:1px solid var(--m-hairline); background:var(--m-soft); color:var(--m-ink);}
+.btn.danger{background:var(--m-brand); color:var(--m-brand-ink); border-color:var(--m-brand);}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="好市多雷達 · 我的">
+
+  <!-- 1. App bar（v2：訪客 + 未登入·本地資料 + 搜尋 + 通知）-->
+  <header class="appbar">
+    <div class="who">
+      <div class="avatar" aria-label="訪客 avatar">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+      </div>
+      <div>
+        <div class="name">訪客</div>
+        <div class="sub">未登入 · 本地資料</div>
+      </div>
+    </div>
+    <button class="iconbtn" aria-label="搜尋"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span></button>
+    <button class="iconbtn" aria-label="通知"><span class="ico"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span></button>
+  </header>
+
+  <main class="scroll">
+
+    <!-- 2. 追蹤概覽（卡內標題 v1 + 磁磚帶 dot v2）-->
+    <section class="section">
+      <div class="m-card">
+        <div class="m-card-head">
+          <span class="m-card-ico m-card-ico--brand" aria-hidden="true">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.55-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.45 12 20 12 20Z"/></svg></span>
+          </span>
+          <div class="m-card-head-txt">
+            <h2 class="m-card-title">追蹤概覽</h2>
+            <p class="m-card-sub">4 筆追蹤中 · 即時狀態</p>
+          </div>
+        </div>
+        <div class="m-stats">
+          <div class="m-stat neutral"><span class="num">4</span><span class="lbl">追蹤中</span></div>
+          <div class="m-stat good"><span class="num"><span class="dot"></span>1</span><span class="lbl">已達標</span></div>
+          <div class="m-stat warn"><span class="num"><span class="dot"></span>2</span><span class="lbl">接近高點</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 我的資料 / 隱私（卡內標題 v1 + 內容排版 v2）-->
+    <section class="section">
+      <div class="m-card">
+        <div class="m-card-head">
+          <span class="m-card-ico" aria-hidden="true">
+            <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>
+          </span>
+          <div class="m-card-head-txt">
+            <h2 class="m-card-title">我的資料 / 隱私</h2>
+            <p class="m-card-sub">資料僅存於本機，可隨時備份或清除</p>
+          </div>
+        </div>
+
+        <p class="hint">體驗二步確認：點「清除本地資料」→ 先 arm（再按一次，3s 自動解）→ 再出確認對話。</p>
+
+        <div class="m-rows">
+          <!-- 備份 -->
+          <div class="m-row clickable" role="button" tabindex="0">
+            <span class="m-row-ico" aria-hidden="true"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></span>
+            <div class="m-row-txt">
+              <span class="m-row-label">備份資料</span>
+              <span class="m-row-sub">匯出 JSON · 含追蹤 / 價格歷史</span>
+            </div>
+            <span class="m-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </div>
+
+          <!-- 還原 -->
+          <div class="m-row clickable" role="button" tabindex="0">
+            <span class="m-row-ico" aria-hidden="true"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg></span></span>
+            <div class="m-row-txt">
+              <span class="m-row-label">還原資料</span>
+              <span class="m-row-sub">匯入 JSON · 還原上次備份</span>
+            </div>
+            <span class="m-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </div>
+
+          <!-- 清除（danger + 二步確認 arm→dialog）-->
+          <div class="m-row danger clickable" id="clearRow" role="button" tabindex="0">
+            <span class="m-row-ico m-row-ico--danger" aria-hidden="true"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="16.5" x2="12" y2="16.5"/></svg></span></span>
+            <div class="m-row-txt">
+              <span class="m-row-label" id="clearLabel">清除本地資料</span>
+              <span class="m-row-sub">刪除本機追蹤與歷史，無法復原</span>
+            </div>
+            <i class="arm-progress" id="armBar"></i>
+          </div>
+
+          <!-- 儲存空間（進度條）-->
+          <div class="m-row">
+            <span class="m-row-ico" aria-hidden="true"><span class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span></span>
+            <div class="m-row-txt">
+              <span class="m-row-label">儲存空間</span>
+              <div class="m-bar"><i></i></div>
+              <div class="bar-meta"><span>已用 ~1.2MB</span><span>上限 50MB · 2.4%</span></div>
+              <span class="m-row-sub">未測得時顯示 <span class="na">N/A</span></span>
+            </div>
+          </div>
+
+          <!-- 離線狀態（badge inline in title）-->
+          <div class="m-row">
+            <span class="m-row-ico" aria-hidden="true"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.5a10 10 0 0 1 3.5-2.2"/><path d="M19 12.5a10 10 0 0 0-4-2.6"/></svg></span></span>
+            <div class="m-row-txt">
+              <span class="m-row-label">離線狀態 <span class="badge offline"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.5a10 10 0 0 1 3.5-2.2"/><path d="M19 12.5a10 10 0 0 0-4-2.6"/></svg></span>離線</span></span>
+              <span class="m-row-sub">上次同步：<span class="na">尚無歷史</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 關於（卡內標題 v1 + about-row v2）-->
+    <section class="section">
+      <div class="m-card">
+        <div class="m-card-head">
+          <span class="m-card-ico" aria-hidden="true">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg></span>
+          </span>
+          <div class="m-card-head-txt">
+            <h2 class="m-card-title">關於</h2>
+            <p class="m-card-sub">離線可用的價格雷達</p>
+          </div>
+        </div>
+
+        <div class="m-rows">
+          <div class="about-row"><span class="k">版本</span><span class="v">v1.0.0 <span class="sub">build 2026.12.04</span></span></div>
+          <div class="about-row"><span class="k">資料來源</span><span class="v">Costco 全庫 10,049 項<br><span class="sub">+ MVM 檔期</span></span></div>
+          <div class="about-row"><span class="k">離線可用</span><span class="v">PWA · 本地運算</span></div>
+          <div class="m-row clickable" role="button" tabindex="0">
+            <span class="m-row-ico" aria-hidden="true"><span class="ico"><svg viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5l-7 7"/><path d="M19 13v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg></span></span>
+            <div class="m-row-txt">
+              <span class="m-row-label">更新紀錄</span>
+              <span class="m-row-sub">檢視 Changelog</span>
+            </div>
+            <span class="m-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5l-7 7"/><path d="M19 13v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">缺失值顯示 <span class="na">N/A</span> · 無紀錄顯示「尚無歷史」<br>好市多雷達 · 價格雷達 v1.0.0 (build 2026.12.04)</p>
+
+  </main>
+
+  <!-- 底部 5 分頁（active = 品牌紅「我的」）-->
+  <nav class="tabbar" aria-label="主選單">
+    <button class="tab" type="button" data-tab="deal">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1-.6-1.4V5a2 2 0 0 1 2-2h7.9a2 2 0 0 1 1.4.6l6.2 6.2a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>
+      <span class="tab-label">特價</span>
+    </button>
+    <button class="tab" type="button" data-tab="new">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+      <span class="tab-label">新品</span>
+    </button>
+    <button class="tab" type="button" data-tab="watch">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4l2.3 4.7 5.2.8-3.7 3.6.9 5.1-4.7-2.5-4.7 2.5.9-5.1L4.5 9.5l5.2-.8z"/></svg></span>
+      <span class="tab-label">追蹤</span>
+    </button>
+    <button class="tab" type="button" data-tab="all">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>
+      <span class="tab-label">全部</span>
+    </button>
+    <button class="tab active" type="button" data-tab="me" aria-current="page">
+      <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+      <span class="tab-label">我的</span>
+    </button>
+  </nav>
+
+  <!-- 確認對話（arm 後才顯示）-->
+  <div class="overlay" id="confirmDialog" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="確定清除本地資料">
+      <h3>確定清除本地資料？</h3>
+      <div class="warnline"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="16.5" x2="12" y2="16.5"/></svg></span>此動作無法復原</div>
+      <div class="btns">
+        <button class="btn" id="dlgCancel" type="button">取消</button>
+        <button class="btn danger" id="dlgConfirm" type="button">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* 二步確認：arm（3s 自動解）→ 確認對話 */
+(function(){
+  const row   = document.getElementById('clearRow');
+  const label = document.getElementById('clearLabel');
+  const bar   = document.getElementById('armBar');
+  const dlg   = document.getElementById('confirmDialog');
+  let armed = false, timer = null;
+
+  function arm(){
+    armed = true;
+    row.classList.add('armed');
+    label.textContent = '再按一次確認清除…';
+    bar.style.transition = 'none'; bar.style.width = '100%';
+    requestAnimationFrame(()=>{ bar.style.transition = 'width 3s linear'; bar.style.width = '0%'; });
+    timer = setTimeout(disarm, 3000);
+  }
+  function disarm(){
+    armed = false; clearTimeout(timer);
+    row.classList.remove('armed');
+    label.textContent = '清除本地資料';
+    bar.style.transition = 'none'; bar.style.width = '0%';
+  }
+  row.addEventListener('click', function(){
+    if(armed){ disarm(); openDlg(); } else { arm(); }
+  });
+  function openDlg(){ dlg.hidden = false; }
+  document.getElementById('dlgCancel').addEventListener('click', ()=>{ dlg.hidden = true; });
+  document.getElementById('dlgConfirm').addEventListener('click', ()=>{ dlg.hidden = true; });
+
+  /* TWD 單一格式來源 */
+  window.formatTWD = function(n){
+    return new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(n);
+  };
+})();
+</script>
+</body>
+</html>

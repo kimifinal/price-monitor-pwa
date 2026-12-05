@@ -14,6 +14,7 @@ import MvmMobileCatalog from './MvmMobileCatalog.vue'
 import NewArrivalsMobile from './NewArrivalsMobile.vue'
 import WatchMobile from './WatchMobile.vue'
 import CatalogMobile from './CatalogMobile.vue'
+import MeMobile from './MeMobile.vue'
 import ProductDetail from './ProductDetail.vue'
 import { loadMvmCatalog } from '../../lib/mvm.js'
 import { loadCatalog } from '../../lib/catalog.js'
@@ -137,7 +138,9 @@ function closeDetail() {
       <!-- 追蹤 tab (#64): the watchlist view — per-sku cards + the 調整目標
            bottom sheet + the 取消追蹤/復原 snackbar. 查看 opens the detail view. -->
       <WatchMobile v-else-if="active === 'watch'" @view="openDetail" />
-      <!-- 我的: honest placeholder -->
+      <!-- 我的 tab (#66): the profile view — 追蹤概覽 / 我的資料&隱私 / 關於. -->
+      <MeMobile v-else-if="active === 'me'" />
+      <!-- 兜底佔位（5 個 tab 全已實作，理論上不可達）-->
       <section
         v-else
         class="m-placeholder"
