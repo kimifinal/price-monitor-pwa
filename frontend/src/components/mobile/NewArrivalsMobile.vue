@@ -152,7 +152,10 @@ defineExpose({
   flex-direction: column;
   gap: var(--sp-3);
   min-width: 0;
-  padding: var(--sp-3) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  /* #76: page bounds belong to the .m-content shell (single source of truth);
+     this root must not add its own padding — it used to stack an extra
+     12/16/32px layer, making the New Arrivals tab's margins wider than
+     every other tab (28px vs 12px per side). */
 }
 
 .na-periods,
