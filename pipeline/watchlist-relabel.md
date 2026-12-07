@@ -59,6 +59,6 @@
 
 ## 注意
 
-- 這是語彙重命名，不影響邏輯；但 test 必須斷言新 label 存在 + 舊 label 消失，防止未來回归。
-- 舊 test `watchlist.test.js` 斷言 `DEFAULT_WATCHLIST` 邏輯不变 → 不應被本次重命名影響 → 全綠即證 SSOT 無破。
+- 這是語彙重命名，不影響邏輯；但 test 必須斷言新 label 存在 + 舊 label 消失，防止未來迴歸。
+- 舊 test `watchlist.test.js` 斷言 `DEFAULT_WATCHLIST` 邏輯不變 → 不應被本次重命名影響 → 全綠即證 SSOT 無破。
 - e2e `watchlist.spec.ts` 不依賴重命名的字串 → 不會被破。

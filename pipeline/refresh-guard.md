@@ -57,10 +57,10 @@ detect_new_real(prev_rows, cur_rows) -> {landed: bool, new_count: int, new_last_
 4. 印 `[stall-guard]` 那一行(**響**,CI log 可自證落地/沒落地)。
 5. `landed` 時:更新 `refresh_state.json` 並 `git add` + 讓 refresh 的既有 commit 帶走它
    (或 guard step 自 commit `chore(stall-guard)[#12]: record last refresh`)。
-6. **未落地**:預設發 **WARNING(响亮、入 log、入 SSOT 不覆寫)**;可選 `STALL_GUARD_FAIL=1` env
+6. **未落地**:預設發 **WARNING(響亮、入 log、入 SSOT 不覆寫)**;可選 `STALL_GUARD_FAIL=1` env
    (或 `--fail`)**改成 hard fail**。預設 **不**hard-fail —— 因為「某日真的沒有新價(例如 Costco
-   當日無更新)」是合法的,不該 RED 掉每日 cron;要的是「不靜默」(响亮 + 可自證),不是「任何空日
-   都掛」。此為**刻意的设计决定**,在 issue #12 備註。
+   當日無更新)」是合法的,不該 RED 掉每日 cron;要的是「不靜默」(響亮 + 可自證),不是「任何空日
+   都掛」。此為**刻意的設計決定**,在 issue #12 備註。
 
 ## 6. 驗收表(對 #12 AC)
 - [ ] AC1 guard:refresh 後 assert `history_data.json` 的真實點(`source=costco`)ts/數量有更新
