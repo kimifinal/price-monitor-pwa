@@ -3,8 +3,8 @@
     <!-- #68 A2: each chip row gets a visible group caption (上架時間 / 類別) so the
          two 全部 chips never read as duplicates side by side. -->
     <div class="na-fgroup">
-      <span class="na-fcap">上架時間</span>
-      <div class="na-periods" role="group" aria-label="上線時段">
+      <span class="na-fcap" id="na-cap-period">上架時間</span>
+      <div class="na-periods" role="group" aria-labelledby="na-cap-period">
         <button
           v-for="p in PERIODS"
           :key="p.value"
@@ -21,8 +21,8 @@
 
     <!-- Category chips: REAL filter, derived from the costco-history `tag` field. -->
     <div class="na-fgroup">
-      <span class="na-fcap">類別</span>
-      <div class="na-cats" role="group" aria-label="類別篩選">
+      <span class="na-fcap" id="na-cap-cat">類別</span>
+      <div class="na-cats" role="group" aria-labelledby="na-cap-cat">
         <button
           v-for="c in catList"
           :key="c"

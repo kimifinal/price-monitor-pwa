@@ -37,7 +37,7 @@
       <!-- discovery tags: 上線 N 天 (primary) + 新到貨 / 省 $X / 歷史最低 (secondary,
            may coexist). Rebuilt from the numbers here, NEVER verdict.label (it
            carries emoji — gate 30a). -->
-      <div class="na-tags">
+      <div class="na-tags" tabindex="0" aria-label="商品標籤">
         <span class="na-tag na-online">{{ onlineLabel }}</span>
         <span v-for="b in badges" :key="b" class="na-tag" :class="badgeClass(b)">{{ b }}</span>
       </div>
@@ -159,9 +159,9 @@ function badgeClass(b) {
    (gate 30a): the tags are rebuilt from the numbers, never from verdict.label. */
 .na-card {
   display: flex;
-  /* #68 A4: thumb and text column top-align (matches the 特加/全部 cards) —
-     was default stretch, which left the 92px thumb floating mid-card. */
-  align-items: flex-start;
+  /* #68 A4 (parity with CatalogProductCard.m-cat-img): the CARD keeps the
+     default stretch so .na-body fills the height and .na-price's
+     margin-top:auto stays alive; only the thumb opts out via align-self. */
   gap: var(--sp-3);
   background: var(--m-card);
   color: var(--m-ink); /* gate 41: a card carries its own warm ink */
@@ -186,6 +186,7 @@ function badgeClass(b) {
   flex: 0 0 92px;
   width: 92px;
   height: 92px;
+  align-self: flex-start; /* #68 A4 parity: thumb opts out of stretch */
   border-radius: var(--radius);
   background: var(--m-soft);
   border: 1px solid var(--m-hairline);

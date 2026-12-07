@@ -270,7 +270,6 @@ function onWatchlistChange(wl) {
     class="mobile-switch"
     type="button"
     data-mobile-switch
-    :aria-pressed="mobile"
     @click="mobile = !mobile"
   >
     進入手機版
