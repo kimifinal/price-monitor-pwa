@@ -36,9 +36,12 @@ for cand in "$HOME/.hermes/node/bin" /opt/homebrew/opt/node/bin; do
   if [ -x "$cand/node" ]; then export PATH="$cand:$PATH"; break; fi
 done
 
-# python: backend venv when present (this worktree, else main checkout)
+# python: backend venv when present (this worktree, else main checkout).
+# #77: candidates MUST be absolute — the backend steps run `cd backend && $PY ...`,
+# so a relative candidate like backend/.venv/bin/python breaks after the cd
+# (backend/backend/.venv/...) and the steps falsely FAIL even when the venv is fine.
 PY="python3"
-for cand in backend/.venv/bin/python "$HOME/Projects/price-monitor-pwa/backend/.venv/bin/python"; do
+for cand in "$PWD/backend/.venv/bin/python" "$HOME/Projects/price-monitor-pwa/backend/.venv/bin/python"; do
   if [ -x "$cand" ]; then PY="$cand"; break; fi
 done
 
