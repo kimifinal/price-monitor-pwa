@@ -142,6 +142,9 @@ python main.py                                  # uvicorn :8000
 pytest -q                                       # 10 檔測試
 ```
 
+一鍵本地驗證（#70）：`bash scripts/verify.sh` — CI blocking 鏈的本地鏡像，含簡體字掃描
+（#73）；全綠 exit 0、任一 FAIL exit 1。Playwright e2e 以 `--with-e2e` 選跑。
+
 ## 容器化（Docker）
 
 `docker-compose.yml` 起三個服務（build context = 專案根目錄）：

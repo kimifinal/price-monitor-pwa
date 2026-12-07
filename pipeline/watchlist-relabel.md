@@ -53,12 +53,12 @@
 ## 提交格式
 
 - 2-3 小 commit on `feature/watchlist-relabel`:
-  1. `refactor(fa11y)[#24](App.vue,WatchlistEditor): layer watchlist naming — 🎯 手動追蹤 vs ⚙ 自動門檻 Gate`
-  2. `test(fa11y)[#24]: component-source guard for watchlist relabel (prevents icon duplication regression)`
+  1. `refactor(a11y)[#24](App.vue,WatchlistEditor): layer watchlist naming — 🎯 手動追蹤 vs ⚙ 自動門檻 Gate`
+  2. `test(a11y)[#24]: component-source guard for watchlist relabel (prevents icon duplication regression)`
 - 推 `feature/watchlist-relabel` 到 remote（不 merge master，等 CI 綠 + user 授權後 squash）。
 
 ## 注意
 
-- 這是語彙重命名，不影響邏輯；但 test 必須斷言新 label 存在 + 舊 label 消失，防止未來回归。
-- 舊 test `watchlist.test.js` 斷言 `DEFAULT_WATCHLIST` 邏輯不变 → 不應被本次重命名影響 → 全綠即證 SSOT 無破。
+- 這是語彙重命名，不影響邏輯；但 test 必須斷言新 label 存在 + 舊 label 消失，防止未來迴歸。
+- 舊 test `watchlist.test.js` 斷言 `DEFAULT_WATCHLIST` 邏輯不變 → 不應被本次重命名影響 → 全綠即證 SSOT 無破。
 - e2e `watchlist.spec.ts` 不依賴重命名的字串 → 不會被破。

@@ -262,3 +262,16 @@ jobs:
       - name: No-secret / no-password scan (BLOCKING — fails on any match)
         working-directory: backend
         run: PYTHONPATH=backend python -m pytest -q tests/test_no_secrets.py
+
+  # ---- Issue #73 — Simplified-char scan (zh-TW language policy) — BLOCKING ----
+  # Markdown sources must stay pure traditional Chinese; simplified-only
+  # characters are a policy violation. Stdlib-only scanner, fully offline.
+  simplified-char-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Simplified-char scan (BLOCKING — fails on any violation)
+        run: python scripts/check_simplified.py

@@ -48,9 +48,9 @@
 ## 提交格式
 
 - 2-3 小 commit on `feature/touch-action`:
-  1. `feat(fa11y)[#29](style.css): add touch-action: manipulation to interactive controls`
-  2. `test(fa11y)[#29](style.css): CSS-source guard for touch-action`
-  3. `docs(fa11y)[#29]: note touch-action placement in design.md` (可選)
+  1. `feat(a11y)[#29](style.css): add touch-action: manipulation to interactive controls`
+  2. `test(a11y)[#29](style.css): CSS-source guard for touch-action`
+  3. `docs(a11y)[#29]: note touch-action placement in design.md` (可選)
 - 推 `feature/touch-action` 到 remote(不 merge master — 等 user 確認 CI 綠後 squash)。
 
 ## 注意
