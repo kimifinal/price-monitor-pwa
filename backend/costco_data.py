@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-06 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-07 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -193,7 +193,7 @@ DEMO_BASKET = [
   },
   {
     "name": "創維 75吋 4K QLED HSR120 AI卡拉OK 聯網液晶顯示器 75Q750GK",
-    "price": 20799.0,
+    "price": 25999.0,
     "currency": "TWD",
     "sku": "153992",
     "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/70-79-TVs/Skyworth-75-Inch-4K-QLED-HSR120-AI-Karaoke-Smart-Monitor-75Q750GK/p/153992",
@@ -229,7 +229,7 @@ DEMO_BASKET = [
   },
   {
     "name": "BOSCH 60公分 4系列獨立式洗碗機 SMS4ITW00X",
-    "price": 26859.0,
+    "price": 33999.0,
     "currency": "TWD",
     "sku": "143549",
     "url": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Dishwashers-Dish-Dryers/BOSCH-60-cm-Series-4-Freestanding-Dishwasher-SMS4ITW00X/p/143549",
@@ -247,7 +247,7 @@ DEMO_BASKET = [
   },
   {
     "name": "Winix 清淨除濕機 ND17L",
-    "price": 9999.0,
+    "price": 12499.0,
     "currency": "TWD",
     "sku": "149370",
     "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Dehumidifiers-Dry-Cabinets/Winix-Air-Purifier-Dehumidifier-ND17L/p/149370",
