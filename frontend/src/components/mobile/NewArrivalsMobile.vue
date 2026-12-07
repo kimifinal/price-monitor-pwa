@@ -1,34 +1,40 @@
 <template>
   <section class="na" aria-label="新品分頁">
-    <!-- Period chips: 近 7 天 / 近 14 天 / 近 30 天 / 全部 — 30 default, REAL filter
-         (switching recomputes the list) -->
-    <div class="na-periods" role="group" aria-label="上線時段">
-      <button
-        v-for="p in PERIODS"
-        :key="p.value"
-        type="button"
-        class="na-period"
-        :class="{ 'is-active': period === p.value }"
-        :aria-pressed="period === p.value"
-        @click="onPeriod(p.value)"
-      >
-        {{ p.label }}
-      </button>
+    <!-- #68 A2: each chip row gets a visible group caption (上架時間 / 類別) so the
+         two 全部 chips never read as duplicates side by side. -->
+    <div class="na-fgroup">
+      <span class="na-fcap">上架時間</span>
+      <div class="na-periods" role="group" aria-label="上線時段">
+        <button
+          v-for="p in PERIODS"
+          :key="p.value"
+          type="button"
+          class="na-period"
+          :class="{ 'is-active': period === p.value }"
+          :aria-pressed="period === p.value"
+          @click="onPeriod(p.value)"
+        >
+          {{ p.label }}
+        </button>
+      </div>
     </div>
 
     <!-- Category chips: REAL filter, derived from the costco-history `tag` field. -->
-    <div class="na-cats" role="group" aria-label="類別篩選">
-      <button
-        v-for="c in catList"
-        :key="c"
-        type="button"
-        class="na-cat-chip"
-        :class="{ 'is-active': activeCat === c }"
-        :aria-pressed="activeCat === c"
-        @click="onCat(c)"
-      >
-        {{ c }}
-      </button>
+    <div class="na-fgroup">
+      <span class="na-fcap">類別</span>
+      <div class="na-cats" role="group" aria-label="類別篩選">
+        <button
+          v-for="c in catList"
+          :key="c"
+          type="button"
+          class="na-cat-chip"
+          :class="{ 'is-active': activeCat === c }"
+          :aria-pressed="activeCat === c"
+          @click="onCat(c)"
+        >
+          {{ c }}
+        </button>
+      </div>
     </div>
 
     <!-- Section head: "N 筆 · 新品 · 近 K 天" + a stateless 篩選/漏斗 placeholder. -->
@@ -42,7 +48,6 @@
         @click="onFunnel"
       >
         <MobileIcon name="funnel" :size="18" />
-        <span>篩選</span>
       </button>
     </div>
 
@@ -194,9 +199,23 @@ defineExpose({
   border-color: var(--m-brand);
 }
 .na-cat-chip.is-active {
-  background: var(--m-ink);
-  color: var(--m-card);
-  border-color: var(--m-ink);
+  /* #68 A3: selected state unifies on the brand red, matching .na-period.is-active
+     and the 特加/全部 tabs — was ink black. */
+  background: var(--m-brand);
+  border-color: var(--m-brand);
+  color: var(--m-brand-ink);
+  font-weight: 600;
+}
+
+/* #68 A2: visible group captions above each chip row. */
+.na-fgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.na-fcap {
+  font-size: 0.72rem;
+  color: var(--m-ink-3);
 }
 .na-cat-chip:focus-visible,
 .na-period:focus-visible {

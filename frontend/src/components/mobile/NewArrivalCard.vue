@@ -159,6 +159,9 @@ function badgeClass(b) {
    (gate 30a): the tags are rebuilt from the numbers, never from verdict.label. */
 .na-card {
   display: flex;
+  /* #68 A4: thumb and text column top-align (matches the 特加/全部 cards) —
+     was default stretch, which left the 92px thumb floating mid-card. */
+  align-items: flex-start;
   gap: var(--sp-3);
   background: var(--m-card);
   color: var(--m-ink); /* gate 41: a card carries its own warm ink */
@@ -284,11 +287,18 @@ function badgeClass(b) {
 /* discovery tags: 上線 (warm gold, primary) + secondary 新到貨 / 省 / 歷史最低 */
 .na-tags {
   display: flex;
-  flex-wrap: wrap;
+  /* #68 A5: single row, horizontal scroll on overflow — was flex-wrap, which
+     left dangling badges on a second line. */
   gap: 5px;
   margin-top: var(--sp-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.na-tags::-webkit-scrollbar {
+  display: none;
 }
 .na-tag {
+  flex: 0 0 auto;
   font-size: 0.72rem;
   font-weight: 600;
   padding: 3px 9px;

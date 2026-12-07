@@ -23,6 +23,10 @@ import { loadCatalog } from '../../lib/catalog.js'
 // sku has no 檔期 → the row keeps its "待補" placeholder, never a faked curve).
 import { recordBySku, onlineRecordBySku } from '../../lib/history.js'
 
+// #68 B7: the shell itself never flips `mobile` — App.vue owns that ref. The
+// in-flow 退回桌面版 capsule asks the parent to unmount the shell.
+const emit = defineEmits(['exit'])
+
 // 5-tab 底部導航. 特價 = the MVM 檔期 view; 全部 = the 全庫 catalog view; the
 // rest are placeholders.
 // #48: 分頁對調 — 移除 'home'（其「全部商品」語意已折入 'all'），在 'deal' 後
@@ -102,9 +106,6 @@ function closeDetail() {
           aria-label="搜尋商品"
           placeholder="搜尋商品或…"
         />
-        <button type="button" class="m-appbar-btn" aria-label="全部商品">
-          <MobileIcon name="grid" :size="18" />
-        </button>
         <button type="button" class="m-appbar-btn" aria-label="通知">
           <MobileIcon name="bell" :size="18" />
         </button>
@@ -151,6 +152,10 @@ function closeDetail() {
         <p class="m-placeholder-title">「{{ activeLabel }}」開發中</p>
         <p class="m-placeholder-sub">本功能為佔位，將陸續上線。</p>
       </section>
+
+      <!-- #68 B7: 退回桌面版 as an in-flow capsule at the end of the list — was a
+           fixed FAB floating over card content (incl. the Heart buttons). -->
+      <button type="button" class="m-exit" @click="emit('exit')">退回桌面版</button>
     </main>
 
     <!-- 5-tab 底部導航 -->
@@ -266,6 +271,31 @@ function closeDetail() {
 .m-search:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* #68 B7: in-flow shell-exit capsule, right-aligned at the end of the list.
+   Token-only colours (gate 48); 44px tap target; focus ring + :active state
+   (gates 26a/26b). */
+.m-exit {
+  display: block;
+  width: max-content;
+  margin: var(--sp-4) 0 0 auto;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--m-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--m-card);
+  color: var(--m-ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.m-exit:active {
+  opacity: 0.7;
+}
+.m-exit:focus-visible {
+  outline: 2px solid var(--m-brand);
+  outline-offset: 2px;
 }
 
 /* content scroll region */
