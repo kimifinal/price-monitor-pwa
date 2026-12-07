@@ -53,8 +53,8 @@
 ## 提交格式
 
 - 2-3 小 commit on `feature/watchlist-relabel`:
-  1. `refactor(fa11y)[#24](App.vue,WatchlistEditor): layer watchlist naming — 🎯 手動追蹤 vs ⚙ 自動門檻 Gate`
-  2. `test(fa11y)[#24]: component-source guard for watchlist relabel (prevents icon duplication regression)`
+  1. `refactor(a11y)[#24](App.vue,WatchlistEditor): layer watchlist naming — 🎯 手動追蹤 vs ⚙ 自動門檻 Gate`
+  2. `test(a11y)[#24]: component-source guard for watchlist relabel (prevents icon duplication regression)`
 - 推 `feature/watchlist-relabel` 到 remote（不 merge master，等 CI 綠 + user 授權後 squash）。
 
 ## 注意
