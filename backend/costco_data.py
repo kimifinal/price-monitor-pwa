@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-07 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-08 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -11,15 +11,6 @@ import os as _os
 # JSON literal = valid Python (strings/numbers/lists). null never appears here
 # because defaults fill every field.
 DEMO_BASKET = [
-  {
-    "name": "ANKER A2674 336 GaN 67W 急速充電器 2入組",
-    "price": 1369.0,
-    "currency": "TWD",
-    "sku": "149699",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/ANKER-A2674-336-GaN-67W-Charger-2-Pack/p/149699",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/ANKER-A2674-336-GaN-67W-Charger-2-Pack/p/149699"
-  },
   {
     "name": "Soundcore AeroClip 開放式藍牙耳夾耳機",
     "price": 2599.0,
@@ -55,42 +46,6 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Office-Equipment-Accessories/Paper-Shredders-Office-Equipment/Hawk-360-Rotating-Height-Adjustable-Monitor-Stand-with-Drawer/p/162427",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Office-Equipment-Accessories/Paper-Shredders-Office-Equipment/Hawk-360-Rotating-Height-Adjustable-Monitor-Stand-with-Drawer/p/162427"
-  },
-  {
-    "name": "dormakaba 五合一人臉辨識智慧電子鎖 FA9000",
-    "price": 24399.0,
-    "currency": "TWD",
-    "sku": "141947",
-    "url": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-5-in-1-Digital-Door-Lock-FA9000/p/141947",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-5-in-1-Digital-Door-Lock-FA9000/p/141947"
-  },
-  {
-    "name": "Apple 巧控板 (USB‑C) 白色多點觸控表面",
-    "price": 3585.0,
-    "currency": "TWD",
-    "sku": "149558",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Trackpad-USBC-White-Multi-Touch-Surface/p/149558",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Trackpad-USBC-White-Multi-Touch-Surface/p/149558"
-  },
-  {
-    "name": "PQI Qi2 3合1 摺疊磁吸無線充電座",
-    "price": 1199.0,
-    "currency": "TWD",
-    "sku": "155535",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535"
-  },
-  {
-    "name": "Apple 60W USB-C 充電連接線 (1 公尺)",
-    "price": 539.0,
-    "currency": "TWD",
-    "sku": "147653",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-60W-USB-C-Charge-Cable-1-m/p/147653",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-60W-USB-C-Charge-Cable-1-m/p/147653"
   },
   {
     "name": "Apple AirPods 5",
@@ -145,6 +100,51 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Hi-fi-Over-ear-Wireless-Bluetooth-Headphones-TAH5209BK/p/153489",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Hi-fi-Over-ear-Wireless-Bluetooth-Headphones-TAH5209BK/p/153489"
+  },
+  {
+    "name": "羅技 LIFT 人體工學垂直滑鼠 迷霧灰",
+    "price": 1849.0,
+    "currency": "TWD",
+    "sku": "160085",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Logitech-LIFT-Wireless-Mouse-Sand/p/160085",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Logitech-LIFT-Wireless-Mouse-Sand/p/160085"
+  },
+  {
+    "name": "PQI 140W 高速充電器",
+    "price": 1799.0,
+    "currency": "TWD",
+    "sku": "153849",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-140W-PD-Charger/p/153849",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-140W-PD-Charger/p/153849"
+  },
+  {
+    "name": "Apple 巧控滑鼠 (USB‑C) 黑色多點觸控表面",
+    "price": 2835.0,
+    "currency": "TWD",
+    "sku": "149556",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Mouse-USBC-Black-Multi-Touch-Surface/p/149556",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Mouse-USBC-Black-Multi-Touch-Surface/p/149556"
+  },
+  {
+    "name": "dormakaba AS901 四合一推拉智慧電子鎖",
+    "price": 21399.0,
+    "currency": "TWD",
+    "sku": "137465",
+    "url": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-AS901-4-in-1-Digital-Door-Lock/p/137465",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-AS901-4-in-1-Digital-Door-Lock/p/137465"
+  },
+  {
+    "name": "SteelSeries 賽睿 Arctis Pro 無線電競耳機麥克風",
+    "price": 5599.0,
+    "currency": "TWD",
+    "sku": "156610",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
