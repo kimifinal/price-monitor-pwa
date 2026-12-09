@@ -149,6 +149,11 @@ function restore() {
   snackbar.value = null
   if (snackbarTimer) clearTimeout(snackbarTimer)
 }
+// #83 D4：× 關閉只收合 snackbar（取消追蹤本身維持已移除，不恢復）。
+function dismissSnackbar() {
+  snackbar.value = null
+  if (snackbarTimer) clearTimeout(snackbarTimer)
+}
 
 // 查看 → hand the FULL catalog product to the parent (MobileApp's openDetail
 // sets selectedProduct, so it needs basePrice/stock — the enriched card only
@@ -264,6 +269,10 @@ function toggleTrend(sku) {
     <div v-if="snackbar" class="w-snackbar" role="status">
       <span class="w-snackbar-text">已取消追蹤 {{ snackbar.name }}</span>
       <button type="button" class="w-snackbar-restore" @click="restore">恢復</button>
+      <!-- #83 D4：× 關閉按鈕（只收合 snackbar，取消追蹤維持已移除、不恢復） -->
+      <button type="button" class="w-snackbar-close" aria-label="關閉" @click="dismissSnackbar">
+        <MobileIcon name="close" :size="16" title="關閉" />
+      </button>
     </div>
   </section>
 </template>
@@ -579,6 +588,24 @@ function toggleTrend(sku) {
 }
 .w-snackbar-restore:focus-visible {
   outline: 2px solid var(--m-warm);
+  outline-offset: 2px;
+}
+/* #83 D4：× 關閉按鈕 — 固定右側、32px 觸控熱區（4px grid），ring 與 恢復一致 */
+.w-snackbar-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--m-brand-ink);
+  cursor: pointer;
+}
+.w-snackbar-close:focus-visible {
+  outline: 2px solid var(--m-brand-ink);
   outline-offset: 2px;
 }
 </style>

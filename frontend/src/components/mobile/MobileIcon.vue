@@ -53,6 +53,9 @@ const PATHS = {
   database: 'M5 6a7 3 0 1 0 14 0 7 3 0 1 0 -14 0 M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
   'wifi-off': 'M3 3l18 18 M8.5 16.5a5 5 0 0 1 7 0 M5 12.5a10 10 0 0 1 3.5-2.2 M19 12.5a10 10 0 0 0-4-2.6',
   chev: 'M9 6l6 6-6 6',
+  // #83 D4 — Snackbar 的 × 關閉 glyph：單一 <path>、以 M 子路徑畫兩筆交叉線，
+  // gate 30a（single <path>、no emoji）維持不破。
+  close: 'M6 6l12 12 M18 6L6 18',
 }
 
 const d = computed(() => PATHS[props.name] || PATHS.tag)

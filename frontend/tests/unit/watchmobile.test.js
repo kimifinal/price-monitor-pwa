@@ -180,4 +180,28 @@ describe('WatchMobile.vue — the 追蹤 tab', () => {
     expect(wrapper.find('.w-snackbar').exists()).toBe(false) // dismissed
     expect(wrapper.findAll('.w-cards-item')).toHaveLength(1) // re-added via restore
   })
+
+  it('the × close button dismisses the snackbar but leaves the item removed (#83 D4)', async () => {
+    const list = [{ sku: 1, name: 'X', threshold: { target: 3000 } }]
+    const wrapper = mount(WatchMobile, { props: { list } })
+    await wrapper.find('.w-heart').trigger('click')
+    await wrapper.find('.w-confirm-btn--danger').trigger('click')
+    // the snackbar carries a × close button at the far right (after 恢復)
+    const close = wrapper.find('.w-snackbar-close')
+    expect(close.exists()).toBe(true)
+    expect(close.attributes('aria-label')).toBe('關閉')
+    expect(close.find('.m-ico--close').exists()).toBe(true) // the close glyph
+    await close.trigger('click')
+    expect(wrapper.find('.w-snackbar').exists()).toBe(false) // snackbar dismissed
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(0) // item stays removed
+    wrapper.unmount()
+    // 恢復 still re-adds afterwards: a fresh mount re-seeds the store (the item
+    // is intact there), and the same untrack → 確認 → 恢復 flow works again.
+    const next = mount(WatchMobile, { props: { list: [{ sku: 1, name: 'X', threshold: { target: 3000 } }] } })
+    await next.find('.w-heart').trigger('click')
+    await next.find('.w-confirm-btn--danger').trigger('click')
+    expect(next.find('.w-snackbar-restore').exists()).toBe(true)
+    await next.find('.w-snackbar-restore').trigger('click')
+    expect(next.findAll('.w-cards-item')).toHaveLength(1) // re-added via 恢復
+  })
 })
