@@ -124,24 +124,24 @@ describe('WatchMobile.vue — the 追蹤 tab', () => {
     expect(wrapper.findAll('.w-preset')).toHaveLength(3)
   })
 
-  it('取消追蹤 opens a confirm; 確定 removes + shows the 復原 snackbar (point 4)', async () => {
+  it('取消追蹤 removes the item at once (no confirm, D3) + shows the 恢復 snackbar', async () => {
     const list = [{ sku: 1, name: 'JBL Charge 5', threshold: { target: 3000 } }]
     const wrapper = mount(WatchMobile, { props: { list } })
     await wrapper.find('.w-heart').trigger('click')
-    expect(wrapper.find('.w-confirm').exists()).toBe(true) // confirm dialog
-    expect(wrapper.find('.w-confirm').text()).toContain('JBL Charge 5')
-    await wrapper.find('.w-confirm-btn--danger').trigger('click')
-    expect(wrapper.find('.w-snackbar').exists()).toBe(true) // 復原 snackbar
-    expect(wrapper.find('.w-snackbar').text()).toContain('復原')
+    expect(wrapper.find('.w-confirm').exists()).toBe(false) // no confirm dialog (D3)
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(0) // removed at once
+    expect(wrapper.find('.w-snackbar').exists()).toBe(true) // 恢復 snackbar
+    expect(wrapper.find('.w-snackbar').text()).toContain('JBL Charge 5')
+    expect(wrapper.find('.w-snackbar').text()).toContain('恢復')
   })
 
-  it('the 復原 snackbar can be dismissed by clicking 復原', async () => {
+  it('the 恢復 snackbar re-adds the item and can be dismissed (D3)', async () => {
     const list = [{ sku: 1, name: 'X', threshold: { target: 3000 } }]
     const wrapper = mount(WatchMobile, { props: { list } })
     await wrapper.find('.w-heart').trigger('click')
-    await wrapper.find('.w-confirm-btn--danger').trigger('click')
     expect(wrapper.find('.w-snackbar').exists()).toBe(true)
     await wrapper.find('.w-snackbar-restore').trigger('click')
-    expect(wrapper.find('.w-snackbar').exists()).toBe(false)
+    expect(wrapper.find('.w-snackbar').exists()).toBe(false) // dismissed
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(1) // re-added via restore
   })
 })

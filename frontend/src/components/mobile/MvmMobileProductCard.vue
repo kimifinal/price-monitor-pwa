@@ -10,8 +10,9 @@
 // css-token guard). Missing figures read "N/A", never "—" (sloplint gate 19).
 // The image slot is an honest line-icon placeholder (the baked JSON has no image,
 // gate 76); the SKU sits in mono as the caption. No emoji anywhere (gate 30a).
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
+import { isWatched, toggleWatch } from '../../lib/watchlist-store.js'
 import { zheOf, priceLine, productBadge } from '../../lib/mvm.js'
 import { formatTWD } from '../../lib/format.js'
 
@@ -72,10 +73,12 @@ const typeChip = computed(() => {
   return ''
 })
 
-// the heart wish toggle (visual only in this pass; no persistence yet).
-const wished = ref(false)
+// the heart wish toggle — #82: the watchlist store is the SSOT, so a wish here
+// reaches every other card, the 追蹤 tab, the nav badge and the 我的 count at
+// once. D5: only { sku, name } travel — no threshold, so the target stays empty.
+const wished = computed(() => isWatched(p.value.sku))
 function toggleWish() {
-  wished.value = !wished.value
+  toggleWatch({ sku: p.value.sku, name: p.value.name })
 }
 </script>
 
@@ -168,34 +171,34 @@ function toggleWish() {
   overflow-wrap: break-word;
   min-width: 0;
 }
+/* #82: a bare 34x34 heart — no border, no background; the wish state lives in
+ * the colour + fill alone (gate 39a), matching every other card's heart. */
 .m-heart {
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--m-hairline);
-  border-radius: var(--radius-pill);
-  background: var(--m-card);
+  border: none;
+  background: none;
+  padding: 5px;
   color: var(--m-muted);
   cursor: pointer;
-  padding: 0;
 }
 .m-heart .m-ico {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 .m-heart.is-wished {
   color: var(--m-price);
-  border-color: var(--m-price);
 }
 .m-heart.is-wished .m-ico {
   fill: var(--m-price);
   stroke: var(--m-price);
 }
-/* gate 26b: three-state interactive feedback; border-width stays constant, the
- * wish state moves to colour + fill (gate 39a). */
+/* gate 26b: three-state interactive feedback; the wish state moves to colour +
+ * fill (gate 39a) — the heart carries no border since #82. */
 .m-heart:active {
   transform: scale(0.94);
 }

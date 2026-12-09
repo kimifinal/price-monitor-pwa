@@ -14,8 +14,9 @@
 // MODE (#50): in 'online' mode a discounted item's main price takes a blue tint
 // (var(--m-zhe-ink)) instead of the default red, and a 網路獨家 item shows the
 // orange "僅限線上" badge. In 'store' mode the main price is the red 賣場 price.
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
+import { isWatched, toggleWatch } from '../../lib/watchlist-store.js'
 import {
   isOnlineOnly,
   zheOfCatalog,
@@ -81,10 +82,12 @@ const showOnlineBadge = computed(() => props.mode === 'online' && isOnlineOnly(p
 // the card's last line: 賣場/線上 (or 賣場/線上 two-figure) per catalogPriceLine.
 const lineText = computed(() => catalogPriceLine(p.value, props.mode))
 
-// the heart wish toggle (visual only in this pass; no persistence yet).
-const wished = ref(false)
+// the heart wish toggle — #82: the watchlist store is the SSOT (a wish here
+// reaches every other screen at once). D5: only { sku, name } travel — no
+// threshold, so the target stays empty.
+const wished = computed(() => isWatched(p.value.sku))
 function toggleWish() {
-  wished.value = !wished.value
+  toggleWatch({ sku: p.value.sku, name: p.value.name })
 }
 </script>
 
@@ -176,33 +179,34 @@ function toggleWish() {
   overflow-wrap: break-word;
   min-width: 0;
 }
+/* #82: a bare 34x34 heart — no border, no background; the wish state lives in
+ * the colour + fill alone (gate 39a), matching every other card's heart. */
 .m-heart {
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--m-hairline);
-  border-radius: var(--radius-pill);
-  background: var(--m-card);
+  border: none;
+  background: none;
+  padding: 5px;
   color: var(--m-muted);
   cursor: pointer;
-  padding: 0;
 }
 .m-heart .m-ico {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 .m-heart.is-wished {
   color: var(--m-price);
-  border-color: var(--m-price);
 }
 .m-heart.is-wished .m-ico {
   fill: var(--m-price);
   stroke: var(--m-price);
 }
-/* gate 26b: three-state interactive feedback; border-width stays constant. */
+/* gate 26b: three-state interactive feedback; the wish state moves to colour +
+ * fill (gate 39a) — the heart carries no border since #82. */
 .m-heart:active {
   transform: scale(0.94);
 }

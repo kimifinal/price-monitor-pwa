@@ -74,7 +74,11 @@ export function cardsFromHistory(payload, source) {
 }
 
 function joinUrl(base, rel) {
-  const b = base ? `${base}/` : ''
+  // Collapse a trailing slash in the base: './' + 'api/x' must yield './api/x'.
+  // The old `${base}/` produced './/api/x', which the URL parser resolves to a
+  // '//api/x' path that the service worker's API matcher no longer recognises,
+  // breaking the offline snapshot fallback.
+  const b = base ? `${base.replace(/\/+$/, '')}/` : ''
   return b + rel
 }
 

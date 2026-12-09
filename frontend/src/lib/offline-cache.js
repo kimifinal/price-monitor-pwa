@@ -201,5 +201,22 @@ async function navigationStrategy(request, e) {
 }
 
 async function passthroughStrategy(request, e) {
-  return e.fetch(request)
+  try {
+    return await e.fetch(request)
+  } catch {
+    // Offline (or a transient network error): fall back to the precached shell
+    // asset (JS/CSS/icons) so the whole app still mounts with no connectivity —
+    // not just the API/snapshot. Without this the shell HTML loads but its
+    // <script>/<link> assets 404 offline and the page renders empty.
+    //
+    // The precache stored each asset via a no-cors request (no Origin header),
+    // but module-script / stylesheet requests are fetched in CORS mode and carry
+    // an Origin header. A Vary-aware cache.match() then MISSES on the Origin
+    // mismatch (stored Vary key is empty, incoming is the page origin) and the
+    // subresource fails with net::ERR_FAILED. Retry with a bare URL request (no
+    // Origin) so the Vary key matches the precached entry and the asset serves.
+    const cached = await e.match(SHELL_CACHE, request)
+      || await e.match(SHELL_CACHE, typeof request === 'string' ? request : request.url)
+    return cached || null
+  }
 }

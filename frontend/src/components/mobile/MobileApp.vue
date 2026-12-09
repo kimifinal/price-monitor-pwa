@@ -18,6 +18,8 @@ import MeMobile from './MeMobile.vue'
 import ProductDetail from './ProductDetail.vue'
 import { loadMvmCatalog } from '../../lib/mvm.js'
 import { loadCatalog } from '../../lib/catalog.js'
+// #82: reactive watch count for the 追蹤 tab badge (the store is the SSOT).
+import { count as watchCount } from '../../lib/watchlist-store.js'
 // #55 特價紀錄: the sku's costco-history record for the detail's 賣場 row.
 // #56 線上序列: the MVM online series for the detail's 線上 row (null when the
 // sku has no 檔期 → the row keeps its "待補" placeholder, never a faked curve).
@@ -137,7 +139,7 @@ function closeDetail() {
       <!-- 全部 tab: the warm 全庫 catalog view (#50) — 賣場/線上 toggle + 10,049 items -->
       <CatalogMobile v-else-if="active === 'all'" :catalog="catalog" @navigate="openDetail" />
       <!-- 追蹤 tab (#64): the watchlist view — per-sku cards + the 調整目標
-           bottom sheet + the 取消追蹤/復原 snackbar. 查看 opens the detail view. -->
+           bottom sheet + the 取消追蹤/恢復 snackbar. 查看 opens the detail view. -->
       <WatchMobile v-else-if="active === 'watch'" @view="openDetail" />
       <!-- 我的 tab (#66): the profile view — 追蹤概覽 / 我的資料&隱私 / 關於. -->
       <MeMobile v-else-if="active === 'me'" />
@@ -171,6 +173,11 @@ function closeDetail() {
         @click="selectTab(tab.key)"
       >
         <MobileIcon :name="tab.icon" :size="22" />
+        <span
+          v-if="tab.key === 'watch' && watchCount > 0"
+          class="m-tab-badge"
+          aria-hidden="true"
+        >{{ watchCount > 99 ? '99+' : watchCount }}</span>
         <span class="m-tab-label">{{ tab.label }}</span>
       </button>
     </nav>
@@ -351,6 +358,7 @@ function closeDetail() {
 }
 .m-tab {
   flex: 1 1 0;
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -363,6 +371,27 @@ function closeDetail() {
   cursor: pointer;
   font-family: var(--font-sans);
   transition: color 0.15s;
+}
+/* #82: 追蹤 tab count badge — anchored to the icon's right edge; the 2px border
+ * matches the nav background so the pill never looks glued to the icon. */
+.m-tab-badge {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(14px);
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--m-brand);
+  color: var(--m-brand-ink);
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid var(--m-nav-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  box-sizing: content-box;
 }
 .m-tab.is-active {
   color: var(--m-brand);

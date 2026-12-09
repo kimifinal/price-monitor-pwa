@@ -13,8 +13,8 @@
 // Data is the OFFLINE watchlist (lib/watchlist.js, localStorage-backed) enriched
 // with each sku's baked record (history.js) + verdict (lib/watch.js) — zero network,
 // matching the app's offline-first contract. A `list` prop injects the watchlist
-// (used by the test to control the data layer without live localStorage); when absent
-// the view loads the real one and persists its own mutations with saveWatchlist.
+// (used by the test to control the data layer without live localStorage); the live
+// data itself is the reactive watchlist store (#82), which persists on every write.
 // Colours resolve ONLY through the warm token scope var(--m-*) / --sp-* / --radius*
 // — no raw hex (sloplint gate 48). Icons are MobileIcon line-icons (gate 30a: no emoji).
 import { ref, computed } from 'vue'
@@ -23,27 +23,26 @@ import { loadCatalog } from '../../lib/catalog.js'
 import { recordBySku } from '../../lib/history.js'
 import { enrichWatchList } from '../../lib/watch.js'
 import {
-  loadWatchlist,
   saveWatchlist,
   deserializeWatchlist,
   buildExportBlob,
 } from '../../lib/watchlist.js'
+import { list as storeList, seed } from '../../lib/watchlist-store.js'
 import { saveItems } from '../../lib/storage.js'
 
 const props = defineProps({
-  // Inject the raw watchlist (tests). When absent, load the real localStorage one.
+  // Inject the raw watchlist (tests): seeds the reactive store. Absent → the
+  // store (seeded from localStorage) is the data source.
   list: { type: Array, default: null },
 })
 
 // ── data layer (the OFFLINE watchlist + its baked records) ────────────────────
+// #82: the watchlist store (lib/watchlist-store.js) is the SSOT — this view reads
+// its reactive list(), so a watch/unwatch on any card updates the 追蹤中 count
+// here immediately. An injected `list` prop seeds the store at mount, keeping the
+// test's data-injection contract on top of the store.
 const isInjected = !!props.list
-const rawList = ref(props.list ? [...props.list] : loadWatchlist())
-
-// Persist the view's copy back to localStorage — a no-op when a `list` prop is
-// injected, so the test owns its data + never touches real storage.
-function persist() {
-  if (!isInjected) saveWatchlist(rawList.value)
-}
+if (isInjected) seed(props.list)
 
 const catalogBySku = new Map(
   loadCatalog()
@@ -52,9 +51,10 @@ const catalogBySku = new Map(
 )
 
 // Enrich each raw item with its history record + catalog product (for the verdict).
+// list() is the store's reactive array — any mutation anywhere re-runs this.
 const items = computed(() =>
   enrichWatchList(
-    rawList.value,
+    storeList(),
     (sku) => recordBySku(sku),
     (sku) => catalogBySku.get(String(sku)) ?? null,
   ),
@@ -127,7 +127,7 @@ function backup() {
   try {
     // buildExportBlob takes the raw list (it serialises internally) and returns
     // null when Blob is unavailable — the UI only downloads when it can.
-    const blob = buildExportBlob(rawList.value)
+    const blob = buildExportBlob(storeList())
     if (!blob || typeof URL === 'undefined' || !URL.createObjectURL) return
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -161,8 +161,8 @@ async function onRestoreFile(ev) {
     // deserializeWatchlist takes the raw JSON string and returns { entries, errors };
     // keep the valid entries, drop any bad rows (never corrupt the store).
     const { entries } = deserializeWatchlist(await readText(file))
-    rawList.value = entries
-    persist()
+    seed(entries)
+    if (!isInjected) saveWatchlist(storeList())
   } catch {
     // malformed / non-watchlist JSON — keep the current data, never corrupt it.
   }
@@ -204,10 +204,12 @@ function closeClearSheet() {
 function confirmClear() {
   clearSheet.value = false
   disarmClear()
-  rawList.value = []
-  persist()
-  // Wipe the item store (歷史) too; no-op when a `list` prop is injected (test).
-  if (!isInjected) saveItems([])
+  seed([])
+  if (!isInjected) {
+    saveWatchlist(storeList())
+    // Wipe the item store (歷史) too; no-op when a `list` prop is injected (test).
+    saveItems([])
+  }
 }
 </script>
 

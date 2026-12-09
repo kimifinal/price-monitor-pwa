@@ -17,6 +17,11 @@ vi.mock('../../src/lib/watchlist.js', () => ({
   saveWatchlist: vi.fn(),
   deserializeWatchlist: vi.fn(() => ({ entries: [], errors: [] })),
   buildExportBlob: vi.fn(() => null),
+  // #82: the reactive store (lib/watchlist-store.js) composes on watchlist.js,
+  // so its seed() path needs cloneWatchlist too. A faithful-enough clone for
+  // these tests: keep every field (the mocked enricher reads _hit/_level).
+  cloneWatchlist: (entries) =>
+    (Array.isArray(entries) ? entries : []).map((e) => ({ ...e })),
 }))
 vi.mock('../../src/lib/watch.js', () => ({
   // A controlled enricher: each raw item carries `_hit` / `_level` so the stat

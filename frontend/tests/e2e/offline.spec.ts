@@ -15,8 +15,24 @@ test('the live section renders a movement card fully offline (SW + baked snapsho
 }) => {
   // 1) Online first: install + precache the SW (shell + both snapshots).
   await page.goto('/')
-  const worker = await context.waitForEvent('worker')
-  await waitUntilActivated(worker)
+  // Wait for activation by polling the in-page registration. We deliberately
+  // avoid Playwright's Worker event surface: in this environment the context
+  // 'worker' event never fires for the app's SW (verified empirically), so
+  // waitForEvent('worker') just times out.
+  const activated = await page.evaluate(async () => {
+    const deadline = Date.now() + 10000
+    while (Date.now() < deadline) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration()
+        if (reg && reg.active && reg.active.state === 'activated') return true
+      } catch {
+        // registration not ready yet — keep polling
+      }
+      await new Promise((r) => setTimeout(r, 150))
+    }
+    return false
+  })
+  expect(activated, 'service worker did not activate within 10s').toBe(true)
 
   // 2) Cut the network, including the API, then reload so the SW serves cache.
   await context.setOffline(true)
@@ -32,13 +48,3 @@ test('the live section renders a movement card fully offline (SW + baked snapsho
   // at least one rendered movement card carries a visible sparkline path
   await expect(live.locator('path').first()).toBeVisible()
 })
-
-// Poll the worker's ready state so a slow (re)activation doesn't flake the guard.
-async function waitUntilActivated(worker) {
-  const deadline = Date.now() + 8000
-  while (Date.now() < deadline) {
-    const state = await worker.state().catch(() => 'installing')
-    if (state === 'activated') return
-    await new Promise((r) => setTimeout(r, 150))
-  }
-}

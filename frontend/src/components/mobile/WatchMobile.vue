@@ -5,19 +5,19 @@
 // ("N 筆 · 追蹤") + an add button, degrading to the empty state when the list is
 // empty (point 5). It OWNS the two mutating flows the card emits:
 //   • 調整目標 (Adjust Target) — a Bottom Sheet (reusing the price-target edit
-//     pattern: a number field + 3 快捷 chips), persisted via saveWatchlist.
-//   • 取消追蹤 (Untrack) — heart → a confirm dialog → remove it, then a
-//     "復原" snackbar (re-add) for a few seconds.
+//     pattern: a number field + 3 快捷 chips), persisted via the reactive store.
+//   • 取消追蹤 (Untrack) — heart → remove it at once (D3, no confirm), then a
+//     "恢復" snackbar (re-add) for 10s.
 //
-// Data is the OFFLINE watchlist (lib/watchlist.js, localStorage-backed) enriched
-// with each sku's baked costco-history record (history.js recordBySku) + verdict
-// (lib/watch.js) — zero network, matching the app's offline-first contract.
+// Data is the OFFLINE watchlist held in the reactive store (lib/watchlist-store.js,
+// localStorage-backed — the single source of truth, D1) enriched with each sku's
+// baked costco-history record (history.js recordBySku) + verdict (lib/watch.js)
+// — zero network, matching the app's offline-first contract.
 //
 // A `list` prop injects the raw watchlist (used by the test to control the data
-// layer without a live localStorage); when absent the view loads the real one via
-// loadWatchlist() and persists its own add/remove/adjust mutations with
-// saveWatchlist() — watchlist.js is a plain load/save store (no pub/sub), so the
-// view keeps a single reactive copy.
+// layer without a live localStorage); it seeds the reactive store. When absent the
+// store seeds itself from localStorage (watchlist-store.js) and persists every
+// add/remove/adjust mutation — the store is the single source of truth (D1).
 // Colours resolve ONLY through the warm token scope var(--m-*) (declared on
 // .mobile-app) / --sp-* / --radius* — no raw hex (sloplint gate 48). Icons are
 // MobileIcon line-icons (gate 30a: no emoji).
@@ -27,7 +27,13 @@ import MobileIcon from './MobileIcon.vue'
 import { enrichWatchList } from '../../lib/watch.js'
 import { recordBySku } from '../../lib/history.js'
 import { loadCatalog } from '../../lib/catalog.js'
-import { loadWatchlist, saveWatchlist } from '../../lib/watchlist.js'
+import {
+  list as storeEntries,
+  removeWatch,
+  restoreWatch,
+  updateTarget,
+  seed,
+} from '../../lib/watchlist-store.js'
 
 const props = defineProps({
   // Inject the raw watchlist (tests). When absent, load the real localStorage one.
@@ -42,21 +48,14 @@ const catalogBySku = new Map(
   loadCatalog().filter((p) => p && p.sku != null).map((p) => [String(p.sku), p]),
 )
 
-// The raw watchlist — injected when `list` is set, else the live localStorage one.
-// watchlist.js is a plain load/save store (no pub/sub), so the view keeps a
-// single reactive copy and persists on every change.
-const isInjected = !!props.list
-const rawList = ref(props.list ? [...props.list] : loadWatchlist())
-
-// Persist the view's copy back to localStorage — a no-op when a `list` prop is
-// injected, so the test owns its data + never touches real storage.
-function persist() {
-  if (!isInjected) saveWatchlist(rawList.value)
-}
+// D1: the watchlist lives in the reactive store (watchlist-store.js), not a local
+// ref. Tests inject a list (seed); the real app seeds from localStorage at module
+// load and the store persists every mutation.
+if (Array.isArray(props.list)) seed(props.list)
 
 // Enrich each raw item with its history record + catalog product.
 const items = computed(() =>
-  enrichWatchList(rawList.value, (sku) => recordBySku(sku), (sku) => catalogBySku.get(String(sku)) ?? null),
+  enrichWatchList(storeEntries(), (sku) => recordBySku(sku), (sku) => catalogBySku.get(String(sku)) ?? null),
 )
 
 // ── 調整目標 bottom sheet (point 3) ───────────────────────────────────────────
@@ -89,49 +88,27 @@ function saveAdjust() {
   if (!item) return
   const t = Number(sheetTarget.value)
   if (Number.isFinite(t) && t > 0) {
-    rawList.value = rawList.value.map((r) =>
-      String(r.sku) === String(item.sku)
-        ? { ...r, threshold: { ...(r.threshold || {}), target: t } }
-        : r,
-    )
-    persist()
+    updateTarget(item.sku, t) // store mutates threshold.target + persists (D1)
   }
   closeSheet()
 }
 
-// ── 取消追蹤 confirm + 復原 snackbar (point 4) ────────────────────────────────
-const confirm = ref(null) // the item awaiting untrack confirmation
-function openUntrack(item) {
-  confirm.value = item
-}
-function cancelUntrack() {
-  confirm.value = null
-}
-const snackbar = ref(null) // { sku, name, threshold } of the just-removed item
+// ── 取消追蹤 — direct remove + 恢復 snackbar (D3, no confirm) ────────────────────────────────
+const snackbar = ref(null) // { sku, name, raw } of the just-removed entry
 let snackbarTimer = null
-function confirmUntrack() {
-  const item = confirm.value
-  if (!item) return
-  // Remember the raw item so 復原 can restore it verbatim.
-  const raw = rawList.value.find((r) => String(r.sku) === String(item.sku)) || item
-  rawList.value = rawList.value.filter((r) => String(r.sku) !== String(item.sku))
-  persist()
-  snackbar.value = {
-    sku: item.sku,
-    name: item.name,
-    raw,
-  }
-  confirm.value = null
+function untrack(item) {
+  const removed = removeWatch(item.sku) // store removes + persists offline
+  if (!removed) return
+  snackbar.value = { sku: item.sku, name: item.name, raw: removed }
   if (snackbarTimer) clearTimeout(snackbarTimer)
   snackbarTimer = setTimeout(() => {
     snackbar.value = null
-  }, 4000)
+  }, 10000) // D3: auto-dismiss after 10s
 }
 function restore() {
   const s = snackbar.value
   if (!s) return
-  rawList.value = [...rawList.value, s.raw]
-  persist()
+  restoreWatch(s.raw) // store re-adds + persists offline
   snackbar.value = null
   if (snackbarTimer) clearTimeout(snackbarTimer)
 }
@@ -187,7 +164,7 @@ function toggleTrend(sku) {
           :expanded="!!expanded[String(item.sku)]"
           @view="onView"
           @adjust="openAdjust"
-          @untrack="openUntrack"
+          @untrack="untrack"
           @toggle="toggleTrend"
         />
       </li>
@@ -223,24 +200,10 @@ function toggleTrend(sku) {
       </div>
     </div>
 
-    <!-- 取消追蹤 confirm dialog (point 4) -->
-    <div v-if="confirm" class="w-confirm-overlay" @click.self="cancelUntrack">
-      <div class="w-confirm" role="dialog" aria-modal="true" aria-label="取消追蹤">
-        <p class="w-confirm-title">確定要取消追蹤嗎？</p>
-        <p class="w-confirm-sub">{{ confirm.name }}</p>
-        <div class="w-confirm-actions">
-          <button type="button" class="w-confirm-btn" @click="cancelUntrack">取消</button>
-          <button type="button" class="w-confirm-btn w-confirm-btn--danger" @click="confirmUntrack">
-            確定取消
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 復原 snackbar (point 4: the untrack is reversible for a few seconds) -->
+    <!-- 恢復 snackbar (D3: the untrack is reversible for 10s) -->
     <div v-if="snackbar" class="w-snackbar" role="status">
       <span class="w-snackbar-text">已取消追蹤 {{ snackbar.name }}</span>
-      <button type="button" class="w-snackbar-restore" @click="restore">復原</button>
+      <button type="button" class="w-snackbar-restore" @click="restore">恢復</button>
     </div>
   </section>
 </template>
@@ -458,63 +421,7 @@ function toggleTrend(sku) {
   outline-offset: 2px;
 }
 
-/* 取消追蹤 confirm dialog */
-.w-confirm-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: var(--m-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-4);
-}
-.w-confirm {
-  width: 100%;
-  max-width: 320px;
-  background: var(--m-card);
-  border-radius: var(--radius-lg);
-  padding: var(--sp-4);
-  text-align: center;
-}
-.w-confirm-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--m-ink);
-}
-.w-confirm-sub {
-  margin: var(--sp-2) 0 var(--sp-4);
-  font-size: 0.85rem;
-  color: var(--m-ink-2);
-}
-.w-confirm-actions {
-  display: flex;
-  gap: var(--sp-2);
-}
-.w-confirm-btn {
-  flex: 1 1 0;
-  padding: var(--sp-3);
-  border: 1px solid var(--m-hairline);
-  border-radius: var(--radius);
-  background: var(--m-card);
-  color: var(--m-ink-2);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-.w-confirm-btn--danger {
-  background: var(--m-brand);
-  color: var(--m-brand-ink);
-  border-color: transparent;
-}
-.w-confirm-btn:focus-visible {
-  outline: 2px solid var(--m-brand);
-  outline-offset: 2px;
-}
-
-/* 復原 snackbar */
+/* 恢復 snackbar (D3) */
 .w-snackbar {
   position: fixed;
   left: 50%;

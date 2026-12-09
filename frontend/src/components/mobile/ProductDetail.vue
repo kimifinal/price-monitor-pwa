@@ -30,6 +30,7 @@
 // The view is a pure renderer over baked JSON, so it loads fully OFFLINE.
 import { ref, computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
+import { isWatched, toggleWatch } from '../../lib/watchlist-store.js'
 import { buildDetailModel, money, saveTextOf } from '../../lib/detail.js'
 
 const props = defineProps({
@@ -104,12 +105,13 @@ const dateChip = computed(() => m.value.endDate)
 const promo = computed(() => m.value.promo)
 const webUrl = computed(() => m.value.webUrl)
 
-// Local, visual-only toggles (the same pattern as the cards' wish toggle — no
-// persistence yet); each also emits so a parent can react.
-const tracked = ref(false)
+// #82: the watchlist store is the SSOT — `tracked` reads isWatched(skuText) and
+// toggleTrack writes { sku, name } (D5: no threshold, the target stays empty).
+// The emit stays so a parent can still react.
+const tracked = computed(() => isWatched(skuText.value))
 function toggleTrack() {
-  tracked.value = !tracked.value
-  emit('toggle-track', tracked.value)
+  toggleWatch({ sku: skuText.value, name: nameText.value })
+  emit('toggle-track', isWatched(skuText.value))
 }
 const notified = ref(false)
 function notify() {

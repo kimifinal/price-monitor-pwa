@@ -16,10 +16,10 @@
     </div>
 
     <div class="na-body">
-      <!-- discovery top row: a category chip (left) + a watch (心) toggle (right) -->
+      <!-- #82: the name + watch toggle share one row (parity with the other
+           cards' .m-card-top); the heart reads/writes the watchlist store. -->
       <div class="na-top">
-        <span v-if="tagText" class="na-cat">{{ tagText }}</span>
-        <span class="na-spacer" aria-hidden="true" />
+        <h3 class="na-name" :title="name">{{ name }}</h3>
         <button
           type="button"
           class="na-heart"
@@ -28,16 +28,15 @@
           :aria-label="watched ? `已追蹤：${name}` : `加入追蹤：${name}`"
           @click.stop="toggleWatch"
         >
-          <MobileIcon name="heart" :size="20" />
+          <MobileIcon name="heart" :size="24" />
         </button>
       </div>
 
-      <h3 class="na-name" :title="name">{{ name }}</h3>
-
-      <!-- discovery tags: 上線 N 天 (primary) + 新到貨 / 省 $X / 歷史最低 (secondary,
-           may coexist). Rebuilt from the numbers here, NEVER verdict.label (it
-           carries emoji — gate 30a). -->
+      <!-- discovery tags: category chip + 上線 N 天 (primary) + 新到貨 / 省 $X /
+           歷史最低 (secondary, may coexist). Rebuilt from the numbers here,
+           NEVER verdict.label (it carries emoji — gate 30a). -->
       <div class="na-tags" tabindex="0" aria-label="商品標籤">
+        <span v-if="tagText" class="na-cat">{{ tagText }}</span>
         <span class="na-tag na-online">{{ onlineLabel }}</span>
         <span v-for="b in badges" :key="b" class="na-tag" :class="badgeClass(b)">{{ b }}</span>
       </div>
@@ -61,8 +60,9 @@
 // a "$" prefix. Colours resolve ONLY through the warm token scope var(--m-*) —
 // no raw hex (sloplint gate 48 / CI css-token guard). Missing figures read "N/A",
 // never "—" (gate 19). No emoji anywhere (gate 30a).
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
+import { isWatched, toggleWatch as toggleWatchInStore } from '../../lib/watchlist-store.js'
 import { formatTWD } from '../../lib/format.js'
 import { newArrivalTags, savingsAmount } from '../../lib/newarrivals.js'
 
@@ -81,12 +81,14 @@ const item = computed(() =>
   props.item && typeof props.item === 'object' ? props.item : {},
 )
 
-// the heart watch toggle (visual only this pass; no persistence yet — mirrors the
-// MvmMobileProductCard wish toggle). aria-pressed reflects the state (a11y).
-const watched = ref(false)
+// the heart watch toggle — #82: reads/writes the watchlist store (SSOT), so a
+// watch here reaches the 追蹤 tab, the nav badge and the 我的 count at once.
+// D5: only { sku, name } travel — no threshold, the target stays empty. The
+// 'watch' emit stays for any parent that still listens.
+const watched = computed(() => isWatched(item.value.sku))
 function toggleWatch() {
-  watched.value = !watched.value
-  emit('watch', { item: props.item, watched: watched.value })
+  toggleWatchInStore({ sku: item.value.sku, name: item.value.name })
+  emit('watch', { item: props.item, watched: isWatched(item.value.sku) })
 }
 function open() {
   if (props.item) emit('open', props.item)
@@ -232,26 +234,22 @@ function badgeClass(b) {
   padding: 2px 9px;
   line-height: 1.3;
 }
-.na-spacer {
-  flex: 1;
-}
-/* watch toggle: a 44px min touch target (gate 39b). */
+/* #82: a bare 34x34 heart — no border, no background; the watch state lives in
+ * the colour + fill alone (gate 39a), matching every other card's heart. */
 .na-heart {
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--m-hairline);
-  background: var(--m-card);
+  border: none;
+  background: none;
+  padding: 5px;
   color: var(--m-muted);
   cursor: pointer;
-  border-radius: var(--radius-pill);
   touch-action: manipulation;
-  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+  transition: color 120ms ease, transform 120ms ease;
 }
 .na-heart:active {
   transform: scale(0.92);
@@ -268,12 +266,15 @@ function badgeClass(b) {
   outline-offset: 2px;
 }
 .na-heart svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
+/* #82: the name shares the top row with the heart (parity with .m-card-name);
+ * it keeps the 2-line clamp but no reserved min-height. */
 .na-name {
-  margin: var(--sp-2) 0 0;
+  margin: 0;
+  min-width: 0;
   font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.35;
@@ -282,7 +283,6 @@ function badgeClass(b) {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.5em;
 }
 
 /* discovery tags: 上線 (warm gold, primary) + secondary 新到貨 / 省 / 歷史最低 */
