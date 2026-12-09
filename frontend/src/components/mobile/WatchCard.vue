@@ -70,12 +70,16 @@ function toggle() {
           class="w-ico"
           title="有到價通知"
         />
-        <!-- heart = 取消追蹤 (the untrack entry; confirm + snackbar in WatchMobile) -->
+        <!-- heart = 取消追蹤 entry（確認 + snackbar 由 WatchMobile 處理）。
+             追蹤頁的每張卡都已在清單內，所以 heart 恆為「已追蹤」紅色態：
+             直接鏡像 CatalogProductCard 的 .m-heart.is-wished SSOT
+             （color + .m-ico fill/stroke = var(--m-price)），如上方樣式區註解。 -->
         <button
           type="button"
           class="w-ico-btn w-heart"
+          aria-pressed="true"
           :aria-label="`取消追蹤 ${item.name || ''}`"
-          @click="emit('untrack', item)"
+          @click="emit('untrack', item, $event)"
         >
           <MobileIcon name="heart" :size="18" title="" />
         </button>
@@ -192,6 +196,22 @@ function toggle() {
 .w-ico-btn:focus-visible {
   outline: 2px solid var(--m-brand);
   outline-offset: 2px;
+}
+
+/* #83 修正 1：WatchCard 只用在追蹤分頁，每一張卡都已在追蹤清單內，
+ * 所以 heart 恆渲染「已追蹤」紅色態 — 直接鏡像 CatalogProductCard 的
+ * .m-heart.is-wished SSOT（color + .m-ico fill/stroke = var(--m-price)），
+ * 不需要 wished 條件類別。 */
+.w-heart {
+  color: var(--m-price);
+}
+.w-heart .m-ico {
+  fill: var(--m-price);
+  stroke: var(--m-price);
+}
+.w-heart:hover {
+  color: var(--m-price);
+  background: var(--m-soft);
 }
 
 /* wname: product title */

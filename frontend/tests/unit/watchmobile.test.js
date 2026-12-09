@@ -124,21 +124,57 @@ describe('WatchMobile.vue — the 追蹤 tab', () => {
     expect(wrapper.findAll('.w-preset')).toHaveLength(3)
   })
 
-  it('取消追蹤 removes the item at once (no confirm, D3) + shows the 恢復 snackbar', async () => {
+  it('heart click opens the 取消追蹤 confirm dialog (does NOT untrack at once)', async () => {
     const list = [{ sku: 1, name: 'JBL Charge 5', threshold: { target: 3000 } }]
     const wrapper = mount(WatchMobile, { props: { list } })
     await wrapper.find('.w-heart').trigger('click')
-    expect(wrapper.find('.w-confirm').exists()).toBe(false) // no confirm dialog (D3)
-    expect(wrapper.findAll('.w-cards-item')).toHaveLength(0) // removed at once
+    // confirm dialog opens (role=dialog aria-modal, #83 修正 2)
+    const dialog = wrapper.find('.w-confirm')
+    expect(dialog.exists()).toBe(true)
+    expect(dialog.attributes('role')).toBe('dialog')
+    expect(dialog.attributes('aria-modal')).toBe('true')
+    expect(dialog.text()).toContain('取消追蹤 JBL Charge 5')
+    // the item is STILL tracked while the dialog is open
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(1)
+    expect(wrapper.find('.w-snackbar').exists()).toBe(false)
+  })
+
+  it('確認 untracks the item + shows the 恢復 snackbar', async () => {
+    const list = [{ sku: 1, name: 'JBL Charge 5', threshold: { target: 3000 } }]
+    const wrapper = mount(WatchMobile, { props: { list } })
+    await wrapper.find('.w-heart').trigger('click')
+    await wrapper.find('.w-confirm-btn--danger').trigger('click')
+    expect(wrapper.find('.w-confirm').exists()).toBe(false) // dialog closed
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(0) // removed
     expect(wrapper.find('.w-snackbar').exists()).toBe(true) // 恢復 snackbar
     expect(wrapper.find('.w-snackbar').text()).toContain('JBL Charge 5')
     expect(wrapper.find('.w-snackbar').text()).toContain('恢復')
   })
 
-  it('the 恢復 snackbar re-adds the item and can be dismissed (D3)', async () => {
+  it('取消 closes the dialog and keeps the item tracked', async () => {
     const list = [{ sku: 1, name: 'X', threshold: { target: 3000 } }]
     const wrapper = mount(WatchMobile, { props: { list } })
     await wrapper.find('.w-heart').trigger('click')
+    await wrapper.find('.w-confirm-btn').trigger('click') // 取消
+    expect(wrapper.find('.w-confirm').exists()).toBe(false) // dialog closed
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(1) // still tracked
+    expect(wrapper.find('.w-snackbar').exists()).toBe(false) // no snackbar
+  })
+
+  it('Escape closes the confirm dialog without untracking', async () => {
+    const list = [{ sku: 1, name: 'X', threshold: { target: 3000 } }]
+    const wrapper = mount(WatchMobile, { props: { list } })
+    await wrapper.find('.w-heart').trigger('click')
+    await wrapper.find('.w-confirm').trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('.w-confirm').exists()).toBe(false)
+    expect(wrapper.findAll('.w-cards-item')).toHaveLength(1) // still tracked
+  })
+
+  it('the 恢復 snackbar re-adds the item and can be dismissed', async () => {
+    const list = [{ sku: 1, name: 'X', threshold: { target: 3000 } }]
+    const wrapper = mount(WatchMobile, { props: { list } })
+    await wrapper.find('.w-heart').trigger('click')
+    await wrapper.find('.w-confirm-btn--danger').trigger('click')
     expect(wrapper.find('.w-snackbar').exists()).toBe(true)
     await wrapper.find('.w-snackbar-restore').trigger('click')
     expect(wrapper.find('.w-snackbar').exists()).toBe(false) // dismissed
