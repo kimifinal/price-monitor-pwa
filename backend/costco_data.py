@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-08 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-09 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -111,33 +111,6 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Logitech-LIFT-Wireless-Mouse-Sand/p/160085"
   },
   {
-    "name": "PQI 140W 高速充電器",
-    "price": 1799.0,
-    "currency": "TWD",
-    "sku": "153849",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-140W-PD-Charger/p/153849",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-140W-PD-Charger/p/153849"
-  },
-  {
-    "name": "Apple 巧控滑鼠 (USB‑C) 黑色多點觸控表面",
-    "price": 2835.0,
-    "currency": "TWD",
-    "sku": "149556",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Mouse-USBC-Black-Multi-Touch-Surface/p/149556",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Apple-Magic-Mouse-USBC-Black-Multi-Touch-Surface/p/149556"
-  },
-  {
-    "name": "dormakaba AS901 四合一推拉智慧電子鎖",
-    "price": 21399.0,
-    "currency": "TWD",
-    "sku": "137465",
-    "url": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-AS901-4-in-1-Digital-Door-Lock/p/137465",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Hardware-DIY/Home-Safety/dormakaba-AS901-4-in-1-Digital-Door-Lock/p/137465"
-  },
-  {
     "name": "SteelSeries 賽睿 Arctis Pro 無線電競耳機麥克風",
     "price": 5599.0,
     "currency": "TWD",
@@ -145,6 +118,33 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610"
+  },
+  {
+    "name": "PHILIPS 百年紀念半開放頭戴式藍牙耳機-TAH2000",
+    "price": 1299.0,
+    "currency": "TWD",
+    "sku": "159895",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Centennial-Semi-Open-Bluetooth-Headphones-TAH2000/p/159895",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Centennial-Semi-Open-Bluetooth-Headphones-TAH2000/p/159895"
+  },
+  {
+    "name": "HP OmniBook 3 14吋 AI 筆記型電腦 14-HV0028AU",
+    "price": 43499.0,
+    "currency": "TWD",
+    "sku": "162979",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Laptops/HP-OmniBook-3-14-inch-AI-Laptop-14-HV0028AU/p/162979",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Laptops/HP-OmniBook-3-14-inch-AI-Laptop-14-HV0028AU/p/162979"
+  },
+  {
+    "name": "Acer Nitro 23.8吋 VG240Y W5 電競螢幕",
+    "price": 3999.0,
+    "currency": "TWD",
+    "sku": "163802",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Monitors/Acer-Nitro-238-inch-VG240Y-W5-Gaming-Monitor/p/163802",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Monitors/Acer-Nitro-238-inch-VG240Y-W5-Gaming-Monitor/p/163802"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
