@@ -6,8 +6,8 @@
 // empty (point 5). It OWNS the two mutating flows the card emits:
 //   • 調整目標 (Adjust Target) — a Bottom Sheet (reusing the price-target edit
 //     pattern: a number field + 3 快捷 chips), persisted via the reactive store.
-//   • 取消追蹤 (Untrack) — heart → remove it at once (D3, no confirm), then a
-//     "恢復" snackbar (re-add) for 10s.
+//   • 取消追蹤 (Untrack) — heart → 置中確認對話框（#83 修正 2，設計 SSOT 為
+//     mockup）→ 確認後移除 + 「恢復」snackbar（10s 自動消失，可恢復）。
 //
 // Data is the OFFLINE watchlist held in the reactive store (lib/watchlist-store.js,
 // localStorage-backed — the single source of truth, D1) enriched with each sku's
@@ -21,7 +21,7 @@
 // Colours resolve ONLY through the warm token scope var(--m-*) (declared on
 // .mobile-app) / --sp-* / --radius* — no raw hex (sloplint gate 48). Icons are
 // MobileIcon line-icons (gate 30a: no emoji).
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import WatchCard from './WatchCard.vue'
 import MobileIcon from './MobileIcon.vue'
 import { enrichWatchList } from '../../lib/watch.js'
@@ -93,22 +93,64 @@ function saveAdjust() {
   closeSheet()
 }
 
-// ── 取消追蹤 — direct remove + 恢復 snackbar (D3, no confirm) ────────────────────────────────
+// ── 取消追蹤 confirm + 恢復 snackbar（#83 修正 2/3）─────────────────────────────────
+// 修正 2：heart 點擊先開置中確認對話框（mockup img_850a029993e0 為設計 SSOT），
+// 確認後才真正移除並顯示 恢復 snackbar；取消只關閉對話框、品項維持追蹤。
+const confirm = ref(null) // 等待確認取消追蹤的品項（null = 關閉）
+const confirmDialogEl = ref(null) // 對話框元素（開啟後把焦點移入）
+let confirmOpenerEl = null // 開啟對話框的 heart 按鈕（關閉後歸還焦點）
+function openUntrack(item, evt) {
+  confirm.value = item
+  // 焦點管理：記錄觸發元素，開 dialog 後把焦點移入；Esc / 取消後歸還。
+  confirmOpenerEl = evt?.currentTarget ?? document.activeElement
+  nextTick(() => {
+    const el = confirmDialogEl.value
+    if (el) el.focus()
+  })
+}
+function cancelUntrack() {
+  confirm.value = null
+  if (confirmOpenerEl && typeof confirmOpenerEl.focus === 'function') {
+    confirmOpenerEl.focus()
+  }
+  confirmOpenerEl = null
+}
+function onConfirmKeydown(e) {
+  if (e.key === 'Escape') {
+    e.stopPropagation()
+    cancelUntrack()
+  }
+}
+
+// 修正 3：snackbar 用左右 margin 撐滿（4px grid），不再 left:50% +
+// translateX(-50%)（shrink-to-fit 會壓到 ~50vw 窄塊）。
 const snackbar = ref(null) // { sku, name, raw } of the just-removed entry
 let snackbarTimer = null
-function untrack(item) {
+function confirmUntrack() {
+  const item = confirm.value
+  if (!item) return
   const removed = removeWatch(item.sku) // store removes + persists offline
+  if (confirmOpenerEl && typeof confirmOpenerEl.focus === 'function') {
+    confirmOpenerEl.focus()
+  }
+  confirmOpenerEl = null
+  confirm.value = null
   if (!removed) return
   snackbar.value = { sku: item.sku, name: item.name, raw: removed }
   if (snackbarTimer) clearTimeout(snackbarTimer)
   snackbarTimer = setTimeout(() => {
     snackbar.value = null
-  }, 10000) // D3: auto-dismiss after 10s
+  }, 10000) // 10s 後自動消失
 }
 function restore() {
   const s = snackbar.value
   if (!s) return
   restoreWatch(s.raw) // store re-adds + persists offline
+  snackbar.value = null
+  if (snackbarTimer) clearTimeout(snackbarTimer)
+}
+// #83 D4：× 關閉只收合 snackbar（取消追蹤本身維持已移除，不恢復）。
+function dismissSnackbar() {
   snackbar.value = null
   if (snackbarTimer) clearTimeout(snackbarTimer)
 }
@@ -164,7 +206,7 @@ function toggleTrend(sku) {
           :expanded="!!expanded[String(item.sku)]"
           @view="onView"
           @adjust="openAdjust"
-          @untrack="untrack"
+          @untrack="openUntrack"
           @toggle="toggleTrend"
         />
       </li>
@@ -200,10 +242,37 @@ function toggleTrend(sku) {
       </div>
     </div>
 
-    <!-- 恢復 snackbar (D3: the untrack is reversible for 10s) -->
+    <!-- 取消追蹤確認對話框（#83 修正 2；設計 SSOT = mockup：置中奶油卡、
+         粗體標題、灰色說明、等寬雙按鈕 — 取消為線框、確認為實心紅） -->
+    <div v-if="confirm" class="w-confirm-overlay" @click.self="cancelUntrack">
+      <div
+        ref="confirmDialogEl"
+        class="w-confirm"
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        :aria-label="`取消追蹤 ${confirm.name || ''}`"
+        @keydown="onConfirmKeydown"
+      >
+        <h3 class="w-confirm-title">取消追蹤 {{ confirm.name }}</h3>
+        <p class="w-confirm-sub">此品項將從追蹤清單移除，不再收到到價提醒。可隨時重新加入。</p>
+        <div class="w-confirm-actions">
+          <button type="button" class="w-confirm-btn" @click="cancelUntrack">取消</button>
+          <button type="button" class="w-confirm-btn w-confirm-btn--danger" @click="confirmUntrack">
+            確認
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 恢復 snackbar（取消追蹤後 10s 內可一鍵恢復；左右留 margin 撐滿寬度） -->
     <div v-if="snackbar" class="w-snackbar" role="status">
       <span class="w-snackbar-text">已取消追蹤 {{ snackbar.name }}</span>
       <button type="button" class="w-snackbar-restore" @click="restore">恢復</button>
+      <!-- #83 D4：× 關閉按鈕（只收合 snackbar，取消追蹤維持已移除、不恢復） -->
+      <button type="button" class="w-snackbar-close" aria-label="關閉" @click="dismissSnackbar">
+        <MobileIcon name="close" :size="16" title="關閉" />
+      </button>
     </div>
   </section>
 </template>
@@ -421,12 +490,72 @@ function toggleTrend(sku) {
   outline-offset: 2px;
 }
 
-/* 恢復 snackbar (D3) */
+/* 取消追蹤確認對話框（#83 修正 2；mockup 設計：置中奶油卡 + 等寬雙按鈕，
+ * 取消 = 線框墨色、確認 = 實心紅底淺色字） */
+.w-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--m-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+}
+.w-confirm {
+  width: 100%;
+  max-width: 320px;
+  background: var(--m-card);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  text-align: center;
+}
+.w-confirm-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.w-confirm-sub {
+  margin: var(--sp-2) 0 var(--sp-4);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--m-ink-2);
+}
+.w-confirm-actions {
+  display: flex;
+  gap: var(--sp-3);
+}
+.w-confirm-btn {
+  flex: 1 1 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--m-hairline);
+  border-radius: var(--radius);
+  background: var(--m-card);
+  color: var(--m-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+.w-confirm-btn--danger {
+  background: var(--m-price);
+  color: var(--m-brand-ink);
+  border-color: transparent;
+}
+.w-confirm-btn:focus-visible {
+  outline: 2px solid var(--m-brand);
+  outline-offset: 2px;
+}
+
+/* 恢復 snackbar（#83 修正 3）：左右 margin 撐滿（4px grid），不再
+ * left:50% + translateX(-50%)（shrink-to-fit 上限 ~50vw 造成窄塊）；
+ * 文字 flex:1 可換行至多約 2 行，恢復按鈕 flex:none 固定右側。 */
 .w-snackbar {
   position: fixed;
-  left: 50%;
+  left: var(--sp-4);
+  right: var(--sp-4);
   bottom: calc(var(--sp-8) + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
   z-index: 70;
   display: flex;
   align-items: center;
@@ -434,13 +563,21 @@ function toggleTrend(sku) {
   padding: var(--sp-3) var(--sp-4);
   background: var(--m-ink);
   color: var(--m-brand-ink);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   box-shadow: var(--m-shadow);
 }
 .w-snackbar-text {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 0.82rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .w-snackbar-restore {
+  flex: none;
   border: none;
   background: transparent;
   color: var(--m-warm);
@@ -451,6 +588,24 @@ function toggleTrend(sku) {
 }
 .w-snackbar-restore:focus-visible {
   outline: 2px solid var(--m-warm);
+  outline-offset: 2px;
+}
+/* #83 D4：× 關閉按鈕 — 固定右側、32px 觸控熱區（4px grid），ring 與 恢復一致 */
+.w-snackbar-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--m-brand-ink);
+  cursor: pointer;
+}
+.w-snackbar-close:focus-visible {
+  outline: 2px solid var(--m-brand-ink);
   outline-offset: 2px;
 }
 </style>
