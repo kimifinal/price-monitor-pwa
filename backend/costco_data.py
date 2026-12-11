@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-10 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-11 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -255,31 +255,31 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/Large-Appliances/Fridges-Freezers/SHARP-253-L-Top-Mount-Inverter-Fridge-SJ-H25Y-WH/p/137098"
   },
   {
-    "name": "Oasis Super Pro 桌上型多溫氣泡開飲機 IF-3FIZZ01K",
-    "price": 15699.0,
+    "name": "Honeywell CZ濾網 HRF-E2-AP",
+    "price": 549.0,
     "currency": "TWD",
-    "sku": "157668",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Water-Dispensers-Water-Purification/Oasis-Super-Pro-Tabletop-Multi-Temperature-Sparkling-Water-Dispenser-IF-3FIZZ01K/p/157668",
+    "sku": "110310",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-CZ-Replacement-Pre-Filter-HRF-E2-AP/p/110310",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Water-Dispensers-Water-Purification/Oasis-Super-Pro-Tabletop-Multi-Temperature-Sparkling-Water-Dispenser-IF-3FIZZ01K/p/157668"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-CZ-Replacement-Pre-Filter-HRF-E2-AP/p/110310"
   },
   {
-    "name": "戴森 雙錐無纏結吸塵器 V10 SV55-A",
-    "price": 13499.0,
+    "name": "Winix 威小淨 Wi-Fi 智能空氣清淨機 T500",
+    "price": 2899.0,
     "currency": "TWD",
-    "sku": "162395",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/Dyson-Cordless-Vacuum-V10-SV55-A/p/162395",
+    "sku": "156898",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Wi-Fi-Smart-Air-Purifier-T500/p/156898",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/Dyson-Cordless-Vacuum-V10-SV55-A/p/162395"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Wi-Fi-Smart-Air-Purifier-T500/p/156898"
   },
   {
-    "name": "伊萊克斯 700系列 346公升 AI變頻獨立式上冷藏下冷凍雙門冰箱 EBM3402L-W",
-    "price": 22999.0,
+    "name": "Winix 一級能效智能雙效濾淨空氣清淨機 T800",
+    "price": 6599.0,
     "currency": "TWD",
-    "sku": "160928",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Large-Appliances/Fridges-Freezers/Overall-Capacity-350-500-L/Electrolux-346-L-700-Series-AI-CoolAssist-2-Door-Fridge-EBM3402L-W/p/160928",
+    "sku": "163419",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Smart-Air-Purifier-T800/p/163419",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Large-Appliances/Fridges-Freezers/Overall-Capacity-350-500-L/Electrolux-346-L-700-Series-AI-CoolAssist-2-Door-Fridge-EBM3402L-W/p/160928"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Smart-Air-Purifier-T800/p/163419"
   }
 ]
 
