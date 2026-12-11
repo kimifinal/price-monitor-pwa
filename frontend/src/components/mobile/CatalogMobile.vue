@@ -19,6 +19,7 @@
 import { ref, computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
 import CatalogProductCard from './CatalogProductCard.vue'
+import MobileFilterSheet from './MobileFilterSheet.vue'
 import {
   filterByMode,
   catalogStats,
@@ -26,6 +27,11 @@ import {
   paginate,
   hasMore,
 } from '../../lib/catalog.js'
+import {
+  applyCatalogFilters,
+  countActiveCatalogFilters,
+  defaultCatalogFilters,
+} from '../../lib/catalog-filters.js'
 import { formatTWD } from '../../lib/format.js'
 
 const props = defineProps({
@@ -43,17 +49,67 @@ const emit = defineEmits(['modechange', 'pagechange', 'filtertoggle', 'navigate'
 const mode = ref('store')
 // the current pagination page (0-indexed); "顯示更多" advances it.
 const page = ref(0)
-// the 篩選 toggle is a stateless placeholder in this pass.
-const filterOpen = ref(false)
+// #84 篩選 bottom sheet：draft 在 sheet 內編輯，按「套用」才 commit；重設清空。
+const sheetOpen = ref(false)
+const catDraft = ref(defaultCatalogFilters())
+const catApplied = ref(defaultCatalogFilters())
 
 // The whole 全庫's three counts (total / store / onlineOnly), single-sourced.
 const stats = computed(() => catalogStats(props.catalog))
 const totalCount = computed(() => stats.value.total)
 const storeCount = computed(() => stats.value.store)
 
-// The active mode's filtered list: 'store' drops the 網路獨家 items.
-const filteredProducts = computed(() => filterByMode(props.catalog, mode.value))
+// #84：mode（賣場/線上）過濾先走 lib/catalog.js，sheet 條件再接 lib/catalog-filters.js。
+const modeProducts = computed(() => filterByMode(props.catalog, mode.value))
+const filteredProducts = computed(() => applyCatalogFilters(modeProducts.value, catApplied.value))
 const hasProducts = computed(() => filteredProducts.value.length > 0)
+
+// sheet 條件 groups＋預覽筆數＋badge（皆經 lib 純函數，組件只渲染）。
+const catGroups = [
+  {
+    key: 'sort',
+    label: '排序',
+    type: 'chips',
+    options: [
+      { value: 'discount', label: '折扣深→淺' },
+      { value: 'savings', label: '省最多' },
+      { value: 'priceAsc', label: '價格低→高' },
+      { value: 'priceDesc', label: '價格高→低' },
+    ],
+  },
+  {
+    key: 'priceBands',
+    label: '價格區間',
+    type: 'chips',
+    multiple: true,
+    options: [
+      { value: 'lt500', label: '<$500' },
+      { value: '500to2000', label: '$500-$2,000' },
+      { value: '2000to10000', label: '$2,000-$10,000' },
+      { value: 'gt10000', label: '>$10,000' },
+    ],
+  },
+  {
+    key: 'onlySale',
+    label: '只顯示有特價',
+    type: 'switch',
+    hint: 'discount 大於 0 的品項',
+  },
+  {
+    key: 'onlyInStock',
+    label: '只顯示有庫存',
+    type: 'switch',
+    hint: 'stock 為 inStock 的品項',
+  },
+  {
+    key: 'hideNoPrice',
+    label: '隱藏無定價品項',
+    type: 'switch',
+    hint: 'price 為 null 的品項',
+  },
+]
+const catPreview = computed(() => applyCatalogFilters(modeProducts.value, catDraft.value).length)
+const catBadge = computed(() => countActiveCatalogFilters(catApplied.value))
 
 // The "顯示更多" accumulation: show the first (page+1)*pageSize items, so each
 // click reveals 50 MORE (the list grows rather than swapping a fixed window).
@@ -78,9 +134,30 @@ function loadMore() {
   emit('pagechange', page.value)
 }
 
-function toggleFilter() {
-  filterOpen.value = !filterOpen.value
-  emit('filtertoggle', filterOpen.value)
+function openSheet() {
+  catDraft.value = { ...catApplied.value, priceBands: [...catApplied.value.priceBands] }
+  sheetOpen.value = true
+  emit('filtertoggle', true)
+}
+function closeSheet() {
+  sheetOpen.value = false
+  emit('filtertoggle', false)
+}
+function toggleSheet() {
+  if (sheetOpen.value) closeSheet()
+  else openSheet()
+}
+function onDraft(next) {
+  catDraft.value = next
+}
+function resetCat() {
+  catDraft.value = defaultCatalogFilters()
+}
+function applyCat() {
+  catApplied.value = { ...catDraft.value, priceBands: [...catDraft.value.priceBands] }
+  page.value = 0 // 套用條件後，分頁從頭開始
+  sheetOpen.value = false
+  emit('filtertoggle', false)
 }
 </script>
 
@@ -118,13 +195,14 @@ function toggleFilter() {
       <button
         type="button"
         class="cat-filter"
-        :class="{ 'is-open': filterOpen }"
-        :aria-pressed="filterOpen"
+        :class="{ 'is-open': sheetOpen }"
+        :aria-pressed="sheetOpen"
         aria-label="篩選"
         data-cat-filter
-        @click="toggleFilter"
+        @click="toggleSheet"
       >
         <MobileIcon name="funnel" />
+        <span v-if="catBadge" class="cat-filter-badge">{{ catBadge }}</span>
       </button>
     </div>
 
@@ -137,7 +215,9 @@ function toggleFilter() {
         :mode="mode"
         @navigate="(p) => emit('navigate', p)"
       />
-      <p v-if="!hasProducts" class="cat-empty">本模式尚無可顯示品項</p>
+      <p v-if="!hasProducts" class="cat-empty">
+        {{ modeProducts.length ? '沒有符合條件的品項' : '本模式尚無可顯示品項' }}
+      </p>
       <button
         v-if="hasMoreProducts"
         type="button"
@@ -148,6 +228,20 @@ function toggleFilter() {
         顯示更多
       </button>
     </main>
+
+    <!-- #84 共用篩選 bottom sheet -->
+    <MobileFilterSheet
+      :open="sheetOpen"
+      title="篩選全部商品"
+      :groups="catGroups"
+      :value="catDraft"
+      :preview-count="catPreview"
+      note="類別篩選未實作：catalog.json 無 cat 欄位，需 sku 對 tag 串接，留待後續。"
+      @update:value="onDraft"
+      @reset="resetCat"
+      @apply="applyCat"
+      @close="closeSheet"
+    />
   </section>
 </template>
 
@@ -227,6 +321,7 @@ function toggleFilter() {
 }
 .cat-filter {
   /* the round white 篩選 button (funnel line-icon, no emoji — gate 30a). */
+  position: relative; /* #84 badge 錨點 */
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
@@ -252,6 +347,25 @@ function toggleFilter() {
 .cat-filter:focus-visible {
   outline: 2px solid var(--m-brand);
   outline-offset: 2px;
+}
+/* #84 啟用條件數 badge（漏斗按鈕右上角） */
+.cat-filter-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--m-brand);
+  color: var(--m-brand-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* the paginated 全庫 list — one warm card per item */
