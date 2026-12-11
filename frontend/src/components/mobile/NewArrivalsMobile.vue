@@ -37,17 +37,19 @@
       </div>
     </div>
 
-    <!-- Section head: "N 筆 · 新品 · 近 K 天" + a stateless 篩選/漏斗 placeholder. -->
+    <!-- Section head: "N 筆 · 新品 · 近 K 天" + the #84 篩選 funnel (opens the sheet). -->
     <div class="na-head">
       <h2 class="na-title">{{ sectionTitle }}</h2>
       <button
         type="button"
         class="na-funnel"
+        :class="{ 'is-open': sheetOpen }"
         aria-label="篩選"
-        :aria-expanded="isFunnelOpen"
-        @click="onFunnel"
+        :aria-expanded="sheetOpen"
+        @click="toggleSheet"
       >
         <MobileIcon name="funnel" :size="18" />
+        <span v-if="newBadge" class="na-funnel-badge">{{ newBadge }}</span>
       </button>
     </div>
 
@@ -65,6 +67,20 @@
     <p class="na-note">
       探索導向：依上線時間排序，省錢僅作副標籤。不展示約 X 折、不做通路對比。
     </p>
+
+    <!-- #84 共用篩選 bottom sheet -->
+    <MobileFilterSheet
+      :open="sheetOpen"
+      title="篩選新品"
+      :groups="newGroups"
+      :value="newDraft"
+      :preview-count="newPreview"
+      note="資料來源沒有通路欄位，「顯示網路獨家」條件暫缺。"
+      @update:value="onDraft"
+      @reset="resetNew"
+      @apply="applyNew"
+      @close="closeSheet"
+    />
   </section>
 </template>
 
@@ -72,11 +88,17 @@
 import { ref, computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
 import NewArrivalCard from './NewArrivalCard.vue'
+import MobileFilterSheet from './MobileFilterSheet.vue'
 import {
   newArrivals,
   withinPeriods,
   categories as deriveCategories,
 } from '../../lib/newarrivals.js'
+import {
+  applyNewFilters,
+  countActiveNewFilters,
+  defaultNewFilters,
+} from '../../lib/new-filters.js'
 
 const PERIODS = [
   { value: 7, label: '近 7 天' },
@@ -96,7 +118,11 @@ const now = computed(() =>
 
 const period = ref(30) // 30 is the default window.
 const activeCat = ref('全部')
-const isFunnelOpen = ref(false)
+// #84 篩選 sheet：draft 在 sheet 內編輯，按「套用」才 commit；重設清空。
+// 頁面上的時段/類別 chips 保留現狀，不收進 sheet。
+const sheetOpen = ref(false)
+const newDraft = ref(defaultNewFilters())
+const newApplied = ref(defaultNewFilters())
 
 // Full catalog (every item, newest first) drives the category chips so they
 // stay STABLE when the period changes — categories come from the data, not the
@@ -106,14 +132,41 @@ const allItems = computed(() =>
 )
 const catList = computed(() => ['全部', ...deriveCategories(allItems.value)])
 
-// The list = period filter ∩ category filter, newest first.
-const list = computed(() => {
+// The list = period filter ∩ category filter ∩ sheet filters, newest first.
+// 時段/類別過濾在頁面 chips（lib/newarrivals.js）；sheet 條件走 lib/new-filters.js。
+const baseList = computed(() => {
   let items = withinPeriods(allItems.value, period.value, now.value)
   if (activeCat.value !== '全部') {
     items = items.filter((i) => i && i.tag === activeCat.value)
   }
   return items
 })
+const list = computed(() => applyNewFilters(baseList.value, newApplied.value))
+
+// sheet 條件 groups：排序＋只顯示有特價。data/costco-history.json 的品項沒有
+// online/通路欄位，「顯示網路獨家」無從實作，故不放入（PR 有回報）。
+const newGroups = [
+  {
+    key: 'sort',
+    label: '排序',
+    type: 'chips',
+    options: [
+      { value: 'newest', label: '最新上架' },
+      { value: 'savings', label: '省最多' },
+      { value: 'discount', label: '折扣最深' },
+    ],
+  },
+  {
+    key: 'onlySale',
+    label: '只顯示有特價的',
+    type: 'switch',
+    hint: '排除原價上架的新品',
+  },
+]
+
+// 預覽筆數與 badge（皆經 lib 純函數，組件只渲染）。
+const newPreview = computed(() => applyNewFilters(baseList.value, newDraft.value).length)
+const newBadge = computed(() => countActiveNewFilters(newApplied.value))
 
 const count = computed(() => list.value.length)
 const periodLabel = computed(() =>
@@ -127,9 +180,26 @@ function onPeriod(value) {
 function onCat(c) {
   activeCat.value = c
 }
-function onFunnel() {
-  // Stateless placeholder — mirrors MvmMobileCatalog's funnel toggle (no panel yet).
-  isFunnelOpen.value = !isFunnelOpen.value
+function openSheet() {
+  newDraft.value = { ...newApplied.value }
+  sheetOpen.value = true
+}
+function closeSheet() {
+  sheetOpen.value = false
+}
+function toggleSheet() {
+  if (sheetOpen.value) closeSheet()
+  else openSheet()
+}
+function onDraft(next) {
+  newDraft.value = next
+}
+function resetNew() {
+  newDraft.value = defaultNewFilters()
+}
+function applyNew() {
+  newApplied.value = { ...newDraft.value }
+  sheetOpen.value = false
 }
 
 defineExpose({
@@ -243,6 +313,7 @@ defineExpose({
   gap: var(--sp-2);
 }
 .na-funnel {
+  position: relative; /* #84 badge 錨點 */
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
@@ -273,6 +344,25 @@ defineExpose({
 .na-funnel svg {
   width: 20px;
   height: 20px;
+}
+/* #84 啟用條件數 badge（漏斗按鈕右上角） */
+.na-funnel-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--m-brand);
+  color: var(--m-brand-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .na-list {

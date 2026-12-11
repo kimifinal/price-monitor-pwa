@@ -16,7 +16,19 @@
 import { ref, computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
 import MvmMobileProductCard from './MvmMobileProductCard.vue'
-import { periodShort, defaultActiveTab, sectionHeader, activePeriods } from '../../lib/mvm.js'
+import MobileFilterSheet from './MobileFilterSheet.vue'
+import {
+  periodShort,
+  defaultActiveTab,
+  sectionHeader,
+  activePeriods,
+  categoriesOf,
+} from '../../lib/mvm.js'
+import {
+  applyDealFilters,
+  countActiveDealFilters,
+  defaultDealFilters,
+} from '../../lib/deal-filters.js'
 
 const props = defineProps({
   tabs: { type: Array, default: () => [] },
@@ -70,17 +82,95 @@ const hasProducts = computed(() => products.value.length > 0)
 const chipRange = (tab) => periodShort(tab)
 const isActive = (t) => t && t.tab_id === activeTabId.value
 
-// the 篩選 toggle is a stateless placeholder in this pass (a popover is a later
-// build); it flips aria-pressed so the a11y contract + gate 26 stay green.
-const filterOpen = ref(false)
-function toggleFilter() {
-  filterOpen.value = !filterOpen.value
+// #84 篩選 bottom sheet：漏斗按鈕開啟 sheet，aria-pressed 綁 sheet 開啟狀態
+// （a11y contract + gate 26 維持 green）。draft 在 sheet 內編輯，按「套用」才
+// commit 到 dealApplied；「重設」只清 draft。所有篩選計算走 lib/deal-filters.js。
+const sheetOpen = ref(false)
+const dealDraft = ref(defaultDealFilters())
+const dealApplied = ref(defaultDealFilters())
+
+// sheet 內的條件 groups：類別從目前檔期的資料推導；其餘為固定選項。
+const dealGroups = computed(() => [
+  {
+    key: 'cats',
+    label: '類別',
+    type: 'chips',
+    multiple: true,
+    options: categoriesOf(products.value).map((c) => ({ value: c, label: c })),
+  },
+  {
+    key: 'bands',
+    label: '折扣力度',
+    type: 'chips',
+    multiple: true,
+    options: [
+      { value: 'ge8', label: '≥8折' },
+      { value: '7to8', label: '7-8折' },
+      { value: 'lt7', label: '<7折' },
+      { value: 'none', label: '未標折扣' },
+    ],
+  },
+  {
+    key: 'sort',
+    label: '排序',
+    type: 'chips',
+    options: [
+      { value: 'discount', label: '折扣深→淺' },
+      { value: 'savings', label: '省最多' },
+      { value: 'days', label: '剩餘天數少→多' },
+    ],
+  },
+  {
+    key: 'channels',
+    label: '通路',
+    type: 'chips',
+    multiple: true,
+    options: [
+      { value: 'online', label: '網路獨家' },
+      { value: 'store', label: '賣場限定' },
+      { value: 'diff', label: '線上有差異' },
+    ],
+  },
+])
+
+// 預覽筆數與實際渲染清單都經 lib 純函數，組件只渲染、不重算數字。
+const dealPreview = computed(() => applyDealFilters(products.value, dealDraft.value).length)
+const visibleProducts = computed(() => applyDealFilters(products.value, dealApplied.value))
+const dealBadge = computed(() => countActiveDealFilters(dealApplied.value))
+
+const cloneDeal = (f) => ({
+  cats: [...f.cats],
+  bands: [...f.bands],
+  channels: [...f.channels],
+  sort: f.sort || '',
+})
+
+function openSheet() {
+  dealDraft.value = cloneDeal(dealApplied.value)
+  sheetOpen.value = true
+}
+function closeSheet() {
+  sheetOpen.value = false
+}
+function toggleSheet() {
+  if (sheetOpen.value) closeSheet()
+  else openSheet()
+}
+function onDraft(next) {
+  dealDraft.value = next
+}
+function resetDeal() {
+  dealDraft.value = defaultDealFilters()
+}
+function applyDeal() {
+  dealApplied.value = cloneDeal(dealDraft.value)
+  sheetOpen.value = false
 }
 
 function selectTab(t) {
   if (!t || !t.tab_id) return
   selectedTab.value = t.tab_id
-  filterOpen.value = false
+  sheetOpen.value = false
 }
 </script>
 
@@ -114,20 +204,21 @@ function selectTab(t) {
         <button
           type="button"
           class="mvm-filter"
-          :class="{ 'is-open': filterOpen }"
-          :aria-pressed="filterOpen"
+          :class="{ 'is-open': sheetOpen }"
+          :aria-pressed="sheetOpen"
           aria-label="篩選"
           data-mvm-filter
-          @click="toggleFilter"
+          @click="toggleSheet"
         >
           <MobileIcon name="funnel" />
+          <span v-if="dealBadge" class="mvm-filter-badge">{{ dealBadge }}</span>
         </button>
       </div>
 
-      <!-- the active 檔期's FULL item list -->
+      <!-- the active 檔期's item list（#84 起經篩選純函數） -->
       <main class="mvm-list" :data-active-tab="activeTabId" aria-label="品項目錄">
         <MvmMobileProductCard
-          v-for="(product, i) in products"
+          v-for="(product, i) in visibleProducts"
           :key="`${product && product.sku != null ? product.sku : 'p'}-${i}`"
           :product="product"
           :price-types="priceTypes"
@@ -136,7 +227,22 @@ function selectTab(t) {
           @navigate="(p) => emit('navigate', p)"
         />
         <p v-if="!hasProducts" class="mvm-empty">本檔期尚無可顯示品項</p>
+        <p v-else-if="!visibleProducts.length" class="mvm-empty">沒有符合條件的品項</p>
       </main>
+
+      <!-- #84 共用篩選 bottom sheet -->
+      <MobileFilterSheet
+        :open="sheetOpen"
+        title="篩選特價"
+        :groups="dealGroups"
+        :value="dealDraft"
+        :preview-count="dealPreview"
+        note="同檔期內品項共用同一個檔期天數，「剩餘天數少→多」維持原序。"
+        @update:value="onDraft"
+        @reset="resetDeal"
+        @apply="applyDeal"
+        @close="closeSheet"
+      />
     </template>
 
     <!-- every 檔期 已結束: a graceful empty state — no raw data / no "N/A" -->
@@ -268,6 +374,7 @@ function selectTab(t) {
 }
 .mvm-filter {
   /* the round white 篩選 button (funnel line-icon, no emoji — gate 30a). */
+  position: relative; /* #84 badge 錨點 */
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
@@ -297,6 +404,25 @@ function selectTab(t) {
 .mvm-filter:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+/* #84 啟用條件數 badge（漏斗按鈕右上角） */
+.mvm-filter-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--m-brand);
+  color: var(--m-brand-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* the FULL active-檔期 list — one warm card per item, no fold */
