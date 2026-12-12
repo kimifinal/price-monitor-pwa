@@ -653,6 +653,13 @@ function toggleTrend(sku) {
   outline: 2px solid var(--m-brand);
   outline-offset: 2px;
 }
+/* #88: placeholder 不繼承輸入字的 1.1rem/600 — 獨立較小、較淺、正常字重 */
+.w-field-input::placeholder {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--m-placeholder);
+  opacity: 1; /* 覆蓋瀏覽器預設半透明，避免再疊一層變淡不一致 */
+}
 .w-presets {
   display: flex;
   gap: var(--sp-2);
