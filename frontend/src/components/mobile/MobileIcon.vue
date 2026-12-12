@@ -56,6 +56,9 @@ const PATHS = {
   // #83 D4 — Snackbar 的 × 關閉 glyph：單一 <path>、以 M 子路徑畫兩筆交叉線，
   // gate 30a（single <path>、no emoji）維持不破。
   close: 'M6 6l12 12 M18 6L6 18',
+  // #86 — 追蹤分頁「新增追蹤」＋ glyph：單一 <path>、兩筆 M 子路徑畫十字，
+  // 與 mockup watch-add-v1 的 M12 5v14M5 12h14 一致（single <path> 契約不破）。
+  plus: 'M12 5v14 M5 12h14',
 }
 
 const d = computed(() => PATHS[props.name] || PATHS.tag)

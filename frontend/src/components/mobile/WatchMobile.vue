@@ -3,7 +3,12 @@
 //
 // Renders the user's watchlist as a column of WatchCards + a section head
 // ("N 筆 · 追蹤") + an add button, degrading to the empty state when the list is
-// empty (point 5). It OWNS the two mutating flows the card emits:
+// empty (point 5). It OWNS the mutating flows — the card's emits plus the
+// head's ＋ (#86):
+//   • 新增追蹤 (Add, #86) — the ＋ button opens a Bottom Sheet (mockup
+//     watch-add-v1: 品名/目標價/品項連結選填 + 快捷 chips fuzzy-matched against
+//     the baked catalog), added to the reactive store + best-effort POST
+//     /api/items (the same items API the desktop form targets).
 //   • 調整目標 (Adjust Target) — a Bottom Sheet (reusing the price-target edit
 //     pattern: a number field + 3 快捷 chips), persisted via the reactive store.
 //   • 取消追蹤 (Untrack) — heart → 置中確認對話框（#83 修正 2，設計 SSOT 為
@@ -29,6 +34,7 @@ import { recordBySku } from '../../lib/history.js'
 import { loadCatalog } from '../../lib/catalog.js'
 import {
   list as storeEntries,
+  addWatch,
   removeWatch,
   restoreWatch,
   updateTarget,
@@ -42,10 +48,13 @@ const props = defineProps({
 
 const emit = defineEmits(['view'])
 
-// The real catalog, keyed by sku, so a 查看 opens the FULL detail product (the
-// enriched card only carries current/target; the detail needs basePrice/stock).
+// The real catalog, as one array — keyed by sku below so a 查看 opens the FULL
+// detail product (the enriched card only carries current/target; the detail
+// needs basePrice/stock), and name-indexed further down for the 新增追蹤
+// chips' fuzzy-matched reference price (#86).
+const catalogProducts = loadCatalog()
 const catalogBySku = new Map(
-  loadCatalog().filter((p) => p && p.sku != null).map((p) => [String(p.sku), p]),
+  catalogProducts.filter((p) => p && p.sku != null).map((p) => [String(p.sku), p]),
 )
 
 // D1: the watchlist lives in the reactive store (watchlist-store.js), not a local
@@ -91,6 +100,138 @@ function saveAdjust() {
     updateTarget(item.sku, t) // store mutates threshold.target + persists (D1)
   }
   closeSheet()
+}
+
+// ── 新增追蹤 bottom sheet (#86; mockup watch-add-v1) ─────────────────────────
+// The ＋ button opens a sheet to add an item by hand: 品名 / 目標價 / 品項連結
+// (選填) + the 3 快捷 chips (歷史最低 / 現價 -10% / 現價). The chips' reference
+// price is fuzzy-matched by 品名 against the baked catalog (offline, like the
+// rest of this tab); no match (or a match with no price) reads as "no
+// reference" → the chips disable + a hint asks for a manual 目標價.
+const addSheet = ref(false)
+const addDialogEl = ref(null) // 對話框元素（開啟後把焦點移入）
+let addOpenerEl = null // 開啟 sheet 的 ＋ 按鈕（關閉後歸還焦點）
+const addName = ref('')
+const addTarget = ref('')
+const addUrl = ref('')
+const addError = ref('')
+
+// 品名 index for the chips' reference price: exact (case/space-insensitive)
+// first; the computed below falls back to "a product name contains the query".
+function normalizeName(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, '')
+}
+const catalogByName = new Map()
+for (const p of catalogProducts) {
+  const key = normalizeName(p && p.name)
+  if (key && !catalogByName.has(key)) catalogByName.set(key, p)
+}
+
+// The reference for the current 品名: { price, low } or null. gate 19 null-safe:
+// an unmatched name (or a priced-less 秤賣 match) → null → chips disable.
+const addRef = computed(() => {
+  const q = normalizeName(addName.value)
+  if (!q) return null
+  let p = catalogByName.get(q)
+  if (!p) {
+    for (const cand of catalogProducts) {
+      const norm = normalizeName(cand && cand.name)
+      if (norm && norm.includes(q)) {
+        p = cand
+        break
+      }
+    }
+  }
+  if (!p || p.price == null) return null
+  const rec = recordBySku(p.sku)
+  return { price: p.price, low: rec && rec.low != null ? rec.low : null }
+})
+
+function openAddSheet(evt) {
+  addSheet.value = true
+  // 焦點管理（照 #83 確認對話框的 pattern）：記錄觸發元素，開 dialog 後移入；
+  // Esc / 取消 / 送出後歸還。
+  addOpenerEl = evt?.currentTarget ?? document.activeElement
+  nextTick(() => {
+    const el = addDialogEl.value
+    if (el) el.focus()
+  })
+}
+function closeAddSheet() {
+  addSheet.value = false
+  // 清欄位：成功送出要清（spec）；取消 / Esc 一併清，下次開啟不殘留舊值。
+  addName.value = ''
+  addTarget.value = ''
+  addUrl.value = ''
+  addError.value = ''
+  if (addOpenerEl && typeof addOpenerEl.focus === 'function') {
+    addOpenerEl.focus()
+  }
+  addOpenerEl = null
+}
+function onAddKeydown(e) {
+  if (e.key === 'Escape') {
+    e.stopPropagation()
+    closeAddSheet()
+  }
+}
+// The 3 快捷 chips (mockup 狀態2). The buttons are :disabled while addRef is
+// null; the guards here are the belt-and-suspenders for programmatic clicks.
+function presetAddLow() {
+  const r = addRef.value
+  if (r) addTarget.value = r.low != null ? r.low : r.price
+}
+function presetAddDrop10() {
+  const r = addRef.value
+  if (r) addTarget.value = Math.round(r.price * 0.9)
+}
+function presetAddNow() {
+  const r = addRef.value
+  if (r) addTarget.value = r.price
+}
+
+// 加入追蹤 — validate → add to the reactive store (this tab's SSOT, so the list
+// updates immediately) → best-effort POST /api/items (the SAME items API the
+// desktop AddItemForm targets). The POST never gates the UI: the live site is a
+// static GitHub Pages host with no backend and this tab is offline-first, so a
+// failed mirror must not strand the user — the store add is the commit point.
+function submitAdd() {
+  const name = addName.value.trim()
+  const rawTarget = String(addTarget.value ?? '').trim()
+  const target = Number(rawTarget)
+  if (!name) {
+    addError.value = '請填入品名'
+    return
+  }
+  if (!rawTarget || !Number.isFinite(target) || target <= 0) {
+    addError.value = '目標價須為大於 0 的數字'
+    return
+  }
+  addError.value = ''
+  const url = addUrl.value.trim()
+  const entry = { sku: `manual-${Date.now()}`, name, threshold: { target } }
+  if (url) entry.url = url
+  addWatch(entry) // store appends + persists (localStorage); the list updates now
+  postItem({ name, target, url: url || null, currency: 'TWD' })
+  closeAddSheet()
+}
+
+// Best-effort mirror to the backend's items API — never throws, never blocks
+// (no fetch / offline / 4xx all fall through; the store add already stands).
+function postItem(payload) {
+  const f = globalThis.fetch
+  if (typeof f !== 'function') return
+  try {
+    const base = String(import.meta.env.BASE_URL || '').replace(/\/+$/, '')
+    const p = f(`${base ? `${base}/` : ''}api/items`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    if (p && typeof p.catch === 'function') p.catch(() => {})
+  } catch {
+    /* sync throw (no fetch impl) — the store add already stands */
+  }
 }
 
 // ── 取消追蹤 confirm + 恢復 snackbar（#83 修正 2/3）─────────────────────────────────
@@ -183,8 +324,8 @@ function toggleTrend(sku) {
           <span v-if="items.length > 3">…</span>
         </p>
       </div>
-      <button type="button" class="w-add" aria-label="新增追蹤">
-        <MobileIcon name="box" :size="18" title="" />
+      <button type="button" class="w-add" aria-label="新增追蹤" @click="openAddSheet">
+        <MobileIcon name="plus" :size="18" title="" />
       </button>
     </header>
 
@@ -237,6 +378,78 @@ function toggleTrend(sku) {
           <button type="button" class="w-sheet-btn" @click="closeSheet">取消</button>
           <button type="button" class="w-sheet-btn w-sheet-btn--primary" @click="saveAdjust">
             儲存
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新增追蹤 bottom sheet (#86; mockup watch-add-v1 狀態2：品名/目標價/快捷
+         chips/品項連結選填/取消＋加入追蹤 — reuse the w-sheet pattern) -->
+    <div v-if="addSheet" class="w-sheet-overlay" @click.self="closeAddSheet">
+      <div
+        ref="addDialogEl"
+        class="w-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="新增追蹤"
+        tabindex="-1"
+        @keydown="onAddKeydown"
+      >
+        <h3 class="w-sheet-title">新增追蹤</h3>
+        <p class="w-sheet-sub">手動加入品項，到價時通知你</p>
+        <div class="w-add-form">
+          <label class="w-field">
+            <span class="w-field-label">品名</span>
+            <input
+              v-model="addName"
+              type="text"
+              class="w-field-input"
+              aria-label="品名"
+              placeholder="品名（如 Chiikawa 徽章）"
+              @input="addError = ''"
+            />
+          </label>
+          <label class="w-field">
+            <span class="w-field-label">目標價 ($)</span>
+            <input
+              v-model="addTarget"
+              type="number"
+              class="w-field-input"
+              inputmode="numeric"
+              aria-label="目標價"
+              placeholder="目標價（NT$）"
+              @keydown.enter="submitAdd"
+              @input="addError = ''"
+            />
+          </label>
+          <div class="w-presets">
+            <button type="button" class="w-preset" :disabled="!addRef" @click="presetAddLow">
+              歷史最低
+            </button>
+            <button type="button" class="w-preset" :disabled="!addRef" @click="presetAddDrop10">
+              現價 -10%
+            </button>
+            <button type="button" class="w-preset" :disabled="!addRef" @click="presetAddNow">
+              現價
+            </button>
+          </div>
+          <p v-if="!addRef" class="w-preset-hint">找不到參考價，請手動輸入目標價</p>
+          <label class="w-field">
+            <span class="w-field-label">品項連結（選填）</span>
+            <input
+              v-model="addUrl"
+              type="url"
+              class="w-field-input"
+              aria-label="品項連結（選填）"
+              placeholder="https://www.costco.com.tw/…"
+            />
+          </label>
+          <p v-if="addError" class="w-sheet-error" role="alert">{{ addError }}</p>
+        </div>
+        <div class="w-sheet-actions">
+          <button type="button" class="w-sheet-btn" @click="closeAddSheet">取消</button>
+          <button type="button" class="w-sheet-btn w-sheet-btn--primary" @click="submitAdd">
+            加入追蹤
           </button>
         </div>
       </div>
@@ -488,6 +701,33 @@ function toggleTrend(sku) {
 .w-sheet-btn:focus-visible {
   outline: 2px solid var(--m-brand);
   outline-offset: 2px;
+}
+
+/* 新增追蹤 sheet (#86) — the form stacks fields on the spacing scale; the
+ * preset row rides the shared .w-presets (margin reset: the form's gap owns
+ * spacing here). Disabled chips go semi-transparent (mockup 狀態2). */
+.w-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.w-add-form .w-presets {
+  margin: 0;
+}
+.w-preset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.w-preset-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--m-muted);
+}
+.w-sheet-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--m-price);
 }
 
 /* 取消追蹤確認對話框（#83 修正 2；mockup 設計：置中奶油卡 + 等寬雙按鈕，
