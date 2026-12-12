@@ -639,14 +639,17 @@ function toggleTrend(sku) {
   color: var(--m-ink-2);
 }
 .w-field-input {
-  padding: var(--sp-2) var(--sp-3);
+  /* #90: 固定高度＋零上下 padding — min-height 的多餘高度不重新分配，
+     Android 上 placeholder 會偏下；固定 height 讓瀏覽器自動垂直置中 */
+  height: 44px;
+  padding: 0 var(--sp-3);
+  line-height: 44px; /* #90: 單行置中技巧 — strut 與盒同高，輸入字與 placeholder 都置中 */
   border: 1px solid var(--m-hairline);
   border-radius: var(--radius);
   background: var(--m-soft);
   color: var(--m-ink);
   font-size: 1.1rem;
   font-weight: 600;
-  min-height: 44px;
   font-family: var(--font-sans);
 }
 .w-field-input:focus-visible {
