@@ -193,6 +193,7 @@ select:focus-visible {
   --m-ink-2:     #5f5850;  /* 次要 */
   --m-ink-3:     #7a7368;  /* 三級（特價紀錄：平穩 / 無歷史 verdict 中性色）*/
   --m-muted:     #8a8378;  /* 輔助 / 停用 */
+  --m-placeholder: #b3aba0; /* placeholder（比 muted 更淺，僅裝飾性提示）*/
   --m-hairline:  #ece5db;  /* 邊框 / 分割 */
 
   /* 品牌 & 價 */
