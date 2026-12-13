@@ -16,10 +16,18 @@ import WatchMobile from './WatchMobile.vue'
 import CatalogMobile from './CatalogMobile.vue'
 import MeMobile from './MeMobile.vue'
 import ProductDetail from './ProductDetail.vue'
+import NotifySheet from './NotifySheet.vue'
 import { loadMvmCatalog } from '../../lib/mvm.js'
 import { loadCatalog } from '../../lib/catalog.js'
 // #82: reactive watch count for the 追蹤 tab badge (the store is the SSOT).
-import { count as watchCount } from '../../lib/watchlist-store.js'
+import { count as watchCount, list as watchList } from '../../lib/watchlist-store.js'
+// #94: 通知中心 — event derivation (pure) + the read-state persistence.
+import {
+  deriveNotifications,
+  getReadSet,
+  markRead,
+  markAllRead,
+} from '../../lib/notify.js'
 // #55 特價紀錄: the sku's costco-history record for the detail's 賣場 row.
 // #56 線上序列: the MVM online series for the detail's 線上 row (null when the
 // sku has no 檔期 → the row keeps its "待補" placeholder, never a faked curve).
@@ -116,6 +124,49 @@ function onTrackToggle(nowTracked) {
 function onNotify(on) {
   showToast(on ? '下次特價會提醒你' : '已關閉通知')
 }
+
+// ---- #94 通知中心 v1 -------------------------------------------------------
+// The bell button opens the NotifySheet. Events are derived from the reactive
+// watchlist + the baked history record (lib/notify.js is pure); the read set
+// is layered on top here — the store owns persistence, the sheet owns pixels.
+const notifyOpen = ref(false)
+const readIds = ref(getReadSet())
+
+// Derived events with the `unread` flag layered from the read set. The store's
+// list() is reactive, so a watch/unwatch re-derives the events immediately.
+const notifyEvents = computed(() =>
+  deriveNotifications(watchList()).map((ev) => ({ ...ev, unread: !readIds.value.has(ev.id) })),
+)
+const unreadCount = computed(() => notifyEvents.value.filter((ev) => ev.unread).length)
+
+function openNotify() {
+  notifyOpen.value = true
+}
+function closeNotify() {
+  notifyOpen.value = false
+}
+// 點列 → markRead（持久化）→ 開該 sku 詳情頁。sku 不在 catalog 時用
+// { sku, name } 最小物件 — ProductDetail 對缺欄位是 graceful 的。
+function onNotifyOpen(ev) {
+  if (ev && ev.id) {
+    markRead(ev.id)
+    readIds.value = getReadSet()
+  }
+  notifyOpen.value = false
+  if (!ev) return
+  const found = catalog.find((p) => p && String(p.sku) === String(ev.sku))
+  openDetail(found || { sku: ev.sku, name: ev.name })
+}
+// 全部標為已讀 — one storage write for every current event id.
+function onMarkAllRead() {
+  markAllRead(notifyEvents.value.map((ev) => ev.id))
+  readIds.value = getReadSet()
+}
+// 空狀態的「前往追蹤」→ close + jump to the 追蹤 tab.
+function onNotifyGoWatch() {
+  notifyOpen.value = false
+  selectTab('watch')
+}
 </script>
 
 <template>
@@ -137,8 +188,19 @@ function onNotify(on) {
           aria-label="搜尋商品"
           placeholder="搜尋商品或…"
         />
-        <button type="button" class="m-appbar-btn" aria-label="通知">
+        <button
+          type="button"
+          class="m-appbar-btn m-appbar-bell"
+          aria-label="通知"
+          @click="openNotify"
+        >
           <MobileIcon name="bell" :size="18" />
+          <!-- #94: unread badge — 紅底白字圓角、99+ 封頂、0 則不渲染 -->
+          <span
+            v-if="unreadCount > 0"
+            class="m-bell-badge"
+            aria-hidden="true"
+          >{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
         </button>
         <button type="button" class="m-appbar-btn m-appbar-user" aria-label="我的">
           <MobileIcon name="user" :size="18" />
@@ -220,6 +282,16 @@ function onNotify(on) {
         {{ toast.action }}
       </button>
     </div>
+
+    <!-- #94: 通知中心 sheet — 浮在 tabbar 上方，點 bell 開啟 -->
+    <NotifySheet
+      v-if="notifyOpen"
+      :events="notifyEvents"
+      @close="closeNotify"
+      @open="onNotifyOpen"
+      @mark-all="onMarkAllRead"
+      @go-watch="onNotifyGoWatch"
+    />
   </div>
 </template>
 
@@ -302,6 +374,32 @@ function onNotify(on) {
   border-radius: var(--radius-pill);
   background: var(--m-ink);
   color: var(--m-brand-ink);
+}
+/* #94: bell 按鈕是徽章的錨點（徽章絕對定位於右上） */
+.m-appbar-bell {
+  position: relative;
+}
+/* #94: 未讀徽章 — 紅底白字圓角、99+ 封頂（模板 v-if，0 則不渲染）；
+   2px 邊框與 appbar 底色同色，徽章不黏圖示（同 #82 tab badge 語彙）。 */
+.m-bell-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--m-brand);
+  color: var(--m-brand-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--m-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  box-sizing: content-box;
+  pointer-events: none;
 }
 .m-appbar-btn:active {
   filter: brightness(1.15);

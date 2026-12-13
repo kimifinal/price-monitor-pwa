@@ -212,6 +212,8 @@ select:focus-visible {
   --m-save-ink:     #c8102e;
   --m-zhe-bg:       #eaf1ff; /* 約 X 折 */
   --m-zhe-ink:      #2f5bd0;
+  --m-low-bg:       #e6f4ea; /* #94 歷史新低 chip 底（綠調）*/
+  --m-low-ink:      #1a7440; /* #94 歷史新低 chip 字（深綠，對底色 5.1:1 達 AA）*/
   --m-date-bg:      #fff4d6; /* 到 MM/DD */
   --m-date-ink:     #9a7b1f;
   --m-shadow:       rgba(43, 38, 34, 0.05); /* 卡陰影（暖調，隨 --m-ink 深淺）*/
