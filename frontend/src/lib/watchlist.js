@@ -21,7 +21,8 @@ import { shouldAlert } from './monitor.js'
 /**
  * A watchlist entry.
  * @typedef {{sku: string|number, name?: string,
- *            threshold?: {target?: number, min_drop_pct?: number}}} WatchEntry
+ *            threshold?: {target?: number, min_drop_pct?: number},
+ *            notify?: boolean}} WatchEntry
  */
 
 // localStorage key (isolated from the legacy items store in storage.js).

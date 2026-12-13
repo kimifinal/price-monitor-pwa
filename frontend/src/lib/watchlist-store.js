@@ -80,6 +80,19 @@ export function restoreWatch(entry) {
   return addWatch(entry)
 }
 
+// #92: Persist the per-item "notify me" intent (the bell CTA on the detail
+// page). Additive field — threshold logic and every other field stay verbatim.
+// @returns {boolean} true when the entry existed and was updated.
+export function setNotify(sku, on) {
+  if (sku == null) return false
+  const key = String(sku)
+  const idx = items.value.findIndex((e) => e && e.sku != null && String(e.sku) === key)
+  if (idx === -1) return false
+  items.value = items.value.map((e, i) => (i === idx ? { ...e, notify: !!on } : e))
+  persist()
+  return true
+}
+
 // Update an entry's target price (the 調整目標 bottom sheet). Keeps every other
 // field verbatim. @returns {boolean} true when the entry existed and was updated.
 export function updateTarget(sku, target) {

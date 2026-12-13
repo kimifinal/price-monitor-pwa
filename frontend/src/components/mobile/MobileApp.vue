@@ -87,6 +87,35 @@ function openDetail(product) {
 function closeDetail() {
   active.value = previousTab.value || 'deal'
 }
+
+// #92: 詳情頁 heart／bell 的即見回饋 toast — 無聲切換曾被誤讀為「沒實作」；
+// 加入追蹤的 toast 附「前往追蹤」動作直達追蹤頁。
+const toast = ref(null)
+let toastTimer = null
+function showToast(msg, action) {
+  toast.value = { msg, action: action || null }
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value = null
+    toastTimer = null
+  }, 4000)
+}
+function toastGo() {
+  toast.value = null
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+    toastTimer = null
+  }
+  selectTab('watch')
+}
+function onTrackToggle(nowTracked) {
+  const name = selectedProduct.value?.name || ''
+  if (nowTracked) showToast(`已將「${name}」加入追蹤`, '前往追蹤')
+  else showToast('已取消追蹤')
+}
+function onNotify(on) {
+  showToast(on ? '下次特價會提醒你' : '已關閉通知')
+}
 </script>
 
 <template>
@@ -125,6 +154,8 @@ function closeDetail() {
         :history-record="selectedHistory"
         :online-record="selectedOnline"
         @back="closeDetail"
+        @toggle-track="onTrackToggle"
+        @notify="onNotify"
       />
       <!-- 特價 tab: the warm MVM 檔期 view -->
       <MvmMobileCatalog
@@ -181,6 +212,14 @@ function closeDetail() {
         <span class="m-tab-label">{{ tab.label }}</span>
       </button>
     </nav>
+
+    <!-- #92: 全局回饋 toast（追蹤／通知），fixed 於 tabbar 上方 -->
+    <div v-if="toast" class="m-toast" role="status">
+      <span class="m-toast-text">{{ toast.msg }}</span>
+      <button v-if="toast.action" type="button" class="m-toast-action" @click="toastGo">
+        {{ toast.action }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -405,6 +444,44 @@ function closeDetail() {
 }
 .m-tab:focus-visible {
   outline: 2px solid var(--m-brand);
+  outline-offset: 2px;
+}
+/* #92: 回饋 toast — 鏡像 WatchMobile snackbar 的 token  vocabulary
+   （--m-ink 底、--m-brand-ink 字、--radius、--m-shadow），z 高於 tabbar。 */
+.m-toast {
+  position: fixed;
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: calc(var(--sp-8) + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--m-ink);
+  color: var(--m-brand-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--m-shadow);
+}
+.m-toast-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.m-toast-action {
+  flex: none;
+  border: none;
+  background: transparent;
+  color: var(--m-warm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  min-height: 32px;
+}
+.m-toast-action:focus-visible {
+  outline: 2px solid var(--m-warm);
   outline-offset: 2px;
 }
 </style>

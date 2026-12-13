@@ -8,6 +8,7 @@ import {
   toggleWatch,
   restoreWatch,
   updateTarget,
+  setNotify,
   seed,
 } from '../../src/lib/watchlist-store.js'
 import { WATCHLIST_KEY } from '../../src/lib/watchlist.js'
@@ -118,5 +119,23 @@ describe('watchlist-store — seed (test seam)', () => {
     seed(src)
     src[0].name = 'MUTATED'
     expect(list()[0].name).toBe('Z') // the store kept its own clone
+  })
+})
+
+describe('watchlist-store — setNotify (#92)', () => {
+  it('persists the notify flag and keeps other fields verbatim', () => {
+    expect(setNotify('1', true)).toBe(true)
+    const e = list().find((x) => String(x.sku) === '1')
+    expect(e.notify).toBe(true)
+    expect(e.threshold).toEqual({ target: 100 }) // untouched
+    expect(JSON.parse(localStorage.getItem(WATCHLIST_KEY))[0].notify).toBe(true)
+  })
+
+  it('turns notify off and no-ops for unknown/missing sku', () => {
+    setNotify(2, true)
+    setNotify(2, false)
+    expect(list().find((x) => String(x.sku) === '2').notify).toBe(false)
+    expect(setNotify(null, true)).toBe(false)
+    expect(setNotify(777, true)).toBe(false)
   })
 })
