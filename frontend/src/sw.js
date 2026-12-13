@@ -28,6 +28,8 @@ const SNAPSHOT_FILES = ['costco-history.json']
 // committed snapshots. `cache.add` with no-cors tolerates a single 404/fail: we
 // wrap each add so one missing asset can't block installation.
 self.addEventListener('install', (event) => {
+  // #92: 新 SW 不等舊 client 全關就接手 — 否則已安裝的 PWA 會長期看到舊版。
+  self.skipWaiting()
   const shell = (self.__WB_MANIFEST || []).map((e) => e.url || e).map((u) => resolveUrl(base(), u))
   const snaps = SNAPSHOT_FILES.map((f) => resolveUrl(base(), `${SNAPSHOT_DIR}/${f}`))
   event.waitUntil(

@@ -28,9 +28,9 @@
 // ≥44px touch target (the global style.css floor + the mockup's 44px buttons).
 // Motion is covered by #22's global prefers-reduced-motion guard in style.css.
 // The view is a pure renderer over baked JSON, so it loads fully OFFLINE.
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import MobileIcon from './MobileIcon.vue'
-import { isWatched, toggleWatch } from '../../lib/watchlist-store.js'
+import { isWatched, toggleWatch, list, setNotify } from '../../lib/watchlist-store.js'
 import { buildDetailModel, money, saveTextOf } from '../../lib/detail.js'
 
 const props = defineProps({
@@ -113,10 +113,18 @@ function toggleTrack() {
   toggleWatch({ sku: skuText.value, name: nameText.value })
   emit('toggle-track', isWatched(skuText.value))
 }
-const notified = ref(false)
+// #92: 通知狀態改讀 store（持久化，刷新後保持）；首按時若尚未追蹤，
+// 先加入追蹤再設通知 — 通知的意義依附於追蹤。
+const notifyOn = computed(() => {
+  const key = String(skuText.value)
+  const entry = list().find((e) => e && e.sku != null && String(e.sku) === key)
+  return entry?.notify === true
+})
 function notify() {
-  notified.value = !notified.value
-  emit('notify', notified.value)
+  if (!isWatched(skuText.value)) toggleWatch({ sku: skuText.value, name: nameText.value })
+  const next = !notifyOn.value
+  setNotify(skuText.value, next)
+  emit('notify', next)
 }
 async function share() {
   // Best-effort native share; fall back to an emit so a parent / test can react
@@ -374,13 +382,13 @@ function openWeb() {
     <div class="detail-cta" data-detail-cta>
       <button
         class="detail-cta-btn detail-cta-btn--primary"
-        :class="{ 'is-active': notified }"
+        :class="{ 'is-active': notifyOn }"
         type="button"
         data-notify
         @click="notify"
       >
         <MobileIcon name="bell" :size="18" aria-hidden="true" />
-        {{ notified ? '已設通知 · 下次特價提醒你' : '下次特價通知我' }}
+        {{ notifyOn ? '已設通知 · 下次特價提醒你' : '下次特價通知我' }}
       </button>
       <a
         class="detail-cta-btn detail-cta-btn--secondary"
