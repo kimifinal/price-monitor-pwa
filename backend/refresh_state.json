@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-15T23:58:01.492424+00:00",
-  "last_real_observed_at": "2026-12-15T00:00:00",
-  "last_real_count": 1023,
+  "updated_at": "2026-12-16T14:59:10.101782+00:00",
+  "last_real_observed_at": "2026-12-16T00:00:00",
+  "last_real_count": 1053,
   "new_real_this_run": 30,
   "guard_version": "1",
   "source": "backend/stall_guard.py issue #12"
