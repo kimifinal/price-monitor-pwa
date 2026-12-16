@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-15 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-16 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -75,15 +75,6 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535"
   },
   {
-    "name": "Acer 15.6吋 可攜帶式螢幕 PM161Q J - 1884152",
-    "price": 2599.0,
-    "currency": "TWD",
-    "sku": "1884152",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Monitors/Acer-156-inch-Portable-Monitor-PM161Q-J-1884152/p/1884152",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Monitors/Acer-156-inch-Portable-Monitor-PM161Q-J-1884152/p/1884152"
-  },
-  {
     "name": "Apple AirPods 5 配備無線充電盒",
     "price": 4899.0,
     "currency": "TWD",
@@ -145,6 +136,15 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Furniture-Kitchen/Furniture/Computer-Desk-Chair-Sets/Backbone-Dyback-Lite-Adjustable-Desk-140-cm-X-70-cm/p/149173",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Furniture/Computer-Desk-Chair-Sets/Backbone-Dyback-Lite-Adjustable-Desk-140-cm-X-70-cm/p/149173"
+  },
+  {
+    "name": "Soodatek 2.1聲道重低音多媒體藍牙喇叭",
+    "price": 969.0,
+    "currency": "TWD",
+    "sku": "153861",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/Soodatek-21-channel-subwoofer-multimedia-Bluetooth-speaker/p/153861",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/Soodatek-21-channel-subwoofer-multimedia-Bluetooth-speaker/p/153861"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
