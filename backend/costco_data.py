@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-17 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-18 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -57,22 +57,13 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5/p/169089"
   },
   {
-    "name": "HP OmniBook 3 14吋 AI 筆記型電腦 14-HV0028AU",
-    "price": 43499.0,
+    "name": "墨覺 專業游泳骨傳導耳機",
+    "price": 2999.0,
     "currency": "TWD",
-    "sku": "162979",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Laptops/HP-OmniBook-3-14-inch-AI-Laptop-14-HV0028AU/p/162979",
+    "sku": "163848",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Mojawa-Bone-Conduction-Swimming-Headphones/p/163848",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Laptops/HP-OmniBook-3-14-inch-AI-Laptop-14-HV0028AU/p/162979"
-  },
-  {
-    "name": "PQI Qi2 3合1 摺疊磁吸無線充電座",
-    "price": 1199.0,
-    "currency": "TWD",
-    "sku": "155535",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/PQI-Qi2-3-in-1-Folding-Magnetic-Wireless-Charging-Stand/p/155535"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Mojawa-Bone-Conduction-Swimming-Headphones/p/163848"
   },
   {
     "name": "Apple AirPods 5 配備無線充電盒",
@@ -82,15 +73,6 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5-with-Wireless-Charging-Case/p/169090",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5-with-Wireless-Charging-Case/p/169090"
-  },
-  {
-    "name": "Apple EarPods (USB-C)",
-    "price": 539.0,
-    "currency": "TWD",
-    "sku": "147655",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-EarPods-USB-C/p/147655",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-EarPods-USB-C/p/147655"
   },
   {
     "name": "Apple EarPods 具備 Lightning 連接器 (MWTY3FE/A)",
@@ -147,6 +129,24 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/Soodatek-21-channel-subwoofer-multimedia-Bluetooth-speaker/p/153861"
   },
   {
+    "name": "Jabra Evolve 10 頭戴式 USB 有線耳機麥克風",
+    "price": 799.0,
+    "currency": "TWD",
+    "sku": "156907",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Evolve-10-Wired-Headset-with-Noise-Cancelling-Microphone/p/156907",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Evolve-10-Wired-Headset-with-Noise-Cancelling-Microphone/p/156907"
+  },
+  {
+    "name": "飛利浦 6合1喇叭螢幕支架 SPA6500",
+    "price": 3499.0,
+    "currency": "TWD",
+    "sku": "159205",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Philips-6-in-1-Monitor-Dock-with-Speaker-SPA6500/p/159205",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Philips-6-in-1-Monitor-Dock-with-Speaker-SPA6500/p/159205"
+  },
+  {
     "name": "BOSE Solo Soundbar 電視音響 II",
     "price": 8149.0,
     "currency": "TWD",
@@ -192,13 +192,13 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Coffee-Machines-Blenders-Juicers/Recolte-Food-Chopper-RCP-3/p/162967"
   },
   {
-    "name": "Samsung 3.1聲道 兩件式家庭劇院含重低音 HW-S700D/ZW",
-    "price": 9999.0,
+    "name": "TCL 55吋 P6L 4K Google TV 智慧連網液晶顯示器 不含視訊盒 55P6L",
+    "price": 10599.0,
     "currency": "TWD",
-    "sku": "149115",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115",
+    "sku": "161741",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741"
   },
   {
     "name": "飛利浦 2.1 聲道 無線重低音杜比全景聲聲霸 TAB6309",
@@ -208,6 +208,15 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-21-CH-Soundbar-TAB6309/p/147918",
     "tag": "家電",
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-21-CH-Soundbar-TAB6309/p/147918"
+  },
+  {
+    "name": "Samsung 3.1聲道 兩件式家庭劇院含重低音 HW-S700D/ZW",
+    "price": 9999.0,
+    "currency": "TWD",
+    "sku": "149115",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Samsung-31Ch-Ultra-Slim-Soundbar-HW-S700DZW/p/149115"
   },
   {
     "name": "JBL Cinema SB580 3.1聲道家庭劇院",
@@ -246,40 +255,31 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/70-79-TVs/Skyworth-75-Inch-4K-QLED-HSR120-AI-Karaoke-Smart-Monitor-75Q750GK/p/153992"
   },
   {
-    "name": "夏普 253公升變頻雙門冰箱 SJ-H25Y-WH",
-    "price": 13999.0,
+    "name": "Honeywell 濾網 HRF-ARVP300",
+    "price": 2699.0,
     "currency": "TWD",
-    "sku": "137098",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Large-Appliances/Fridges-Freezers/SHARP-253-L-Top-Mount-Inverter-Fridge-SJ-H25Y-WH/p/137098",
+    "sku": "157667",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-Filter-HRF-ARVP300/p/157667",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Large-Appliances/Fridges-Freezers/SHARP-253-L-Top-Mount-Inverter-Fridge-SJ-H25Y-WH/p/137098"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-Filter-HRF-ARVP300/p/157667"
   },
   {
-    "name": "Honeywell CZ濾網 HRF-E2-AP",
-    "price": 549.0,
+    "name": "Honeywell X560 UVC 殺菌空氣清淨機 HPA560WTW",
+    "price": 21599.0,
     "currency": "TWD",
-    "sku": "110310",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-CZ-Replacement-Pre-Filter-HRF-E2-AP/p/110310",
+    "sku": "158372",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-X560-UVC-Air-Purifier-HPA560WTW/p/158372",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-CZ-Replacement-Pre-Filter-HRF-E2-AP/p/110310"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-X560-UVC-Air-Purifier-HPA560WTW/p/158372"
   },
   {
-    "name": "Winix 威小淨 Wi-Fi 智能空氣清淨機 T500",
-    "price": 2899.0,
+    "name": "伊萊克斯 空氣清淨機 Pure A9 PA91-406GY",
+    "price": 9269.0,
     "currency": "TWD",
-    "sku": "156898",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Wi-Fi-Smart-Air-Purifier-T500/p/156898",
+    "sku": "136398",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Electrolux-Tailored-Air-Purifier-Pure-A9-PA91-406GY/p/136398",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Wi-Fi-Smart-Air-Purifier-T500/p/156898"
-  },
-  {
-    "name": "Winix 一級能效智能雙效濾淨空氣清淨機 T800",
-    "price": 6599.0,
-    "currency": "TWD",
-    "sku": "163419",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Smart-Air-Purifier-T800/p/163419",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Smart-Air-Purifier-T800/p/163419"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Electrolux-Tailored-Air-Purifier-Pure-A9-PA91-406GY/p/136398"
   }
 ]
 
