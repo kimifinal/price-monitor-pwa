@@ -11,7 +11,7 @@ import { ref, computed } from 'vue'
 import SectionIcon from './SectionIcon.vue'
 import MvmProductCard from './MvmProductCard.vue'
 import {
-  defaultActiveTab,
+  defaultActiveTabForToday,
   tabCountText,
   categoriesOf,
   filterByCategory,
@@ -29,8 +29,9 @@ const props = defineProps({
   sourceDate: { type: String, default: '' },
 })
 
-// active 檔期 — a button that isn't this stays un-rendered (lazy grid, Q2).
-const activeTab = ref(defaultActiveTab(props.tabs, props.initialTab))
+// active 檔期 — #96: period-aware default (the first 檔期 still open TODAY
+// that carries products; an ended 檔期 no longer owns the first screen).
+const activeTab = ref(defaultActiveTabForToday(props.tabs, props.initialTab))
 
 const activeTabObj = computed(
   () => props.tabs.find((t) => t && t.tab_id === activeTab.value) || props.tabs[0] || {},

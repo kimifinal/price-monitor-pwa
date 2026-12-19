@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   loadMvmCatalog,
   defaultActiveTab,
+  defaultActiveTabForToday,
   discountPct,
   discountTier,
   tabCountText,
@@ -105,6 +106,44 @@ describe('isEmptyTab / defaultActiveTab', () => {
     expect(defaultActiveTab(tabs, 'no-such-tab')).toBe('a')
     expect(defaultActiveTab([], 'anything')).toBe('')
     expect(defaultActiveTab(null, '')).toBe('')
+  })
+})
+
+describe('defaultActiveTabForToday — #96 period-aware default', () => {
+  const ref = (y, m, d) => new Date(y, m - 1, d, 12, 0, 0)
+  const liveTabs = () => [
+    { tab_id: 'old', period: '2026-10-26 ~ 11/22', products: [{ sku: 1 }] },
+    { tab_id: 'mid', period: '2026-11-30 ~ 12/20', products: [{ sku: 2 }] },
+    { tab_id: 'future', period: '2027-01-01 ~ 01/31', products: [{ sku: 3 }] },
+  ]
+  it('skips an ended 檔期 and opens the first live one with products', () => {
+    // 2026-12-19: 'old' ended 11/22 → expired; 'mid' (ends 12/20) is live
+    expect(defaultActiveTabForToday(liveTabs(), '', ref(2026, 12, 19))).toBe('mid')
+  })
+  it('a 檔期 whose end date IS today is still live', () => {
+    const tabs = [
+      { tab_id: 'ending', period: '2026-12-19 ~ 12/19', products: [{ sku: 9 }] },
+      { tab_id: 'next', period: '2027-01-01 ~ 01/31', products: [{ sku: 8 }] },
+    ]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 19))).toBe('ending')
+  })
+  it('a date-less 檔期 is never expired, so it can be the default', () => {
+    const tabs = [{ tab_id: 'np', products: [{ sku: 1 }] }]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 19))).toBe('np')
+  })
+  it('initialTab still wins over the period rule', () => {
+    expect(defaultActiveTabForToday(liveTabs(), 'future', ref(2026, 12, 19))).toBe('future')
+  })
+  it('falls back to the old rule when every 檔期 is expired', () => {
+    const tabs = [{ tab_id: 'old', period: '2026-10-26 ~ 11/22', products: [{ sku: 1 }] }]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 19))).toBe('old')
+  })
+  it('uses the live clock when no refDate is given', () => {
+    const tabs = [
+      { tab_id: 'past', period: '2026/01/01 ~ 2026/06/01', products: [{ sku: 1 }] },
+      { tab_id: 'later', period: '2027/01/01 ~ 2027/12/31', products: [{ sku: 2 }] },
+    ]
+    expect(defaultActiveTabForToday(tabs, '')).toBe('later')
   })
 })
 
