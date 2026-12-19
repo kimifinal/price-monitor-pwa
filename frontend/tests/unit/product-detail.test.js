@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ProductDetail from '../../src/components/mobile/ProductDetail.vue'
 import MobileApp from '../../src/components/mobile/MobileApp.vue'
@@ -17,6 +17,46 @@ import {
   buildDetailModel,
   money,
 } from '../../src/lib/detail.js'
+
+// #97 資料無關化：MobileApp 預設 active 為 MVM（特價）view，其卡片渲染自
+// baked src/data/mvm.json。目前 active 檔期 products 為空（#97 資料缺口，
+// 使用者已知並延後），導致「點卡開詳情」等測試無卡可點而紅——這是資料缺口、
+// 不是 UI 回歸。此處 mock baked 資料模組，提供一個確定性 fixture（遠未來檔期
+// ＋ 1 筆 product，永不過期、與執行日期無關），讓 mount 後預設 view 必有卡可點；
+// 斷言維持原樣，不改強度、不遷就資料。
+vi.mock('../../src/data/mvm.json', () => ({
+  default: {
+    source_date: '2026-12-19',
+    price_types: {
+      online_only: { label: '線上', badge: '線上', meaning: '線上專屬價' },
+      store_online_diff: { label: '賣場/線上', badge: '差', meaning: '賣場與線上價不同' },
+      store_only: { label: '賣場', badge: '賣場', meaning: '賣場限定' },
+    },
+    tabs: [
+      {
+        tab_id: 'fixture-far-future',
+        label: '測試檔期（#97 fixture）',
+        // 遠未來區間（斜線格式＝解析器預期的 YYYY/MM/DD）：activePeriods
+        // 永不剔除，測試與「今天」無關
+        period: '2099/01/01 ~ 01/31',
+        n_products: 1,
+        description: '',
+        price_type: 'online_only',
+        products: [
+          {
+            sku: '990001',
+            name: '測試特價商品',
+            cat: '測試',
+            type: 'online_only',
+            orig: 1000,
+            promo: 900,
+            discount: 100,
+          },
+        ],
+      },
+    ],
+  },
+}))
 
 // #53 — 商品詳情頁 (Product Detail) unit tests.
 // Tests cover pure model helpers (lib/detail.js), ProductDetail.vue rendering,
