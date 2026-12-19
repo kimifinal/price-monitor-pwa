@@ -115,3 +115,31 @@ describe('MobileApp 頂欄搜尋 — 輸入關鍵字即時過濾清單 (#101)', 
     expect(w.find('[data-cat-count]').text()).toBe(countBefore)
   })
 })
+
+describe('MobileApp 頂欄搜尋 — 特價 tab shell 整合（#101 must-fix：prop 接線回歸防護）', () => {
+  // 防護 MobileApp.vue 的 :tabs="filteredMvm" 接線：若被誤改回 :tabs="mvm.tabs"，
+  // 特價 tab 的搜尋會靜默失效（卡片清單不收縮）——這頁測試會紅。
+  const mountShell = () => mount(MobileApp) // 預設 active = 特價 tab
+
+  it('特價 tab：type「鑽石」→ MVM 卡片清單隨 query 收縮', async () => {
+    const w = mountShell()
+    const input = w.find('.m-search')
+    expect(input.exists()).toBe(true)
+    const before = w.findAll('.m-card-name').length
+    // 資料新鮮度護欄：預設檔期得有用例可渲染，否則「收縮」斷言無意義
+    expect(before).toBeGreaterThan(0)
+    await input.setValue('鑽石')
+    // filteredMvm 接線 → 卡片隨 query 縮；mvm.tabs 接線 → 原地不動（紅）
+    expect(w.findAll('.m-card-name').length).not.toBe(before)
+  })
+
+  it('特價 tab：清空關鍵字 → 卡片清單還原（不過濾）', async () => {
+    const w = mountShell()
+    const input = w.find('.m-search')
+    const before = w.findAll('.m-card-name').length
+    await input.setValue('鑽石')
+    expect(w.findAll('.m-card-name').length).not.toBe(before)
+    await input.setValue('')
+    expect(w.findAll('.m-card-name').length).toBe(before)
+  })
+})
