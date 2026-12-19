@@ -150,10 +150,11 @@ export function recordBySku(sku) {
 
 /**
  * #56 線上歷史序列: the sku's online price series for the 特價紀錄 線上 row.
- * Built ONCE from the baked MVM 檔期 snapshot (build-time import, like
- * catalog.js / mvm.js), keyed by sku, so the online curve is fully OFFLINE with
- * zero network. A sku with no MVM 檔期 row returns null → the 線上 row keeps its
- * honest "待補" placeholder (never a faked curve). Re-exported from mvm.js (the
+ * 合併自兩份 baked snapshot——每日目錄價觀測（costco-history，與 recordBySku
+ * 同一份）＋MVM 檔期目錄——build-time import（like catalog.js / mvm.js），keyed
+ * by sku，so the online curve is fully OFFLINE with zero network. 兩個來源皆無
+ * （無每日觀測也無檔期點）的 sku returns null → the 線上 row keeps its honest
+ * "待補" placeholder (never a faked curve). Re-exported from mvm.js (the
  * MVM SSOT) so the detail view imports both history maps from one place.
  * @param {string|number} [sku]
  * @returns {object|null} an online record (series / current / low / high /
