@@ -116,6 +116,52 @@ describe('MobileApp 頂欄搜尋 — 輸入關鍵字即時過濾清單 (#101)', 
   })
 })
 
+describe('MobileApp 頂欄搜尋 — 不可過濾 tab 停用＋提示 (#112)', () => {
+  // 新品／追蹤／我的 tab 的清單不受頂欄搜尋影響（#101 只接 全部／特價）。
+  // 「看得見卻打不了字」同樣是「打字無反應」impression——故停用 input 並以
+  // placeholder 提示，保持版面穩定（不隱藏）。
+  const mountShell = () => mount(MobileApp)
+
+  it('新品 tab：搜索框停用且 placeholder 提示不可搜尋', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[1].trigger('click') // 新品
+    const input = w.find('.m-search')
+    expect(input.exists()).toBe(true)
+    expect(input.attributes('disabled')).toBeDefined()
+    expect(input.attributes('placeholder')).toMatch(/搜尋/)
+  })
+
+  it('追蹤 tab：搜索框停用且 placeholder 提示不可搜尋', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[2].trigger('click') // 追蹤
+    const input = w.find('.m-search')
+    expect(input.attributes('disabled')).toBeDefined()
+    expect(input.attributes('placeholder')).toMatch(/搜尋/)
+  })
+
+  it('我的 tab：搜索框停用且 placeholder 提示不可搜尋', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[4].trigger('click') // 我的
+    const input = w.find('.m-search')
+    expect(input.attributes('disabled')).toBeDefined()
+    expect(input.attributes('placeholder')).toMatch(/搜尋/)
+  })
+
+  it('停用 tab 的 placeholder 與可搜尋 tab 不同（提示語意）', async () => {
+    const w = mountShell()
+    const enabledPlaceholder = w.find('.m-search').attributes('placeholder')
+    await w.findAll('.m-tab')[1].trigger('click') // 新品
+    expect(w.find('.m-search').attributes('placeholder')).not.toBe(enabledPlaceholder)
+  })
+
+  it('全部／特價 tab：搜索框未停用（#101 行為不變）', async () => {
+    const w = mountShell() // 預設 特價 tab
+    expect(w.find('.m-search').attributes('disabled')).toBeUndefined()
+    await w.findAll('.m-tab')[3].trigger('click') // 全部
+    expect(w.find('.m-search').attributes('disabled')).toBeUndefined()
+  })
+})
+
 describe('MobileApp 頂欄搜尋 — 特價 tab shell 整合（#101 must-fix：prop 接線回歸防護）', () => {
   // 防護 MobileApp.vue 的 :tabs="filteredMvm" 接線：若被誤改回 :tabs="mvm.tabs"，
   // 特價 tab 的搜尋會靜默失效（卡片清單不收縮）——這頁測試會紅。
