@@ -27,6 +27,9 @@
  *    empty.
  */
 import mvmData from '../data/mvm.json'
+// #56:「線上」列序列＝每日目錄價觀測（costco-history，與 history.js recordBySku 同源）
+// ＋MVM 檔期點合併。build-time import（與 history.js 同一模式），零網路。
+import costcoHistoryData from '../data/costco-history.json'
 // TWD grouping lives in ONE place (format.js, issue #25). The warm mobile card
 // shows a "$" sign (the mockup), so it reuses formatTWD for the 千分位 grouping
 // and prefixes "$" itself — grouping stays single-source, no second formatter.
@@ -388,12 +391,13 @@ export function priceLine(product, tabPriceType = '') {
 }
 
 // ---------------------------------------------------------------------------
-// #56: 線上 (online) 歷史價格序列 per sku — built from the MVM 檔期 catalog so
-// the detail 線上 row can render a real curve (原價 → 促價) instead of the "待補"
-// placeholder. Each MVM product contributes two observed points: 原價 at the 檔期
-// start and 促價 at the 檔期 end (ISO dates via periodStartEnd). A sku absent from
-// MVM yields no points → null, so the placeholder (hasSeries:false) stands for
-// it; we never fabricate a point.
+// #56:「線上」(online) 歷史價格序列 per sku — 兩個真實來源合併：
+//   (1) 每日目錄價序列：costco-history observations（與 history.js recordBySku
+//       同一份 baked snapshot，build-time import）；
+//   (2) MVM 檔期點：檔期開始 orig、檔期結束 promo（ISO dates via periodStartEnd）。
+// 合併規則（使用者拍板）：依日期排序、同日去重——同日保留 MVM 檔期點；同日多筆
+// 每日觀測時保留最新一筆。兩個來源皆空 → null，「線上」列保持誠實「待補」
+// placeholder——絕不畫假曲線。「賣場」列（recordBySku）完全不動。
 // ---------------------------------------------------------------------------
 
 function isPrice(v) {
@@ -403,7 +407,16 @@ function isPrice(v) {
 let _onlineBySku = null
 function buildOnlineRecordBySku() {
   if (_onlineBySku) return _onlineBySku
+  // 每個 sku 收集兩類真實點：campaign（MVM 檔期）＋ daily（每日目錄價觀測）。
   const map = new Map()
+  const ensure = (key) => {
+    let rec = map.get(key)
+    if (!rec) {
+      rec = { campaign: [], daily: [], priceTypes: new Set() }
+      map.set(key, rec)
+    }
+    return rec
+  }
   const catalog = loadMvmCatalog()
   const tabs = Array.isArray(catalog.tabs) ? catalog.tabs : []
   for (const tab of tabs) {
@@ -412,28 +425,55 @@ function buildOnlineRecordBySku() {
     const products = Array.isArray(tab.products) ? tab.products : []
     for (const prod of products) {
       if (!prod || prod.sku == null) continue
-      const key = String(prod.sku)
-      let rec = map.get(key)
-      if (!rec) {
-        rec = { series: [], priceTypes: new Set() }
-        map.set(key, rec)
-      }
+      const rec = ensure(String(prod.sku))
       // 原價 at the 檔期 start, 促價 at the 檔期 end — only when the figure is a
       // real price (null / 特例 skipped, so no fabricated point).
       if (start && isPrice(prod.orig)) {
-        rec.series.push({ observed_at: start, price: prod.orig, source: 'online', kind: 'orig' })
+        rec.campaign.push({ observed_at: start, price: prod.orig, source: 'online', kind: 'orig' })
       }
       if (end && isPrice(prod.promo)) {
-        rec.series.push({ observed_at: end, price: prod.promo, source: 'online', kind: 'promo' })
+        rec.campaign.push({ observed_at: end, price: prod.promo, source: 'online', kind: 'promo' })
       }
       if (prod.type) rec.priceTypes.add(String(prod.type))
     }
   }
+  // 每日目錄價觀測——與 history.js recordBySku 讀同一份 baked snapshot。
+  const items = Array.isArray(costcoHistoryData?.items) ? costcoHistoryData.items : []
+  for (const it of items) {
+    if (!it || it.sku == null) continue
+    const series = Array.isArray(it.series) ? it.series : []
+    for (const p of series) {
+      // 壞點（無價格）不進序列——與檔期點同一 gate，不造假數據。
+      if (!p || !isPrice(p.price)) continue
+      ensure(String(it.sku)).daily.push(p)
+    }
+  }
   const out = new Map()
   for (const [key, rec] of map) {
-    const series = rec.series
-    if (series.length === 0) continue // no MVM points → placeholder, not a fake curve
-    series.sort((a, b) => (a.observed_at < b.observed_at ? -1 : a.observed_at > b.observed_at ? 1 : 0))
+    // 合併＋排序＋同日去重：依日期分組，同日保留 MVM 檔期點；無檔期點時保留
+    // 該日最新一筆每日觀測（observed_at 字串比較＝時間序）。
+    const dayOf = (p) => String(p.observed_at || '').slice(0, 10)
+    const byDay = new Map()
+    const cellOf = (d) => {
+      let cell = byDay.get(d)
+      if (!cell) {
+        cell = { campaign: [], daily: null }
+        byDay.set(d, cell)
+      }
+      return cell
+    }
+    for (const p of rec.campaign) cellOf(dayOf(p)).campaign.push(p)
+    for (const p of rec.daily) {
+      const cell = cellOf(dayOf(p))
+      if (!cell.daily || String(p.observed_at) > String(cell.daily.observed_at)) cell.daily = p
+    }
+    const series = []
+    for (const d of [...byDay.keys()].sort()) {
+      const cell = byDay.get(d)
+      if (cell.campaign.length) series.push(...cell.campaign) // 同日：保留 MVM 檔期點
+      else if (cell.daily) series.push(cell.daily)
+    }
+    if (series.length === 0) continue // 兩來源皆空 → placeholder，不是假曲線
     const prices = series.map((p) => p.price)
     const high = Math.max(...prices)
     const low = Math.min(...prices)
@@ -452,7 +492,7 @@ function buildOnlineRecordBySku() {
       drop_pct_from_high: dropPctFromHigh,
       at_all_time_low: current <= low * 1.001,
       priceTypes: [...rec.priceTypes],
-      note: '線上歷史序列（MVM 檔期 原價→促價）',
+      note: '線上歷史序列（每日目錄價＋MVM 檔期點）',
     })
   }
   _onlineBySku = out
@@ -460,9 +500,9 @@ function buildOnlineRecordBySku() {
 }
 
 /**
- * The 線上 (online) price record for a sku, derived from the MVM 檔期 catalog, or
- * null when the sku has no MVM data (the placeholder stands). The result is
- * memoized so repeated lookups are O(1).
+ * The 線上 (online) price record for a sku — 每日目錄價觀測（costco-history）＋
+ * MVM 檔期點合併，或 null when the sku has neither source（placeholder stands）.
+ * The result is memoized so repeated lookups are O(1).
  * @param {string|number|null} sku
  * @returns {object|null} an online record { source, hasSeries, series, points,
  *   current, low, high, drop_pct_from_high, at_all_time_low, priceTypes, note } or null
