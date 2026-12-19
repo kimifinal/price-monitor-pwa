@@ -18,6 +18,10 @@ from mvm_daily import (  # noqa: E402
     update_manifest,
 )
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
+
+import refresh_mvm  # noqa: E402  (#96 MF-3: main() 的 corrupt-manifest fail-safe)
+
 
 # ---------------------------------------------------------------- fixtures --
 MENU_HTML = (
@@ -173,6 +177,17 @@ def test_decide_product_skips_a_sku_the_search_api_cannot_find():
     action, detail = decide_product({"sku": "99894", "name": ""}, None)
     assert action == "skip"
     assert "查無" in detail
+
+
+def test_decide_product_skips_an_invalid_base_price():
+    # #96 MF-2: basePrice 0／負數 → skip「basePrice 無效」（不烘、不崩潰）。
+    item = {"sku": "151524", "name": "KOHLER 電解水生成器"}
+    for bad in (0, -5):
+        product = {"code": "151524", "price": {"value": 969.0},
+                   "basePrice": {"value": bad}}
+        action, detail = decide_product(item, product)
+        assert action == "skip"
+        assert "basePrice 無效" in detail
 
 
 # ------------------------------------------------------------------ merge --
@@ -373,3 +388,54 @@ def test_refresh_aborts_when_the_menu_is_empty():
     result, report = refresh(MANIFEST, {"tabs": OLD_TABS}, fake, "2026-12-19", delay=0)
     assert result is None
     assert "menu" in report["abort"]
+
+
+def test_refresh_keeps_the_old_bake_and_records_gaps_when_a_sku_fails():
+    # #96 MF-2: search API 429/5xx（fail_skus）→ 該 sku 記「抓取異常」，舊 bake
+    # 完整保留，manifest daily.gaps 記一筆（不縮水、不崩潰）。
+    pages = {"fy27p4-mvm2-weekday": WEEKDAY_PAGE, "fy27p4-mvm2-w2": W2_PAGE}
+    search = {
+        "151524": _search(969.0, 1289.0, "151524"),
+        "87901": {"products": [{"code": "87901", "price": None, "basePrice": None}]},
+        "489": _search(489.0, 489.0, "489"),
+    }
+    fake = FakeCostco(pages, search, fail_skus={"151524"})
+    result, report = refresh(MANIFEST, {"tabs": OLD_TABS}, fake, "2026-12-19", delay=0)
+    assert result is not None
+    w2 = [t for t in result["bake"]["tabs"] if t["tab_id"] == "fy27p4-mvm2-w2"][0]
+    assert w2["products"][0]["promo"] == 969  # 舊 bake 原封不動（不因抖動縮水）
+    assert any(s["sku"] == "151524" and "抓取異常" in s["reason"]
+               for s in report["skipped"])
+    assert any("151524" in g and "抓取異常" in g
+               for g in result["manifest"]["daily"]["gaps"])
+    assert any(k["tab_id"] == "fy27p4-mvm2-w2" for k in report["kept"])
+
+
+def test_refresh_marks_an_anchorless_body_unresolved_and_bakes_no_empty_tab():
+    # #96 MF-2: 檔期頁無產品錨點 → failed=True → unresolved，保留舊 bake，
+    # 絕不烘一個 empty tab（與「查無驗證價」的 added_empty 區隔）。
+    pages = {"fy27p4-mvm2-weekday": _page(MENU_HTML, ""),
+             "fy27p4-mvm2-w2": _page(MENU_HTML, "")}
+    fake = FakeCostco(pages, {})
+    result, report = refresh(MANIFEST, {"tabs": OLD_TABS}, fake, "2026-12-19", delay=0)
+    assert result is not None
+    assert {u["tab_id"] for u in report["unresolved"]} == {
+        "fy27p4-mvm2-weekday", "fy27p4-mvm2-w2"}
+    wd = [t for t in result["bake"]["tabs"]
+          if t["tab_id"] == "fy27p4-mvm2-weekday"][0]
+    assert wd["products"][0]["promo"] == 359  # 舊 bake 保留
+    assert not report["added_empty"]  # 失敗 ≠ 無驗證價：不烘 empty tab
+
+
+# ------------------------------------------------------ main() fail-safe --
+def test_main_fails_safe_on_a_corrupt_manifest(tmp_path, monkeypatch, capsys):
+    # #96 MF-3: corrupt manifest.json → main() loudly warn + 回傳 0（不 crash、
+    # 不紅排程）；--write-only 下連 artifact 都不寫、不 commit。
+    bad = tmp_path / "manifest.json"
+    bad.write_text("{ not-json", encoding="utf-8")
+    monkeypatch.setattr(refresh_mvm, "MANIFEST", str(bad))
+    monkeypatch.setattr(refresh_mvm, "MVM_DIR", str(tmp_path / "mvm"))
+    monkeypatch.setattr(refresh_mvm, "FRONTEND_BAKE", str(tmp_path / "nope.json"))
+    monkeypatch.setattr(sys, "argv", ["refresh_mvm.py", "--write-only"])
+    assert refresh_mvm.main() == 0
+    assert "FAIL-SAFE" in capsys.readouterr().err

@@ -91,11 +91,23 @@ export function defaultActiveTab(tabs, initialTab) {
 export function defaultActiveTabForToday(tabs, initialTab, refDate) {
   const list = Array.isArray(tabs) ? tabs : []
   if (initialTab && list.some((t) => t && t.tab_id === initialTab)) return initialTab
-  const live = activePeriods(list, refDate).find(
+  const ref = refDate instanceof Date ? refDate : new Date()
+  const today = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate())
+  // #96 MF-1: a 檔期 whose START is still in the future is not "open today" —
+  // a pre-announced 檔期 must not own the first screen before it begins.
+  // A date-less (unparseable) start keeps the never-expire semantics.
+  const notYetStarted = (t) => {
+    const start = parsePeriodStart(t && t.period)
+    return !!start && new Date(start.year, start.month - 1, start.day) > today
+  }
+  const openToday = activePeriods(list, refDate).filter((t) => !notYetStarted(t))
+  const live = openToday.find(
     (t) => t && Array.isArray(t.products) && t.products.length > 0,
   )
   if (live) return live.tab_id
-  return defaultActiveTab(list, '') // 全部已過期／無 live 且有產品的檔期 → 舊規則
+  // Nothing open today: the old rule, but never over a not-yet-started 檔期
+  // (an all-future pool leaves it empty, so '' is the honest answer).
+  return defaultActiveTab(list.filter((t) => !notYetStarted(t)), '')
 }
 
 /**
@@ -233,7 +245,9 @@ export function zheOf(product) {
 // "~" segment, resolved to a calendar day (a bare "M/D" takes the start's year).
 function startYearOf(period) {
   const first = String(period || '').split('~')[0].trim()
-  const m = /(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/.exec(first)
+  // #96 MF-1: eat BOTH separators (dash-start bake "2026-11-30" and slash
+  // "2026/11/30") so an ended 檔期 is never re-anchored to the eval year.
+  const m = /(\d{4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})/.exec(first)
   return m ? +m[1] : null
 }
 function toMDY(year, month, day) {
@@ -244,7 +258,7 @@ function toMDY(year, month, day) {
 function parsePeriodEnd(period, refYear) {
   if (!period || typeof period !== 'string') return null
   const endStr = String(period.split('~').pop().trim())
-  const full = /^(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(endStr)
+  const full = /^(\d{4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})$/.exec(endStr)
   if (full) return toMDY(+full[1], +full[2], +full[3])
   const md = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(endStr)
   if (md) return toMDY(startYearOf(period) || refYear || new Date().getFullYear(), +md[1], +md[2])
@@ -280,7 +294,7 @@ export function periodShort(tab) {
 function parsePeriodStart(period) {
   if (!period || typeof period !== 'string') return null
   const first = String(period.split('~')[0].trim())
-  const full = /^(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(first)
+  const full = /^(\d{4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})$/.exec(first)
   if (full) return toMDY(+full[1], +full[2], +full[3])
   const md = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(first)
   if (md) return toMDY(startYearOf(period) || new Date().getFullYear(), +md[1], +md[2])

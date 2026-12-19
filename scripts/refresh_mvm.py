@@ -9,6 +9,10 @@
   4. 烘 data/costco_mvm/{date}_mvm_p4.json ＋ 前端 src/data/mvm.json ＋
      manifest.json（scraped_at 推進＋daily block 記狀態與缺口；tabs[] 不動）。
   5. 抓取全面失敗／menu 空 → 保留現有 artifacts，exit 0（不紅排程）。
+  6. corrupt manifest／bake（JSON 解析失敗）→ *** FAIL-SAFE *** warn + exit 0
+     （不 crash、不紅排程；明日 cron 自動重試）。
+  7. push 失敗 → *** WARN *** + exit 0（履行 workflow「不紅排程」契約；今日
+     bake 未落地，明日 cron 重烘重推）。
 
 --write-only 只寫檔不 commit（本機 preview）；預設會 git add＋commit。
 
@@ -82,13 +86,19 @@ def main() -> int:
     args = ap.parse_args()
 
     os.makedirs(MVM_DIR, exist_ok=True)
-    manifest = _load(MANIFEST)
-    prev_bake = None
-    if os.path.exists(FRONTEND_BAKE):
-        prev_bake = _load(FRONTEND_BAKE)
-
-    result, report = mvm_daily.refresh(manifest, prev_bake, mvm_daily.http_get_json,
-                                       _today(), delay=0.15)
+    try:
+        manifest = _load(MANIFEST)
+        prev_bake = None
+        if os.path.exists(FRONTEND_BAKE):
+            prev_bake = _load(FRONTEND_BAKE)
+        result, report = mvm_daily.refresh(manifest, prev_bake, mvm_daily.http_get_json,
+                                           _today(), delay=0.15)
+    except Exception as exc:
+        # #96 MF-3: corrupt manifest／bake（JSON 解析失敗、型別不對）→ fail-safe：
+        # loudly warn、不 crash、exit 0（不紅排程；明日 cron 自動重試）。
+        print("[refresh_mvm] *** FAIL-SAFE *** 刷新程序異常（%s）— 保留現有 artifacts，exit 0" % exc,
+              file=sys.stderr)
+        return 0
     if result is None:
         print("[refresh_mvm] %s — 保留現有 artifacts，不 commit" % report.get("abort", "?"))
         return 0
@@ -129,8 +139,11 @@ def main() -> int:
     _run_git("commit", "-F", msg_path)
     push = subprocess.run([GIT_BIN, "push"], cwd=REPO, capture_output=True, text=True)
     if push.returncode != 0:
-        print("push failed:\n", push.stderr)
-        return 1
+        # #96 MF-3: workflow 契約「任何失敗 → 保留 artifacts + exit 0（不紅排程）」
+        # — push 失敗＝今日 bake 未落地，在此 loudly warn（明日 cron 重烘重推）。
+        print("[refresh_mvm] *** WARN *** push 失敗 — 今日 bake 未落地（明日 cron 重烘重推）：\n%s"
+              % push.stderr, file=sys.stderr)
+        return 0
     print("[refresh_mvm] committed + pushed")
     return 0
 
