@@ -3,10 +3,11 @@
  *
  * The catalog (MvmCatalog.vue / MvmProductCard.vue) is a PURE renderer: it
  * never re-derives a price or a discount. The one source of truth is the
- * OFFLINE-BAKED snapshot `src/data/mvm.json` (a copy of the backend
- * `data/costco_mvm/2026-11-16_mvm_p4.json`), so the catalog renders 6 檔期
- * with ZERO network — fully offline-safe for the PWA (mirrors how
- * history.js bakes+loads the 比價 snapshot).
+ * OFFLINE-BAKED snapshot `src/data/mvm.json`, baked DAILY by
+ * `scripts/refresh_mvm.py` (#96: CMS v3 檔期 menu/body + search API 價格；
+ * 賣場限定檔期價格仍需 vision 手動，缺口記在 manifest daily.gaps), so the
+ * catalog renders the 檔期 with ZERO network — fully offline-safe for the PWA
+ * (mirrors how history.js bakes+loads the 比價 snapshot).
  *
  * Data shape (backend SSOT):
  *   tabs[].{ tab_id, label, period, n_products, description, price_type,
@@ -72,6 +73,41 @@ export function defaultActiveTab(tabs, initialTab) {
   const firstWithProducts = list.find((t) => t && Array.isArray(t.products) && t.products.length > 0)
   const chosen = firstWithProducts || list[0] || { tab_id: '' }
   return chosen.tab_id
+}
+
+/**
+ * #96: which tab is active on mount, PERIOD-AWARE — the first 檔期 that is
+ * still OPEN today (isPeriodExpired via activePeriods) AND carries products,
+ * so an ended 檔期 stops owning the first screen and a new live 檔期 takes
+ * over automatically. `initialTab` still wins (an explicit choice). When every
+ * 檔期 is expired (or none is live-with-products), falls back to
+ * defaultActiveTab's old rule so the page still opens something. `refDate` is
+ * injectable so a test can pin "today" without waiting a real day.
+ * @param {Array<object>} tabs
+ * @param {string} [initialTab]
+ * @param {Date} [refDate]
+ * @returns {string} a tab_id
+ */
+export function defaultActiveTabForToday(tabs, initialTab, refDate) {
+  const list = Array.isArray(tabs) ? tabs : []
+  if (initialTab && list.some((t) => t && t.tab_id === initialTab)) return initialTab
+  const ref = refDate instanceof Date ? refDate : new Date()
+  const today = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate())
+  // #96 MF-1: a 檔期 whose START is still in the future is not "open today" —
+  // a pre-announced 檔期 must not own the first screen before it begins.
+  // A date-less (unparseable) start keeps the never-expire semantics.
+  const notYetStarted = (t) => {
+    const start = parsePeriodStart(t && t.period)
+    return !!start && new Date(start.year, start.month - 1, start.day) > today
+  }
+  const openToday = activePeriods(list, refDate).filter((t) => !notYetStarted(t))
+  const live = openToday.find(
+    (t) => t && Array.isArray(t.products) && t.products.length > 0,
+  )
+  if (live) return live.tab_id
+  // Nothing open today: the old rule, but never over a not-yet-started 檔期
+  // (an all-future pool leaves it empty, so '' is the honest answer).
+  return defaultActiveTab(list.filter((t) => !notYetStarted(t)), '')
 }
 
 /**
@@ -209,7 +245,9 @@ export function zheOf(product) {
 // "~" segment, resolved to a calendar day (a bare "M/D" takes the start's year).
 function startYearOf(period) {
   const first = String(period || '').split('~')[0].trim()
-  const m = /(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/.exec(first)
+  // #96 MF-1: eat BOTH separators (dash-start bake "2026-11-30" and slash
+  // "2026/11/30") so an ended 檔期 is never re-anchored to the eval year.
+  const m = /(\d{4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})/.exec(first)
   return m ? +m[1] : null
 }
 function toMDY(year, month, day) {
@@ -220,7 +258,7 @@ function toMDY(year, month, day) {
 function parsePeriodEnd(period, refYear) {
   if (!period || typeof period !== 'string') return null
   const endStr = String(period.split('~').pop().trim())
-  const full = /^(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(endStr)
+  const full = /^(\d{4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})$/.exec(endStr)
   if (full) return toMDY(+full[1], +full[2], +full[3])
   const md = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(endStr)
   if (md) return toMDY(startYearOf(period) || refYear || new Date().getFullYear(), +md[1], +md[2])
@@ -256,7 +294,7 @@ export function periodShort(tab) {
 function parsePeriodStart(period) {
   if (!period || typeof period !== 'string') return null
   const first = String(period.split('~')[0].trim())
-  const full = /^(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(first)
+  const full = /^(\d{4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})$/.exec(first)
   if (full) return toMDY(+full[1], +full[2], +full[3])
   const md = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(first)
   if (md) return toMDY(startYearOf(period) || new Date().getFullYear(), +md[1], +md[2])

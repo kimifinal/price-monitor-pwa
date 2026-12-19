@@ -1,7 +1,10 @@
 """mvm_vision — Tier B2 of #35: extract MVM 檔期 prices via **vision** (offline).
 
-MVM 檔期內容 的公開 API 一律 AccessDenied (§分工, 實測 2026-11-17), so the price
-layer is extracted by VISION: screenshot each MVM tab into tiles, let a vision
+MVM 檔期內容 的公開 API 一律 AccessDenied (§分工, 實測 2026-11-17)——**此結論已
+於 2026-12-19 重測修正（#96）**：CMS v3 API (mvm-Menu/mvm-Body) + search API
+可讀，線上檔期價格改由 mvm_daily.py 每日免 vision 烘入；賣場限定檔期價格仍
+只有 vision 抽得到（search API 對其只回 price==basePrice）。vision 抽取流程：
+screenshot each MVM tab into tiles, let a vision
 model read each tile into a product, assemble the tiles into the `p4.json`
 schema, and — crucially — only spend vision calls on **new / changed** skus.
 

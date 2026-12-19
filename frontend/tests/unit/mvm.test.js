@@ -1,7 +1,9 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   loadMvmCatalog,
   defaultActiveTab,
+  defaultActiveTabForToday,
+  isPeriodExpired,
   discountPct,
   discountTier,
   tabCountText,
@@ -105,6 +107,77 @@ describe('isEmptyTab / defaultActiveTab', () => {
     expect(defaultActiveTab(tabs, 'no-such-tab')).toBe('a')
     expect(defaultActiveTab([], 'anything')).toBe('')
     expect(defaultActiveTab(null, '')).toBe('')
+  })
+})
+
+describe('defaultActiveTabForToday — #96 period-aware default', () => {
+  const ref = (y, m, d) => new Date(y, m - 1, d, 12, 0, 0)
+
+  it('#96 MF-1: a cross-year ended 檔期 (2026-11-30 ~ 12/20) is expired once 2027 starts', () => {
+    const tabs = [
+      { tab_id: 'ended', period: '2026-11-30 ~ 12/20', products: [{ sku: 1 }] },
+      { tab_id: 'live27', period: '2027-01-01 ~ 01/31', products: [{ sku: 2 }] },
+    ]
+    expect(defaultActiveTabForToday(tabs, '', ref(2027, 1, 1))).toBe('live27')
+  })
+
+  it('#96 MF-1: isPeriodExpired anchors the dash-start 檔期 to its own year', () => {
+    const tab = { tab_id: 'x', period: '2026-11-30 ~ 12/20' }
+    expect(isPeriodExpired(tab, ref(2026, 12, 19))).toBe(false)
+    expect(isPeriodExpired(tab, ref(2027, 1, 1))).toBe(true)
+  })
+
+  it('#96 MF-1: a not-yet-started 檔期 is not the default tab', () => {
+    const tabs = [{ tab_id: 'future', period: '2027-01-01 ~ 01/31', products: [{ sku: 1 }] }]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 25))).not.toBe('future')
+  })
+
+  it('#96 MF-1: the live clock alone picks the live 檔期 across the year boundary (fake timers)', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date(2027, 0, 1, 9, 0, 0))
+      const tabs = [
+        { tab_id: 'ended', period: '2026-11-30 ~ 12/20', products: [{ sku: 1 }] },
+        { tab_id: 'live27', period: '2027-01-01 ~ 01/31', products: [{ sku: 2 }] },
+      ]
+      expect(defaultActiveTabForToday(tabs, '')).toBe('live27')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  const liveTabs = () => [
+    { tab_id: 'old', period: '2026-10-26 ~ 11/22', products: [{ sku: 1 }] },
+    { tab_id: 'mid', period: '2026-11-30 ~ 12/20', products: [{ sku: 2 }] },
+    { tab_id: 'future', period: '2027-01-01 ~ 01/31', products: [{ sku: 3 }] },
+  ]
+  it('skips an ended 檔期 and opens the first live one with products', () => {
+    // 2026-12-19: 'old' ended 11/22 → expired; 'mid' (ends 12/20) is live
+    expect(defaultActiveTabForToday(liveTabs(), '', ref(2026, 12, 19))).toBe('mid')
+  })
+  it('a 檔期 whose end date IS today is still live', () => {
+    const tabs = [
+      { tab_id: 'ending', period: '2026-12-19 ~ 12/19', products: [{ sku: 9 }] },
+      { tab_id: 'next', period: '2027-01-01 ~ 01/31', products: [{ sku: 8 }] },
+    ]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 19))).toBe('ending')
+  })
+  it('a date-less 檔期 is never expired, so it can be the default', () => {
+    const tabs = [{ tab_id: 'np', products: [{ sku: 1 }] }]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 19))).toBe('np')
+  })
+  it('initialTab still wins over the period rule', () => {
+    expect(defaultActiveTabForToday(liveTabs(), 'future', ref(2026, 12, 19))).toBe('future')
+  })
+  it('falls back to the old rule when every 檔期 is expired', () => {
+    const tabs = [{ tab_id: 'old', period: '2026-10-26 ~ 11/22', products: [{ sku: 1 }] }]
+    expect(defaultActiveTabForToday(tabs, '', ref(2026, 12, 19))).toBe('old')
+  })
+  it('uses the live clock when no refDate is given', () => {
+    const tabs = [
+      { tab_id: 'past', period: '2026/01/01 ~ 2026/06/01', products: [{ sku: 1 }] },
+      { tab_id: 'later', period: '2026/12/01 ~ 2027/12/31', products: [{ sku: 2 }] },
+    ]
+    expect(defaultActiveTabForToday(tabs, '')).toBe('later')
   })
 })
 

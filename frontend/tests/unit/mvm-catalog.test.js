@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MvmCatalog from '../../src/components/MvmCatalog.vue'
 import MvmProductCard from '../../src/components/MvmProductCard.vue'
@@ -8,12 +8,18 @@ import {
   categoriesOf,
 } from '../../src/lib/mvm.js'
 
+// #96: pin "today" so the period-aware default tab (defaultActiveTabForToday)
+// is deterministic whenever CI runs — the baked w2 檔期 runs 2026-11-30 ~ 12/20.
+vi.useFakeTimers()
+vi.setSystemTime(new Date(2026, 11, 19, 12, 0, 0)) // 2026-12-19：w2 檔期 live
+
 // MVM 檔期目錄 (B4) — the catalog renders the baked 6-檔期 snapshot offline.
 // These assert the behaviours the spec + mockup demand: 6 tab buttons, a lazy
 // grid that switches on tab click, per-card orig/promo/折幅/badge, and N/A (never
 // an em-dash) for a missing tab count or a null price figure.
 describe('MvmCatalog.vue — 6 檔期 tab bar + lazy grid', () => {
   const c = loadMvmCatalog()
+  const w2Idx = c.tabs.findIndex((t) => t.tab_id === 'fy27p4-mvm2-w2')
   const mountAt = (props = {}) =>
     mount(MvmCatalog, {
       props: {
@@ -30,17 +36,18 @@ describe('MvmCatalog.vue — 6 檔期 tab bar + lazy grid', () => {
     expect(w.findAll('.mvm-legend-row')).toHaveLength(3)
   })
 
-  it('opens the first tab that carries products by default (lazy: no empty grid)', () => {
+  it('opens the live 檔期 with products by default (#96 period-aware)', () => {
     const w = mountAt()
-    // first tab is an empty 檔期; the catalog auto-picks the first with products
-    expect(w.find('.mvm-grid').attributes('data-active-tab')).toBe('fy27p3-mvm2-w1')
+    // #96: the first tabs are expired 檔期; the catalog opens the first 檔期
+    // that is still open TODAY and carries products (pinned 2026-12-19 → w2)
+    expect(w.find('.mvm-grid').attributes('data-active-tab')).toBe('fy27p4-mvm2-w2')
     expect(w.findAll('.mvm-card').length).toBeGreaterThan(0)
   })
 
   it('only the active 檔期 renders cards (lazy grid, Q2); clicking a tab swaps it', async () => {
     const w = mountAt()
     const w1Cards = w.findAll('.mvm-card').length
-    expect(w1Cards).toBe(c.tabs[1].products.length) // 62, the w1 檔期
+    expect(w1Cards).toBe(c.tabs[w2Idx].products.length) // the live 檔期 (w2)
 
     // switch to the cyber 檔期 — now at index 3 (黑色購物週 inserted at [2])
     await w.findAll('.mvm-tab')[3].trigger('click')
@@ -72,11 +79,11 @@ describe('MvmCatalog.vue — 6 檔期 tab bar + lazy grid', () => {
     // 3 sort chips (折幅/類別/金額)
     const sortChips = w.findAll('.mvm-chip')
     expect(sortChips.length).toBeGreaterThanOrEqual(3)
-    // default sort = 折幅 desc, deepest discount first on w1
+    // default sort = 折幅 desc, deepest discount first on the live 檔期
     // click a non-"全部" category chip and confirm the grid shrinks to that cat
-    const cats = categoriesOf(c.tabs[1].products) // active tab is w1
+    const cats = categoriesOf(c.tabs[w2Idx].products) // active tab is the live 檔期
     const firstCat = cats[0]
-    const expected = filterByCategory(c.tabs[1].products, firstCat).length
+    const expected = filterByCategory(c.tabs[w2Idx].products, firstCat).length
     const chips = w.findAll('.mvm-chips')[1].findAll('button') // 2nd group = category filter
     await chips[1].trigger('click') // index 1 = first real category ("all" is index 0)
     expect(w.findAll('.mvm-card').length).toBe(expected)
@@ -96,7 +103,7 @@ describe('MvmCatalog.vue — 6 檔期 tab bar + lazy grid', () => {
     expect(empty.find('.mvm-grid').attributes('data-active-tab')).toBe('fy27p3-mvm2-weekday')
     expect(empty.find('.mvm-empty').exists()).toBe(true)
     expect(mountAt({ initialTab: 'no-such-tab' }).find('.mvm-grid').attributes('data-active-tab')).toBe(
-      'fy27p3-mvm2-w1',
+      'fy27p4-mvm2-w2', // #96: falls back to the live 檔期 with products, not an ended one
     )
   })
 
@@ -117,7 +124,7 @@ describe('MvmCatalog.vue — 6 檔期 tab bar + lazy grid', () => {
   it('the 全部 category chip shows every product of the active 檔期', async () => {
     const w = mountAt()
     const catChips = w.findAll('.mvm-chips')[1].findAll('button') // 2nd group = category filter
-    const total = c.tabs[1].products.length
+    const total = c.tabs[w2Idx].products.length
     await catChips[0].trigger('click') // "全部"
     expect(catChips[0].attributes('aria-pressed')).toBe('true')
     expect(w.findAll('.mvm-card').length).toBe(total)

@@ -153,6 +153,14 @@ jobs:
           # non-zero) propagates to the job, so a quiet day stays green.
           exit "$GUARD_RC"
 
+      - name: Refresh MVM 檔期 (#96 — CMS menu/body + search API 價格 → 烘 mvm.json)
+        # 排程安全：任何網路／解析失敗 → 保留現有 artifacts 並 exit 0（不紅 Cron）。
+        # 免 vision 的部分每日自動：檔期 menu（CMS v3 mvm-Menu）＋線上優惠價
+        # （search API price/basePrice）。賣場限定檔期價格 search API 只回
+        # price==basePrice——仍需 vision 手動烘，缺口記在 manifest daily.gaps，
+        # 嚴禁編價。細節見 backend/mvm_daily.py。
+        run: python3 scripts/refresh_mvm.py
+
       - name: Scan + deliver alerts (#2 — reuses the price_verdict SSOT)
         # Reads the persisted history, fires an alert per SKU that crosses an alarm
         # verdict AND isn't already in the dedup state. Routing: use the explicit

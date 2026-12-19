@@ -1,9 +1,10 @@
 """mvm_detect — Tier B1 of #35: detect a *new MVM tab* appearing.
 
 This is the offline half of the `costco_mvm_scraper` vision tier
-(`pipeline/tier-b-mvm-vision.md § B1`).  MVM 檔期內容 公開 API 一律
-AccessDenied (實證見 §分工), so the only observable signal of "a new 檔期
-opened" is that a NEW content-url (a new tab) showed up in the listing.  We do
+(`pipeline/tier-b-mvm-vision.md § B1`).  2026-11-17 實證 MVM 檔期內容公開 API
+一律 AccessDenied (見 §分工)——2026-12-19 重測修正（#96）：CMS v3 API
+(mvm-Menu/mvm-Body) + search API 已可讀（見 mvm_daily.py），但「新檔期上線」
+的可觀察信號不變：listing 出現新 content-url (新 tab)。We do
 NOT *predict* the next 檔期 — there is no public signal (§分工 2026-11-17) — we
 only detect, against the tracked manifest, that an *already-observed* url is
 new (i.e. its tab_id is not in the known set).
