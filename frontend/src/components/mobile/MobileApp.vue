@@ -19,6 +19,8 @@ import ProductDetail from './ProductDetail.vue'
 import NotifySheet from './NotifySheet.vue'
 import { loadMvmCatalog } from '../../lib/mvm.js'
 import { loadCatalog } from '../../lib/catalog.js'
+// #101: 頂欄搜尋 — 品名模糊比對的純過濾函數（全部／特價 tab 共用）。
+import { filterCatalog, filterMvmTabs } from '../../lib/search.js'
 // #82: reactive watch count for the 追蹤 tab badge (the store is the SSOT).
 import { count as watchCount, list as watchList } from '../../lib/watchlist-store.js'
 // #94: 通知中心 — event derivation (pure) + the read-state persistence.
@@ -66,6 +68,12 @@ const mvm = loadMvmCatalog()
 // Offline-baked 全庫 catalog (lib/catalog.js, 10,049 items), rendered by the
 // 全部 tab (#50) — the 賣場/線上 sliding toggle + the whole catalog.
 const catalog = loadCatalog()
+
+// #101: 頂欄搜尋 — 品名模糊比對，涵蓋 全部／特價 tab。input 走 v-model，
+// 兩個 list view 收 filtered computed（純函數在 lib/search.js）。
+const searchQuery = ref('')
+const filteredCatalog = computed(() => filterCatalog(catalog, searchQuery.value))
+const filteredMvm = computed(() => filterMvmTabs(mvm.tabs, searchQuery.value))
 
 const activeTabObj = computed(() => TABS.find((t) => t.key === active.value) || TABS[0])
 const activeLabel = computed(() => activeTabObj.value.label)
@@ -182,6 +190,7 @@ function onNotifyGoWatch() {
       <div class="m-appbar-mid">
         <MobileIcon name="search" :size="18" />
         <input
+          v-model="searchQuery"
           class="m-search"
           type="search"
           inputmode="search"
@@ -222,7 +231,7 @@ function onNotifyGoWatch() {
       <!-- 特價 tab: the warm MVM 檔期 view -->
       <MvmMobileCatalog
         v-else-if="active === 'deal'"
-        :tabs="mvm.tabs"
+        :tabs="filteredMvm"
         :price-types="mvm.priceTypes"
         :source-date="mvm.sourceDate"
         @navigate="openDetail"
@@ -230,7 +239,7 @@ function onNotifyGoWatch() {
       <!-- 新品 tab (#48): 探索導向的新品 list (period + category filters). -->
       <NewArrivalsMobile v-else-if="active === 'new'" />
       <!-- 全部 tab: the warm 全庫 catalog view (#50) — 賣場/線上 toggle + 10,049 items -->
-      <CatalogMobile v-else-if="active === 'all'" :catalog="catalog" @navigate="openDetail" />
+      <CatalogMobile v-else-if="active === 'all'" :catalog="filteredCatalog" @navigate="openDetail" />
       <!-- 追蹤 tab (#64): the watchlist view — per-sku cards + the 調整目標
            bottom sheet + the 取消追蹤/恢復 snackbar. 查看 opens the detail view. -->
       <WatchMobile v-else-if="active === 'watch'" @view="openDetail" />
