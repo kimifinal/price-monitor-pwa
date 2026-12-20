@@ -3,6 +3,8 @@
 // 設計（issue #84 規格，2026-12-11 確認）：
 // - 排序：折扣深→淺（zheOfCatalog 升、無折扣/算不出排最後）/ 省最多（discount 降、
 //   null 排最後）/ 價格低→高 / 價格高→低（price null 一律排最後）。
+// - #105（決策 2026-12-20）：預設排序＝折扣深度降序 discountDepthOf：
+//   savings=(base−price)/base，price<base 才算折扣；無折扣＝0 排後、同值價格升序。
 // - 價格區間 chips：<$500 / $500~$2,000 / $2,000~$10,000 / >$10,000。
 //   邊界慣例（下含上開，最後一帶含 10,000）：p<500；500≤p<2000；2000≤p≤10000；p>10000。
 //   price 為 null/非數字 → 不歸任何區間（有勾區間時被排除）。
@@ -14,9 +16,9 @@
 
 import { zheOfCatalog } from './catalog.js'
 
-/** 預設篩選值（全部關卡＝不篩選）。 */
+/** 預設篩選值（全部關卡＝不篩選；#105：sort 預設 'depth'＝折扣深度降序）。 */
 export function defaultCatalogFilters() {
-  return { sort: '', priceBands: [], onlySale: false, onlyInStock: false, hideNoPrice: false }
+  return { sort: 'depth', priceBands: [], onlySale: false, onlyInStock: false, hideNoPrice: false }
 }
 
 /**
@@ -40,6 +42,30 @@ function priceSortKey(p) {
 function savingsSortKey(p) {
   const d = p && p.discount
   return typeof d === 'number' && isFinite(d) ? d : null
+}
+
+// 數值寬容讀取：number 原樣回傳；數字字串 parse；其餘（null/''/'abc'）→ null。
+// #105 註記：實測 catalog.json 的 price/basePrice 為 number 或 null，但決策預期
+// 欄位可能是字串形態，兩種都吃，免得更動資料檔。
+function toNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v)
+    return isFinite(n) ? n : null
+  }
+  return null
+}
+
+/**
+ * #105 折扣深度：savings=(base−price)/base。price<base 才有折扣（>0）；
+ * 無折扣（price≥base）或算不出（null/非法/base≤0）→ 0（排序時排後）。
+ */
+export function discountDepthOf(product) {
+  const price = toNum(product && product.price)
+  const base = toNum(product && product.basePrice)
+  if (price === null || base === null || base <= 0 || price <= 0) return 0
+  if (price >= base) return 0
+  return (base - price) / base
 }
 
 /**
@@ -99,6 +125,19 @@ export function applyCatalogFilters(products, filters) {
       if (pa === null) return 1 // null 價格一律排最後（兩個方向都是）
       if (pb === null) return -1
       return (pa - pb) * sign
+    })
+  } else if (f.sort === 'depth') {
+    // #105：折扣深度降序；同深度以價格升序 tie-break（null 價格排最後）。
+    out = [...out].sort((a, b) => {
+      const da = discountDepthOf(a)
+      const db = discountDepthOf(b)
+      if (da !== db) return db - da
+      const pa = priceSortKey(a)
+      const pb = priceSortKey(b)
+      if (pa === null && pb === null) return 0
+      if (pa === null) return 1
+      if (pb === null) return -1
+      return pa - pb
     })
   }
   return out

@@ -42,11 +42,43 @@ const mvmTabs = mvm.tabs
 const mvmPriceTypes = mvm.priceTypes
 const mvmSourceDate = mvm.sourceDate
 
-// #49 案 B: which shell is shown. `mobile` is false by default, so the dark PWA
-// (the .app markup below) always loads first; the warm mobile shell is an overlay
-// that ENTERS when the floating toggle flips this true. Never mutates the dark
+// #49 案 B: which shell is shown. The dark PWA (.app markup below) is the
+// default tree; the warm mobile shell is an overlay. Never mutates the dark
 // tree — the two coexist and are both reachable.
-const mobile = ref(false)
+// #103: on a FIRST open with no stored choice the viewport decides —
+// matchMedia("(max-width: 768px)") matching → mobile shell, else dark. A manual
+// toggle/exit is persisted (localStorage) and wins on every later open.
+const SHELL_KEY = '***'
+function readStoredShell() {
+  try {
+    const v = globalThis.localStorage && globalThis.localStorage.getItem(SHELL_KEY)
+    return v === 'mobile' || v === 'desktop' ? v : null
+  } catch {
+    return null // storage blocked (private mode) → fall through to the viewport
+  }
+}
+function storeShell(pref) {
+  try {
+    if (globalThis.localStorage) globalThis.localStorage.setItem(SHELL_KEY, pref)
+  } catch {
+    /* best-effort: the in-memory choice still applies for this session */
+  }
+}
+function viewportWantsMobile() {
+  try {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 768px)').matches
+      : false
+  } catch {
+    return false
+  }
+}
+const storedShell = readStoredShell()
+const mobile = ref(storedShell ? storedShell === 'mobile' : viewportWantsMobile())
+function setShell(next) {
+  mobile.value = next
+  storeShell(next ? 'mobile' : 'desktop')
+}
 
 // --- 歷史價格比價 demo -------------------------------------------------------
 // An offline sample series (no backend needed in the PWA). In production this
@@ -260,17 +292,18 @@ function onWatchlistChange(wl) {
   <!-- #49 案 B: warm mobile shell overlay. Enters only when `mobile` is flipped by
        the floating toggle below; unmounted in the dark default, so the .app tree
        above stays byte-identical and is what loads first. -->
-  <MobileApp v-if="mobile" data-mobile-shell @exit="mobile = false" />
+  <MobileApp v-if="mobile" data-mobile-shell @exit="setShell(false)" />
 
   <!-- #68 B7: the floating toggle only exists in the dark shell now. Inside the
        warm shell the same action is an in-flow capsule (MobileApp .m-exit), so
-       nothing floats over card content anymore. -->
+       nothing floats over card content anymore. #103: both routes persist the
+       choice via setShell. -->
   <button
     v-if="!mobile"
     class="mobile-switch"
     type="button"
     data-mobile-switch
-    @click="mobile = !mobile"
+    @click="setShell(!mobile)"
   >
     進入手機版
   </button>

@@ -5,6 +5,7 @@ import {
   catalogPriceBandOf,
   applyCatalogFilters,
   countActiveCatalogFilters,
+  discountDepthOf,
 } from '../../src/lib/catalog-filters.js'
 
 const C = (o = {}) => ({
@@ -47,11 +48,13 @@ describe('applyCatalogFilters', () => {
     expect(applyCatalogFilters(null, null)).toEqual([])
     expect(applyCatalogFilters('x', {})).toEqual([])
   })
-  it('預設條件 → 原清單（新陣列、不改輸入）', () => {
+  it('預設條件 → 折扣深度降序（#105；新陣列、不改輸入）', () => {
     const src = items()
     const out = applyCatalogFilters(src, defaultCatalogFilters())
     expect(out).not.toBe(src)
-    expect(out.map((p) => p.sku)).toEqual(['cheap', 'mid', 'noprice', 'sale0'])
+    // #105 預設 sort='depth'：cheap/mid 同深度 0.25 → 價格升序 tie-break
+    // cheap(300) < mid(3000)；無折扣組（depth 0）排後：sale0(800) 先、noprice(null) 最後。
+    expect(out.map((p) => p.sku)).toEqual(['cheap', 'mid', 'sale0', 'noprice'])
     expect(src.map((p) => p.sku)).toEqual(['cheap', 'mid', 'noprice', 'sale0'])
   })
   it('hideNoPrice：price null 被隱藏', () => {
@@ -67,9 +70,10 @@ describe('applyCatalogFilters', () => {
     const f = { ...defaultCatalogFilters(), onlySale: true }
     expect(applyCatalogFilters(items(), f).map((p) => p.sku)).toEqual(['cheap', 'mid'])
   })
-  it('onlyInStock：stock===inStock 才留', () => {
+  it('onlyInStock：stock===inStock 才留（#105 預設 depth 排序）', () => {
     const f = { ...defaultCatalogFilters(), onlyInStock: true }
-    expect(applyCatalogFilters(items(), f).map((p) => p.sku)).toEqual(['cheap', 'noprice', 'sale0'])
+    // depth：cheap 0.25 先；無折扣組 sale0(800) → noprice(null 排最後)
+    expect(applyCatalogFilters(items(), f).map((p) => p.sku)).toEqual(['cheap', 'sale0', 'noprice'])
   })
   it('排序：價格低→高（null 排最後）', () => {
     const f = { ...defaultCatalogFilters(), sort: 'priceAsc' }
@@ -94,6 +98,37 @@ describe('applyCatalogFilters', () => {
     const f = { ...defaultCatalogFilters(), sort: 'discount' }
     // 5折 → 8折 → 9折 → 無定價最後
     expect(applyCatalogFilters(src, f).map((p) => p.sku)).toEqual(['deep', 'mid8', 'shallow', 'none'])
+  })
+  it('#105 discountDepthOf：savings=(base−price)/base；無折扣/算不出＝0', () => {
+    expect(discountDepthOf(C({ price: 300, basePrice: 400 }))).toBeCloseTo(0.25)
+    expect(discountDepthOf(C({ price: 800, basePrice: 800 }))).toBe(0) // 原價＝無折扣
+    expect(discountDepthOf(C({ price: 900, basePrice: 800 }))).toBe(0) // 高於原價＝無折扣
+    expect(discountDepthOf(C({ price: null, basePrice: null }))).toBe(0)
+    expect(discountDepthOf(null)).toBe(0)
+    // 字串形態也吃（決策預期欄位可能是 string）
+    expect(discountDepthOf(C({ price: '300', basePrice: '400' }))).toBeCloseTo(0.25)
+  })
+  it('#105 排序 depth：折扣深度降序；同值價格升序 tie-break；無折扣排後', () => {
+    const src = [
+      C({ sku: 'deep', price: 200, basePrice: 1000 }), // 0.80
+      C({ sku: 'tie2', price: 500, basePrice: 1000 }), // 0.50，tie 組價格高者
+      C({ sku: 'tie1', price: 400, basePrice: 800 }), // 0.50，tie 組價格低者
+      C({ sku: 'shallow', price: 900, basePrice: 1000 }), // 0.10
+      C({ sku: 'full', price: 100, basePrice: 100 }), // 0（無折扣）
+      C({ sku: 'none', price: null, basePrice: null }), // 0（算不出）
+    ]
+    const f = { ...defaultCatalogFilters(), sort: 'depth' }
+    expect(applyCatalogFilters(src, f).map((p) => p.sku)).toEqual([
+      'deep',
+      'tie1',
+      'tie2',
+      'shallow',
+      'full',
+      'none',
+    ])
+  })
+  it('#105 defaultCatalogFilters 的 sort 即 depth', () => {
+    expect(defaultCatalogFilters().sort).toBe('depth')
   })
 })
 

@@ -71,9 +71,6 @@ const activeTab = computed(() => {
 const activeTabId = computed(() => activeTab.value.tab_id || '')
 const activeTabObj = computed(() => activeTab.value)
 
-// The section title the spec demands: N 筆 · 檔期名 · 到 MM/DD · 剩 K 天.
-const header = computed(() => sectionHeader(activeTabObj.value, refForHeader()))
-
 // The active 檔期's FULL item list — no fold/trim — so the whole 檔期 shows.
 const products = computed(() =>
   Array.isArray(activeTabObj.value.products) ? activeTabObj.value.products : [],
@@ -141,6 +138,15 @@ const dealGroups = computed(() => [
 const dealPreview = computed(() => applyDealFilters(products.value, dealDraft.value).length)
 const visibleProducts = computed(() => applyDealFilters(products.value, dealApplied.value))
 const dealBadge = computed(() => countActiveDealFilters(dealApplied.value))
+
+// The section title the spec demands: N 筆 · 檔期名 · 到 MM/DD · 剩 K 天.
+// #127: the count is single-sourced with the rendered list — visibleProducts
+// (deal-filtered) — so the title can never contradict a shrunken list after a
+// 篩選 sheet 套用. No filter applied → visibleProducts IS the 檔期's full list,
+// so the unfiltered count (檔期可渲染筆數) is unchanged.
+const header = computed(() =>
+  sectionHeader({ ...activeTabObj.value, products: visibleProducts.value }, refForHeader()),
+)
 
 const cloneDeal = (f) => ({
   cats: [...f.cats],

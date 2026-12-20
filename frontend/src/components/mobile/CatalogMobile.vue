@@ -74,6 +74,8 @@ const catGroups = [
     label: '排序',
     type: 'chips',
     options: [
+      // #105 預設排序（折扣深度降序）列第一顆：sheet 裡看得到、也切得回預設。
+      { value: 'depth', label: '折扣深度' },
       { value: 'discount', label: '折扣深→淺' },
       { value: 'savings', label: '省最多' },
       { value: 'priceAsc', label: '價格低→高' },
