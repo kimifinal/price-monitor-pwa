@@ -226,6 +226,53 @@ describe('MobileApp 頂欄搜尋 — 特價 tab shell 整合（#101 must-fix：p
   })
 })
 
+describe('#100 特價 tab 計數-清單一致性（計數＝可渲染筆數，與清單同源）', () => {
+  const REF100 = new Date(2026, 10, 20) // pin "today" so the 檔期 is OPEN and deterministic
+  const titleCount = (w) => {
+    const m = w.find('[data-mvm-section-title]').text().match(/^(\d+) 筆/)
+    return m ? parseInt(m[1], 10) : null
+  }
+  const OPEN_TAB = (o = {}) => ({
+    tab_id: 't100',
+    label: '測試檔期',
+    period: '2026-12-01 ~ 12/31',
+    ...o,
+  })
+
+  it('component: n_products=40 but products=[] -> the title reads 0 筆 + the empty list (never 40)', () => {
+    // The exact #100 contradiction: the baked file carries n_products=40 with products=[].
+    const w = mount(MvmMobileCatalog, {
+      props: { tabs: [OPEN_TAB({ n_products: 40, products: [] })], priceTypes: {}, refDate: REF100 },
+    })
+    expect(titleCount(w)).toBe(0)
+    expect(w.findAll('.m-card')).toHaveLength(0)
+    expect(w.find('.mvm-empty').text()).toBe('本檔期尚無可顯示品項')
+  })
+
+  it('component: search shrinks the list -> the title count follows the filtered products', () => {
+    const tabs = [
+      OPEN_TAB({
+        n_products: 40,
+        products: [P({ sku: 1, name: '統一發票護貝膜' }), P({ sku: 2, name: 'COSTCO 堅果' }), P({ sku: 3, name: '沐浴乳' })],
+      }),
+    ]
+    const w = mount(MvmMobileCatalog, {
+      props: { tabs: filterMvmTabs(tabs, '護貝'), priceTypes: {}, refDate: REF100, searchQuery: '護貝' },
+    })
+    expect(titleCount(w)).toBe(1)
+    expect(w.findAll('.m-card')).toHaveLength(1)
+  })
+
+  it('MobileApp integration: the title count always equals the rendered card count (before and after search)', async () => {
+    const w = mount(MobileApp) // default active = 特價 tab
+    // Data-freshness guard: the default 檔期 must have renderable items, else the invariant is vacuous.
+    expect(w.findAll('.m-card').length).toBeGreaterThan(0)
+    expect(titleCount(w)).toBe(w.findAll('.m-card').length)
+    await w.find('.m-search').setValue('鑽石')
+    expect(titleCount(w)).toBe(w.findAll('.m-card').length)
+  })
+})
+
 describe('搜尋零命中空狀態文案 (#113)', () => {
   // 搜尋無結果時，空狀態語意 must 指向搜尋而非模式／檔期：
   // searchQuery 非空且 0 命中 →「沒有符合搜尋的品項」；searchQuery 為空 → 原文案。

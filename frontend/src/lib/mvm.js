@@ -322,9 +322,10 @@ export function periodStartEnd(tab) {
 
 /**
  * The MVM 檔期 section header: `N 筆 · 檔期名 · MM/DD ~ MM/DD · 剩 K 天` (or
- * `N 筆 · 檔期名 · 敬請期待` when no date). Count prefers
- * the tab's `n_products` when it is a real positive integer, else the number of
- * items actually listed, else "N/A" (gate 19, never "—"). The 到期日 range is
+ * `N 筆 · 檔期名 · 敬請期待` when no date). Count is the number of items
+ * actually listed — the SAME source the list renders from (#100: `n_products`
+ * is a bake-time note, NOT used for counting); a non-object tab reads "N/A"
+ * (gate 19, never "—"). The 到期日 range is
  * parsed from `period` via `periodShort`; `daysLeft` = end − today, clamped at 0
  * (a past 檔期 reads "剩 0 天"). `refDate` is injectable so a test pins "today"
  * without waiting a real day — the UI passes none and gets the live clock. A
@@ -338,12 +339,15 @@ export function sectionHeader(tab, refDate) {
   const t = tab && typeof tab === 'object' ? tab : {}
   const ref = refDate instanceof Date ? refDate : new Date()
 
-  const nProducts = t.n_products
-  const listed = Array.isArray(t.products) ? t.products.length : 0
-  let count
-  if (Number.isInteger(nProducts) && nProducts > 0) count = `${nProducts} 筆`
-  else if (listed > 0) count = `${listed} 筆`
-  else count = 'N/A'
+  // #100: the count is the number of items the list can actually render — the
+  // SAME source the list renders from — so the title can never contradict the
+  // list. `n_products` is a bake-time note and is deliberately NOT used for
+  // counting (the data can carry n_products=40 with products=[]: the #100
+  // contradiction). A non-object tab (malformed input) still reads "N/A"
+  // (gate 19 forbids "—").
+  const isTab = tab != null && typeof tab === 'object'
+  const listed = isTab && Array.isArray(t.products) ? t.products.length : 0
+  const count = isTab ? `${listed} 筆` : 'N/A'
 
   const end = parsePeriodEnd(t.period, ref.getFullYear())
   const endText = end ? `${pad2(end.month)}/${pad2(end.day)}` : 'N/A'

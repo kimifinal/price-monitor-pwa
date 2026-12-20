@@ -44,20 +44,28 @@ describe('zheOf — 約X折 個位, null-safe', () => {
 describe('sectionHeader — N筆 · 檔期名 · MM/DD ~ MM/DD · 剩 K天 (or 敬請期待)', () => {
   const w1 = loadMvmCatalog().tabs[1] // 優惠期間, period 2026/10/26 ~ 11/22, 62 products
 
-  it('prefers the integer n_products, shows MM/DD ~ MM/DD range, and counts days to the injected today', () => {
+  it('counts the items actually renderable (same source as the list), shows MM/DD ~ MM/DD range, and counts days to the injected today', () => {
     const h = sectionHeader(w1, new Date(2026, 10, 20))
-    expect(h.count).toBe('66 筆') // n_products is the authoritative 66
+    expect(h.count).toBe('62 筆') // #100: the list is the truth — 62 renderable, NOT the n_products note (66)
     expect(h.label).toBe('優惠期間')
     expect(h.end).toBe('11/22')     // end day (backward-compat field) still computed
     expect(h.range).toBe('10/26 ~ 11/22') // Kimi 11-22: full range in chip
     expect(h.daysLeft).toBe(2) // 11/22 − 11/20
-    expect(h.text).toBe('66 筆 · 優惠期間 · 10/26 ~ 11/22 · 剩 2 天')
+    expect(h.text).toBe('62 筆 · 優惠期間 · 10/26 ~ 11/22 · 剩 2 天')
+  })
+
+  it('#100: n_products and products disagree -> the count follows the list, never the note', () => {
+    // The exact #100 contradiction: the baked file carries n_products=40 with products=[].
+    const empty = sectionHeader({ label: '測試檔期', period: '2026-12-01 ~ 12/31', n_products: 40, products: [] })
+    expect(empty.count).toBe('0 筆')
+    const full = sectionHeader({ label: '測試檔期', period: '2026-12-01 ~ 12/31', n_products: 99, products: [{ sku: 1 }, { sku: 2 }, { sku: 3 }] })
+    expect(full.count).toBe('3 筆')
   })
 
   it('clamps daysLeft at 0 for a 檔期 already past today', () => {
     const h = sectionHeader(w1, new Date(2026, 11, 5)) // 11/27 ref -> 11/22 is past
     expect(h.daysLeft).toBe(0)
-    expect(h.text).toBe('66 筆 · 優惠期間 · 10/26 ~ 11/22 · 剩 0 天')
+    expect(h.text).toBe('62 筆 · 優惠期間 · 10/26 ~ 11/22 · 剩 0 天')
   })
 
   it('zero-pads MM/DD and resolves a bare M/D end against the start year', () => {
@@ -66,12 +74,12 @@ describe('sectionHeader — N筆 · 檔期名 · MM/DD ~ MM/DD · 剩 K天 (or �
     expect(h.daysLeft).toBe(16) // 12/06 − 11/20 = 16 (rest of Nov + 6)
   })
 
-  it('a note-count 檔期 (no integer) falls back to the items actually listed', () => {
+  it('#100: a 檔期 with no renderable items reads 0 筆 — the n_products note is ignored', () => {
     const h = sectionHeader(
-      { label: '平日限定', period: '2026/10/26 ~ 11/20', n_products: '~10 (已 於 前 次 抓 取)', products: [] },
+      { label: '平日限定', period: '2026-10-26 ~ 11/20', n_products: '~10 (已 於 前 次 抓 取)', products: [] },
       new Date(2026, 10, 20),
     )
-    expect(h.count).toBe('N/A') // neither an integer nor a listed item -> N/A (gate 19, not "—")
+    expect(h.count).toBe('0 筆') // the list is empty -> 0 筆, same source (gate 19: never "—")
     expect(h.end).toBe('11/20')
     expect(h.daysLeft).toBe(0)
   })
@@ -89,7 +97,7 @@ describe('sectionHeader — N筆 · 檔期名 · MM/DD ~ MM/DD · 剩 K天 (or �
     expect(h.end).toBe('N/A')
     expect(h.range).toBe('敬請期待') // Kimi 11-22: 敬請期待 in chip display
     expect(h.daysLeft).toBeNull()
-    expect(h.text).toBe('N/A · 網購星期一 · 敬請期待')
+    expect(h.text).toBe('0 筆 · 網購星期一 · 敬請期待')
     expect(h.text).not.toContain('剩')
   })
 
