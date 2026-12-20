@@ -272,7 +272,11 @@ describe('搜尋零命中空狀態文案 (#113)', () => {
       props: { catalog: [{ name: '柯達xx', online_only: true }], searchQuery: '柯達' },
     })
     expect(w.find('.cat-empty').text()).not.toBe('沒有符合搜尋的品項')
-    expect(w.find('.cat-empty').text()).toBe('本模式尚無可顯示品項')
+    // #114：命中全被賣場模式遮蔽時改給明確提示，不再顯示誤導性的
+    // 「本模式尚無可顯示品項」（使用者以為搜尋無結果）。
+    expect(w.find('.cat-empty').text()).toBe(
+      '1 筆符合搜尋的品項僅限線上，切到『線上』查看',
+    )
   })
 
   it('MobileApp 接線：特價 tab 零命中 → MVM 空狀態顯示搜尋文案（:search-query 接線回歸防護，MF-2）', async () => {
@@ -285,5 +289,58 @@ describe('搜尋零命中空狀態文案 (#113)', () => {
     await input.setValue(NO_MATCH)
     expect(w.find('.mvm-empty').exists()).toBe(true)
     expect(w.find('.mvm-empty').text()).toBe('沒有符合搜尋的品項')
+  })
+})
+
+describe('mode 遮蔽提示 (#114)', () => {
+  // 搜尋有命中但全被 mode=store 遮蔽（命中全 online_only）時給明確提示，
+  // 不自動切 mode、不更動預設 mode；無遮蔽時行為不變。
+  it('遮蔽情境：searchQuery 非空＋命中全 online_only → 顯示提示（N＝catalog.length）', () => {
+    const w = mount(CatalogMobile, {
+      props: {
+        catalog: [
+          { name: '柯達底片', online_only: true },
+          { name: '柯達底片 II', online_only: true },
+        ],
+        searchQuery: '柯達',
+      },
+    })
+    expect(w.find('.cat-empty').text()).toBe(
+      '2 筆符合搜尋的品項僅限線上，切到『線上』查看',
+    )
+    // 不自動切 mode：預設仍是 store（data-mode 未變）
+    expect(w.find('main.cat-list').attributes('data-mode')).toBe('store')
+  })
+
+  it('遮蔽＋部分遮蔽：仍有賣場可購項目 → 不出現提示', () => {
+    const w = mount(CatalogMobile, {
+      props: {
+        catalog: [
+          { name: '柯達底片', online_only: true },
+          { name: '柯達底片 II', online_only: false },
+        ],
+        searchQuery: '柯達',
+      },
+    })
+    expect(w.find('.cat-empty').exists()).toBe(false)
+    expect(w.text()).not.toMatch(/僅限線上/)
+  })
+
+  it('無遮蔽：searchQuery 為空＋catalog 全 online_only → 不出現提示', () => {
+    const w = mount(CatalogMobile, {
+      props: { catalog: [{ name: '柯達底片', online_only: true }], searchQuery: '' },
+    })
+    expect(w.find('.cat-empty').text()).toBe('本模式尚無可顯示品項')
+  })
+
+  it('MobileApp 接線：全部 tab＋賣場 mode＋線上專屬命中 → shell 層顯示提示', async () => {
+    const w = mount(MobileApp)
+    await w.findAll('.m-tab')[3].trigger('click') // 全部 tab
+    // 預設 mode=store；真實 catalog.json 中「柯達」4 筆命中全 online_only
+    // → 遮蔽情境確定發生（資料若變動，此斷言會紅，提醒重驗）。
+    await w.find('.m-search').setValue('柯達')
+    expect(w.find('.cat-empty').text()).toBe(
+      '4 筆符合搜尋的品項僅限線上，切到『線上』查看',
+    )
   })
 })
