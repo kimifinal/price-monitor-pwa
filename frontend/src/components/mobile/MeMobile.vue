@@ -6,9 +6,12 @@
 //     接近高點). 已達標 = price already ≤ target (hit); 接近高點 = the verdict reads
 //     near_high. Counts come from the real enriched data, never fabricated.
 //   • 我的資料 / 隱私 — 備份 (export JSON), 還原 (import JSON), 清除本地資料
-//     (the established two-step arm → bottom-sheet confirm), 儲存空間 (real
-//     localStorage usage, N/A when unmeasurable), 離線狀態 (online badge + 上次同步).
-//   • 關於 — 版本 / 資料來源 / 離線可用 / 更新紀錄 (an external Changelog link).
+//     (the established two-step arm → bottom-sheet confirm), 離線狀態 (online
+//     badge + 上次同步). #104: the 儲存空間 row was removed — the seed-only
+//     watchlist is never persisted, so the row could only ever read "0 B"
+//     beside a populated 追蹤概覽, which misled more than it informed.
+//   • 關於 — 版本 / 資料來源 / 離線可用. #98: the dead 更新紀錄 Changelog link
+//     (the repo has no releases) was removed rather than relinked.
 //
 // Data is the OFFLINE watchlist (lib/watchlist.js, localStorage-backed) enriched
 // with each sku's baked record (history.js) + verdict (lib/watch.js) — zero network,
@@ -74,37 +77,6 @@ const stats = computed(() => {
 const APP_VERSION = '1.0.0'
 // 全庫 count is the real baked catalog size (10,049 項) — never a fabricated number.
 const catalogCount = computed(() => loadCatalog().length)
-
-// ── 儲存空間 (real localStorage usage; N/A when unmeasurable) ──────────────────
-const STORAGE_KEYS = ['price-monitor.items', 'price-monitor.watchlist', 'price-monitor.lastSync']
-function measureStorage() {
-  try {
-    let bytes = 0
-    for (const key of STORAGE_KEYS) {
-      const v = localStorage.getItem(key)
-      if (v) bytes += v.length + key.length + 2
-    }
-    return { used: bytes, ok: true }
-  } catch {
-    return { used: null, ok: false }
-  }
-}
-const storage = computed(measureStorage)
-// A nominal 5 MB headroom scales the bar; the shown NUMBER is the real used bytes,
-// so N/A stays honest when the store can't be measured.
-const STORAGE_QUOTA = 5 * 1024 * 1024
-const storagePct = computed(() =>
-  !storage.value.ok || storage.value.used == null
-    ? null
-    : Math.min(100, Math.round((storage.value.used / STORAGE_QUOTA) * 100)),
-)
-const storageLabel = computed(() => {
-  if (!storage.value.ok || storage.value.used == null) return 'N/A'
-  const used = storage.value.used
-  if (used >= 1024 * 1024) return `${(used / (1024 * 1024)).toFixed(1)} MB`
-  if (used >= 1024) return `${(used / 1024).toFixed(1)} KB`
-  return `${used} B`
-})
 
 // ── 離線狀態 / 上次同步 (N/A when there is no history / no navigator signal) ────
 const online = computed(() => {
@@ -307,24 +279,6 @@ function confirmClear() {
           <MobileIcon v-if="!clearArmed" name="chev" :size="18" class="me-row-chev" title="" />
         </button>
 
-        <div class="me-row" data-act="storage">
-          <span class="me-row-ico">
-            <MobileIcon name="database" :size="18" title="" />
-          </span>
-          <span class="me-row-main">
-            <span class="me-row-title">儲存空間</span>
-            <span class="me-storage">
-              <span class="me-storage-bar">
-                <span
-                  class="me-storage-fill"
-                  :style="storagePct == null ? undefined : { width: storagePct + '%' }"
-                ></span>
-              </span>
-              <span class="me-storage-val">{{ storageLabel }}</span>
-            </span>
-          </span>
-        </div>
-
         <div class="me-row" data-act="offline">
           <span class="me-row-ico">
             <MobileIcon name="wifi-off" :size="18" title="" />
@@ -377,18 +331,6 @@ function confirmClear() {
           <span class="me-about-k">離線可用</span>
           <span class="me-about-v">PWA · 本地運算</span>
         </div>
-        <a
-          class="me-about-row"
-          href="https://github.com/kimifinal/price-monitor-pwa/releases"
-          target="_blank"
-          rel="noopener"
-        >
-          <span class="me-about-k">更新紀錄</span>
-          <span class="me-about-v me-about-v--link">
-            檢視 Changelog
-            <MobileIcon name="external" :size="14" title="" />
-          </span>
-        </a>
       </div>
     </section>
 
@@ -632,32 +574,6 @@ function confirmClear() {
   background: var(--m-warn);
 }
 
-/* 儲存空間 progress bar */
-.me-storage {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-top: 2px;
-}
-.me-storage-bar {
-  flex: 1 1 auto;
-  height: 4px;
-  background: var(--m-soft);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-.me-storage-fill {
-  display: block;
-  height: 100%;
-  background: var(--m-brand);
-}
-.me-storage-val {
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  color: var(--m-muted);
-  font-family: var(--font-sans);
-}
-
 /* 離線狀態 badge */
 .me-badge {
   display: inline-flex;
@@ -703,13 +619,6 @@ function confirmClear() {
 .me-about-row:last-child {
   border-bottom: none;
 }
-a.me-about-row {
-  cursor: pointer;
-}
-a.me-about-row:focus-visible {
-  outline: 2px solid var(--m-brand);
-  outline-offset: 2px;
-}
 .me-about-k {
   flex: 0 0 auto;
   font-size: 0.84rem;
@@ -722,13 +631,6 @@ a.me-about-row:focus-visible {
   font-weight: 600;
   color: var(--m-ink-2);
 }
-.me-about-v--link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--m-brand);
-}
-
 /* footer */
 .me-foot {
   display: flex;

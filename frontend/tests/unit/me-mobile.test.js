@@ -63,7 +63,7 @@ describe('MeMobile.vue — 我的 tab, 3 cards (追蹤概覽 / 我的資料&隱�
     expect(w.text()).toContain('已達標')
     expect(w.text()).toContain('接近高點')
     // 我的資料 / 隱私 — the 5 rows
-    for (const act of ['backup', 'restore', 'clear', 'storage', 'offline']) {
+    for (const act of ['backup', 'restore', 'clear', 'offline']) {
       expect(w.find(`[data-act="${act}"]`).exists()).toBe(true)
     }
     expect(w.text()).toContain('備份資料')
@@ -115,12 +115,11 @@ describe('MeMobile.vue — 我的 tab, 3 cards (追蹤概覽 / 我的資料&隱�
     expect(w.find('.me-sec-sub').exists()).toBe(true)
   })
 
-  it('還原 wires a hidden JSON file input; 備份 / 儲存空間 / 離線狀態 rows render', () => {
+  it('還原 wires a hidden JSON file input; 備份 / 離線狀態 rows render', () => {
     const w = mountMe()
     // the 還原 row drives a hidden file input (import a JSON watchlist)
     expect(w.find('input[type="file"]').exists()).toBe(true)
-    // 儲存空間 reports real usage (measurable in jsdom); 離線狀態 shows a badge
-    expect(w.find('[data-act="storage"]').exists()).toBe(true)
+    // 離線狀態 shows a badge
     expect(w.find('[data-act="offline"]').exists()).toBe(true)
     // a status badge is always rendered (online / offline / N/A)
     expect(
@@ -130,12 +129,9 @@ describe('MeMobile.vue — 我的 tab, 3 cards (追蹤概覽 / 我的資料&隱�
     ).toBe(true)
   })
 
-  it('關於 links the Changelog externally (does not inline changelog content)', () => {
+  it('關於 carries no dead Changelog link (#98 — the repo has no releases)', () => {
     const w = mountMe()
-    const link = w.find('a.me-about-row')
-    expect(link.exists()).toBe(true)
-    expect(link.attributes('href')).toMatch(/releases/)
-    expect(link.attributes('target')).toBe('_blank')
-    expect(w.text()).toContain('檢視 Changelog')
+    expect(w.find('a.me-about-row').exists()).toBe(false)
+    expect(w.text()).not.toContain('檢視 Changelog')
   })
 })
