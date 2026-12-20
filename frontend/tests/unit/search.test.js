@@ -8,12 +8,26 @@ import {
   filterMvmTabs,
   resolveMvmJump,
 } from '../../src/lib/search.js'
-import { loadMvmCatalog } from '../../src/lib/mvm.js'
+import { loadMvmCatalog, activePeriods } from '../../src/lib/mvm.js'
 import MobileApp from '../../src/components/mobile/MobileApp.vue'
 import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
 import MvmMobileCatalog from '../../src/components/mobile/MvmMobileCatalog.vue'
 
 const P = (o = {}) => ({ sku: 's', name: '商品', ...o })
+
+// #130 檔期 lifecycle 容忍：下方多組測試共用的資料新鮮度前提是「今日預設檔期
+// 有可渲染品」。MvmMobileCatalog 只渲染 OPEN 檔期（activePeriods 丟棄已過期），
+// 首屏 tab 解析為首個有品的 OPEN 檔期、無則首個 OPEN 檔期——故前提等價於
+// 「任一 OPEN 檔期帶品」。檔期 gap 日（所有 OPEN 檔期皆為敬請期待 0 筆佔位）
+// 首屏合法為空，依賴此前提的測試 conditional skip 而非轉紅。
+// 不用 defaultActiveTabForToday 當判據：gap 日其 fallback 會指到已過期（可能
+// 帶品）的檔期而過報前提成立；activePeriods 才是與組件渲染同源的判據
+// （兩函數簽名皆已核 src/lib/mvm.js）。
+// Skip reason（vitest 2.1.8 的 skipIf 無 reason 參數，故寫在此處）：
+// 檔期 gap 日：OPEN 檔期無品，data-freshness 前提不成立。
+const HAS_LIVE_DEFAULT_PERIOD = activePeriods(loadMvmCatalog().tabs).some(
+  (t) => Array.isArray(t.products) && t.products.length > 0,
+)
 
 describe('matchSearch', () => {
   it('空/query 為空白 → true（不過濾）', () => {
@@ -175,7 +189,8 @@ describe('MobileApp 頂欄搜尋 — 停用狀態延伸＋aria-label (#119)', ()
   // 'detail'），且 aria-label 隨停用狀態變化，避免螢幕報讀被誤導。
   const mountShell = () => mount(MobileApp)
 
-  it('detail 頁：搜索框停用且提示不支援（鎖住 SEARCHABLE_TABS 延伸）', async () => {
+  // #130：需點進 特價 卡片——檔期 gap 日：OPEN 檔期無品，data-freshness 前提不成立。
+  it.skipIf(!HAS_LIVE_DEFAULT_PERIOD)('detail 頁：搜索框停用且提示不支援（鎖住 SEARCHABLE_TABS 延伸）', async () => {
     const w = mountShell() // 預設 特價 tab
     await w.find('.m-card').trigger('click') // 進 detail 頁（openDetail）
     const input = w.find('.m-search')
@@ -198,7 +213,9 @@ describe('MobileApp 頂欄搜尋 — 停用狀態延伸＋aria-label (#119)', ()
   })
 })
 
-describe('MobileApp 頂欄搜尋 — 特價 tab shell 整合（#101 must-fix：prop 接線回歸防護）', () => {
+// #130：兩測均量 特價 tab 卡片隨 query 收縮——檔期 gap 日：OPEN 檔期無品，
+// data-freshness 前提不成立（收縮斷言空轉）。
+describe.skipIf(!HAS_LIVE_DEFAULT_PERIOD)('MobileApp 頂欄搜尋 — 特價 tab shell 整合（#101 must-fix：prop 接線回歸防護）', () => {
   // 防護 MobileApp.vue 的 :tabs="filteredMvm" 接線：若被誤改回 :tabs="mvm.tabs"，
   // 特價 tab 的搜尋會靜默失效（卡片清單不收縮）——這頁測試會紅。
   const mountShell = () => mount(MobileApp) // 預設 active = 特價 tab
@@ -263,7 +280,9 @@ describe('#100 特價 tab 計數-清單一致性（計數＝可渲染筆數，�
     expect(w.findAll('.m-card')).toHaveLength(1)
   })
 
-  it('MobileApp integration: the title count always equals the rendered card count (before and after search)', async () => {
+  // #130：mount 真實 catalog（無 refDate）——檔期 gap 日：OPEN 檔期無品，
+  // data-freshness 前提不成立（前兩測自帶 fixture，不受影響）。
+  it.skipIf(!HAS_LIVE_DEFAULT_PERIOD)('MobileApp integration: the title count always equals the rendered card count (before and after search)', async () => {
     const w = mount(MobileApp) // default active = 特價 tab
     // Data-freshness guard: the default 檔期 must have renderable items, else the invariant is vacuous.
     expect(w.findAll('.m-card').length).toBeGreaterThan(0)
@@ -436,7 +455,9 @@ describe('MobileApp 頂欄搜尋 — 切 tab 重置決策 (#116)', () => {
     expect(w.find('.m-search').element.value).toBe('沐浴乳')
   })
 
-  it('進出 detail 頁：searchQuery 不被清空（detail 非 tab）', async () => {
+  // #130：取 特價 卡片名稱＋點進 detail——檔期 gap 日：OPEN 檔期無品，
+  // data-freshness 前提不成立。
+  it.skipIf(!HAS_LIVE_DEFAULT_PERIOD)('進出 detail 頁：searchQuery 不被清空（detail 非 tab）', async () => {
     const w = mountShell()
     // 資料無關寫法：取第一張卡片名稱的子字串當 query，確保過濾後仍有卡可點
     const kw = w.find('.m-card-name').text().slice(0, 2)
