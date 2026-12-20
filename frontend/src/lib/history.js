@@ -95,20 +95,47 @@ function joinUrl(base, rel) {
 export async function loadLiveHistory(baseURL = '', opts = {}) {
   const fetch = opts.fetch || globalThis.fetch
   if (typeof fetch !== 'function') return []
-  const costco = await tryEndpoint(SNAPSHOT_PATHS.costco, baseURL, 'costco', fetch)
+  // An injected fetch is the test seam — always exercise the live probe there.
+  // In the browser, only probe when something can answer /api (the SW or a dev
+  // proxy); see #106 in tryEndpoint.
+  const mayProbeLive = Boolean(opts.fetch) || liveProbePossible()
+  const costco = await tryEndpoint(
+    SNAPSHOT_PATHS.costco,
+    baseURL,
+    'costco',
+    fetch,
+    mayProbeLive,
+  )
   return costco
 }
 
-async function tryEndpoint({ live, snapshot }, baseURL, source, fetch) {
-  // 1) live API (served by the SW: fresh cache when online, snapshot when offline)
+function liveProbePossible() {
   try {
-    const res = await fetch(joinUrl(baseURL, live), { cache: 'no-store' })
-    if (res && res.ok) {
-      const cards = cardsFromHistory(await res.json(), source)
-      if (cards.length) return cards
-    }
+    if (import.meta.env?.DEV) return true
+    return Boolean(navigator.serviceWorker?.controller)
   } catch {
-    /* offline / 404 — fall through to the baked snapshot */
+    return true
+  }
+}
+
+async function tryEndpoint({ live, snapshot }, baseURL, source, fetch, mayProbeLive) {
+  // 1) live API (served by the SW: fresh cache when online, snapshot when offline)
+  // #106: only probe when something can actually answer. On static hosting
+  // (GitHub Pages) a first visit has no SW controller yet, so /api 404s — and
+  // the browser logs that 404 to the console no matter how the catch swallows
+  // it. Once the SW controls the page it answers /api from its cache, so the
+  // probe is skipped exactly when it would be pure console noise; the baked
+  // snapshot below renders the same cards either way (offline behaviour kept).
+  if (mayProbeLive) {
+    try {
+      const res = await fetch(joinUrl(baseURL, live), { cache: 'no-store' })
+      if (res && res.ok) {
+        const cards = cardsFromHistory(await res.json(), source)
+        if (cards.length) return cards
+      }
+    } catch {
+      /* offline / 404 — fall through to the baked snapshot */
+    }
   }
   // 2) baked-in snapshot (committed, always in the install bundle → offline-safe)
   try {

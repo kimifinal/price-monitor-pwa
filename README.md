@@ -220,9 +220,9 @@ credential 放進 **repo Secrets**（絕不進 repo），再用 workflow 的 `si
 
 ### 待做（下一步可接）
 - [x] **告警真正送到 Telegram / GitHub**（#9）：預設 `sink=log`（不污染）；`sink=telegram` 讀 repo secret 的 `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`；`sink=github` 用免費 `GITHUB_TOKEN` 投摘要 comment（dedup 每事件一次）。詳上「接 Telegram / GitHub 告警投遞」子節。
-- [ ] **Watchlist 可攜**（現只存 localStorage，換裝置/清快取會丟）
-- [ ] **`.db` 汙染護欄**（CI 加「無密碼入庫 + history_data.json 重跑 byte 一致」）
-- [ ] 容器化跑法（`docker-compose.yml` 已起，待擴）
+- [x] **Watchlist 可攜**（#11）：我的 tab → 我的資料 提供匯出/匯入 portable JSON，offline-safe、無依賴，換裝置/清快取不再丟。
+- [x] **`.db` 汙染護欄**（#10）：CI 已有「無密碼入庫」護欄＋history_data.json 重跑 byte 一致（ci.yml「Snapshot reproducible」步驟）。
+- [x] 容器化跑法（#13）：`docker-compose.yml` 已含 backend API + refresh + render。
 - [ ] **加密貨幣**（機器仍在 `history.py`，現階段排除；要開就接時序 + 重啟 CI）
 
 ### 兩個已踩過的坑（供日後避開）
