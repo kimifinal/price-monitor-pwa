@@ -128,7 +128,7 @@ describe('MobileApp 頂欄搜尋 — 不可過濾 tab 停用＋提示 (#112)', (
     const input = w.find('.m-search')
     expect(input.exists()).toBe(true)
     expect(input.attributes('disabled')).toBeDefined()
-    expect(input.attributes('placeholder')).toMatch(/搜尋/)
+    expect(input.attributes('placeholder')).toBe('此頁面不支援搜尋')
   })
 
   it('追蹤 tab：搜索框停用且 placeholder 提示不可搜尋', async () => {
@@ -136,7 +136,7 @@ describe('MobileApp 頂欄搜尋 — 不可過濾 tab 停用＋提示 (#112)', (
     await w.findAll('.m-tab')[2].trigger('click') // 追蹤
     const input = w.find('.m-search')
     expect(input.attributes('disabled')).toBeDefined()
-    expect(input.attributes('placeholder')).toMatch(/搜尋/)
+    expect(input.attributes('placeholder')).toBe('此頁面不支援搜尋')
   })
 
   it('我的 tab：搜索框停用且 placeholder 提示不可搜尋', async () => {
@@ -144,7 +144,7 @@ describe('MobileApp 頂欄搜尋 — 不可過濾 tab 停用＋提示 (#112)', (
     await w.findAll('.m-tab')[4].trigger('click') // 我的
     const input = w.find('.m-search')
     expect(input.attributes('disabled')).toBeDefined()
-    expect(input.attributes('placeholder')).toMatch(/搜尋/)
+    expect(input.attributes('placeholder')).toBe('此頁面不支援搜尋')
   })
 
   it('停用 tab 的 placeholder 與可搜尋 tab 不同（提示語意）', async () => {
@@ -159,6 +159,34 @@ describe('MobileApp 頂欄搜尋 — 不可過濾 tab 停用＋提示 (#112)', (
     expect(w.find('.m-search').attributes('disabled')).toBeUndefined()
     await w.findAll('.m-tab')[3].trigger('click') // 全部
     expect(w.find('.m-search').attributes('disabled')).toBeUndefined()
+  })
+})
+
+describe('MobileApp 頂欄搜尋 — 停用狀態延伸＋aria-label (#119)', () => {
+  // #119: 鎖住 #112 的延伸面——detail 頁同屬不可過濾（SEARCHABLE_TABS 不含
+  // 'detail'），且 aria-label 隨停用狀態變化，避免螢幕報讀被誤導。
+  const mountShell = () => mount(MobileApp)
+
+  it('detail 頁：搜索框停用且提示不支援（鎖住 SEARCHABLE_TABS 延伸）', async () => {
+    const w = mountShell() // 預設 特價 tab
+    await w.find('.m-card').trigger('click') // 進 detail 頁（openDetail）
+    const input = w.find('.m-search')
+    expect(input.exists()).toBe(true)
+    expect(input.attributes('disabled')).toBeDefined()
+    expect(input.attributes('placeholder')).toBe('此頁面不支援搜尋')
+  })
+
+  it('可搜尋 tab：aria-label 維持「搜尋商品」', () => {
+    const w = mountShell() // 預設 特價 tab
+    expect(w.find('.m-search').attributes('aria-label')).toBe('搜尋商品')
+  })
+
+  it('停用 tab：aria-label 不再誤導為「搜尋商品」', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[1].trigger('click') // 新品
+    const label = w.find('.m-search').attributes('aria-label')
+    expect(label).not.toBe('搜尋商品')
+    expect(label).toMatch(/不支援/)
   })
 })
 

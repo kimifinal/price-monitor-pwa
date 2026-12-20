@@ -83,6 +83,11 @@ const searchEnabled = computed(() => SEARCHABLE_TABS.includes(active.value))
 const searchPlaceholder = computed(() =>
   searchEnabled.value ? '搜尋商品或…' : '此頁面不支援搜尋',
 )
+// #119: aria-label 隨停用狀態變化——停用時不再顯示「搜尋商品」（對螢幕
+// 報讀具誤導性），改為明示不支援的字樣；可搜尋 tab 維持原樣。
+const searchAriaLabel = computed(() =>
+  searchEnabled.value ? '搜尋商品' : '搜尋（此頁面不支援）',
+)
 
 const activeTabObj = computed(() => TABS.find((t) => t.key === active.value) || TABS[0])
 const activeLabel = computed(() => activeTabObj.value.label)
@@ -203,7 +208,7 @@ function onNotifyGoWatch() {
           class="m-search"
           type="search"
           inputmode="search"
-          aria-label="搜尋商品"
+          :aria-label="searchAriaLabel"
           :placeholder="searchPlaceholder"
           :disabled="!searchEnabled"
         />
