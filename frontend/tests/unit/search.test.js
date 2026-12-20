@@ -350,6 +350,57 @@ describe('mode 遮蔽提示 (#114)', () => {
   })
 })
 
+describe('MobileApp 頂欄搜尋 — 切 tab 重置決策 (#116)', () => {
+  // 決策（issue #116）：切到不可搜尋 tab → 清空 searchQuery（placeholder 提示
+  // 恢復、input 不殘留舊字）；搜尋 tab（全部／特價）間切換 → 保留 query。
+  const mountShell = () => mount(MobileApp) // 預設 特價 tab
+
+  it('特價→新品（不可搜尋）：searchQuery 清空、placeholder 提示恢復', async () => {
+    const w = mountShell()
+    const input = w.find('.m-search')
+    await input.setValue('鑽石')
+    expect(input.element.value).toBe('鑽石')
+    await w.findAll('.m-tab')[1].trigger('click') // 新品
+    const after = w.find('.m-search')
+    expect(after.element.value).toBe('')
+    expect(after.attributes('placeholder')).toBe('此頁面不支援搜尋')
+  })
+
+  it('全部→我的（不可搜尋）：searchQuery 清空', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[3].trigger('click') // 全部
+    await w.find('.m-search').setValue('沐浴乳')
+    await w.findAll('.m-tab')[4].trigger('click') // 我的
+    expect(w.find('.m-search').element.value).toBe('')
+  })
+
+  it('特價→全部（搜尋 tab 間）：searchQuery 保留', async () => {
+    const w = mountShell()
+    await w.find('.m-search').setValue('鑽石')
+    await w.findAll('.m-tab')[3].trigger('click') // 全部
+    expect(w.find('.m-search').element.value).toBe('鑽石')
+  })
+
+  it('全部→特價（搜尋 tab 間）：searchQuery 保留', async () => {
+    const w = mountShell()
+    await w.findAll('.m-tab')[3].trigger('click') // 全部
+    await w.find('.m-search').setValue('沐浴乳')
+    await w.findAll('.m-tab')[0].trigger('click') // 特價
+    expect(w.find('.m-search').element.value).toBe('沐浴乳')
+  })
+
+  it('進出 detail 頁：searchQuery 不被清空（detail 非 tab）', async () => {
+    const w = mountShell()
+    // 資料無關寫法：取第一張卡片名稱的子字串當 query，確保過濾後仍有卡可點
+    const kw = w.find('.m-card-name').text().slice(0, 2)
+    await w.find('.m-search').setValue(kw)
+    await w.find('.m-card').trigger('click') // 進 detail
+    expect(w.find('.m-search').attributes('disabled')).toBeDefined()
+    await w.find('.detail-back').trigger('click') // 回 特價
+    expect(w.find('.m-search').element.value).toBe(kw)
+  })
+})
+
 describe('resolveMvmJump — 搜尋零命中自動跳檔期 (#115)', () => {
   const tabs = () => [
     { tab_id: 'a', label: '檔期A', products: [P({ sku: 1, name: '統一發票護貝膜' })] },

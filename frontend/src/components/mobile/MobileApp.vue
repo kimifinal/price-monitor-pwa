@@ -8,7 +8,7 @@
 // on screen. Colours resolve only through the warm token scope var(--m-*)
 // (declared on .mobile-app in style.css) — no raw hex (sloplint gate 48 / the CI
 // css-token guard). Icons are MobileIcon line-icons (gate 30a/33: no emoji).
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import MobileIcon from './MobileIcon.vue'
 import MvmMobileCatalog from './MvmMobileCatalog.vue'
 import NewArrivalsMobile from './NewArrivalsMobile.vue'
@@ -88,6 +88,14 @@ const searchPlaceholder = computed(() =>
 const searchAriaLabel = computed(() =>
   searchEnabled.value ? '搜尋商品' : '搜尋（此頁面不支援）',
 )
+
+// #116 決策：切到不可搜尋 tab → 清空 searchQuery（input 不再殘留舊字，
+// placeholder 提示恢復）；搜尋 tab（全部／特價）間切換 → 保留 query。
+// detail 頁非 tab：進出 detail 保留 query（回到來源 tab 搜尋結果仍在）。
+watch(active, (key, prevKey) => {
+  if (key === 'detail' || key === prevKey || SEARCHABLE_TABS.includes(key)) return
+  searchQuery.value = ''
+})
 
 const activeTabObj = computed(() => TABS.find((t) => t.key === active.value) || TABS[0])
 const activeLabel = computed(() => activeTabObj.value.label)
