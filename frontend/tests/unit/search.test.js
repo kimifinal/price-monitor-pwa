@@ -262,4 +262,28 @@ describe('搜尋零命中空狀態文案 (#113)', () => {
     expect(w.find('.cat-empty').exists()).toBe(true)
     expect(w.find('.cat-empty').text()).toBe('沒有符合搜尋的品項')
   })
+
+  it('CatalogMobile：搜尋有命中但全屬線上專屬＋mode=賣場 → 不誤報搜尋零命中（MF-1）', () => {
+    // MF-1 回歸防護：catalog prop 已是 filterCatalog(catalog, query) 產物
+    // （搜尋「柯達」有命中）；mode=賣場 預設隱藏網路專屬 → modeProducts 空，
+    // 但空狀態 must NOT 歸咎搜尋。舊判據 !modeProducts.length 會誤報
+    // 「沒有符合搜尋的品項」；新判據 !catalog.length 走 mode 遮蔽分支。
+    const w = mount(CatalogMobile, {
+      props: { catalog: [{ name: '柯達xx', online_only: true }], searchQuery: '柯達' },
+    })
+    expect(w.find('.cat-empty').text()).not.toBe('沒有符合搜尋的品項')
+    expect(w.find('.cat-empty').text()).toBe('本模式尚無可顯示品項')
+  })
+
+  it('MobileApp 接線：特價 tab 零命中 → MVM 空狀態顯示搜尋文案（:search-query 接線回歸防護，MF-2）', async () => {
+    // MF-2 回歸防護：拔掉 MobileApp.vue 對 MvmMobileCatalog 的 :search-query
+    // binding，Mvm 空狀態會靜默退回「本檔期尚無可顯示品項」、其餘測試全綠
+    // ——這頁測試會紅。預設 active = 特價 tab，直接 setValue 無匹配 query。
+    const w = mount(MobileApp)
+    const input = w.find('.m-search')
+    expect(input.exists()).toBe(true)
+    await input.setValue(NO_MATCH)
+    expect(w.find('.mvm-empty').exists()).toBe(true)
+    expect(w.find('.mvm-empty').text()).toBe('沒有符合搜尋的品項')
+  })
 })
