@@ -764,9 +764,7 @@
       "url": "https://www.costco.com.tw/content/fy27p4-mvm2-weekday",
       "price_type": "store_only",
       "description": "賣場獨家限定 週六及週日均不適用 一律以實體賣場現場為準",
-      "n_products": 9,
-      "products_partial": true,
-      "note": "只抓到前4筆價格（5-9 需再截圖）",
+      "n_products": 10,
       "products": [
         {
           "name": "GLICO 格力高 綜合乳酸菌夾心餅乾 200片",
@@ -797,6 +795,54 @@
           "sku": 136308,
           "orig": 529,
           "promo": 415,
+          "discount": 114,
+          "cat": "食品"
+        },
+        {
+          "name": "西莎 成犬低脂雞肉蒸鮮包 70公克 X 16入",
+          "sku": 103338,
+          "orig": 329,
+          "promo": 259,
+          "discount": 70,
+          "cat": "寵物"
+        },
+        {
+          "name": "米森 無加糖分離乳清蛋白粉 紅茶拿鐵 1000公克",
+          "sku": 244919,
+          "orig": 1069,
+          "promo": 845,
+          "discount": 224,
+          "cat": "保健"
+        },
+        {
+          "name": "SIMPLY KLEEN 不鏽鋼曬衣夾 28夾 X 2件組",
+          "sku": 8523321,
+          "orig": 699,
+          "promo": 559,
+          "discount": 140,
+          "cat": "家品"
+        },
+        {
+          "name": "0.5克拉 18K白K金 圓形鑽石戒指 VS2/I",
+          "sku": 2078691,
+          "orig": 33999,
+          "promo": 27199,
+          "discount": 6800,
+          "cat": "珠寶"
+        },
+        {
+          "name": "TRUE INNOVATIONS 全網布辦公椅",
+          "sku": 1812395,
+          "orig": 3299,
+          "promo": 2599,
+          "discount": 700,
+          "cat": "家具"
+        },
+        {
+          "name": "EVODIA艾弗迪 紅酒 NATURE GARNACHA 750毫升 (ML)",
+          "sku": 160514,
+          "orig": 569,
+          "promo": 455,
           "discount": 114,
           "cat": "食品"
         }
