@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-19 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-20 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -102,6 +102,15 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Centennial-Semi-Open-Bluetooth-Headphones-TAH2000/p/159895"
   },
   {
+    "name": "SteelSeries 賽睿 Arctis Pro 無線電競耳機麥克風",
+    "price": 5599.0,
+    "currency": "TWD",
+    "sku": "156610",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610"
+  },
+  {
     "name": "Philips Hi-fi 頭戴式藍牙耳機 TAH5209BK",
     "price": 2289.0,
     "currency": "TWD",
@@ -111,40 +120,31 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Hi-fi-Over-ear-Wireless-Bluetooth-Headphones-TAH5209BK/p/153489"
   },
   {
-    "name": "Backbone Dyback Lite 電動升降桌 140公分 X 70公分",
-    "price": 7499.0,
+    "name": "JBL Flip Essential 2 可攜式防水藍牙喇叭",
+    "price": 2999.0,
     "currency": "TWD",
-    "sku": "149173",
-    "url": "https://www.costco.com.tw/Furniture-Kitchen/Furniture/Computer-Desk-Chair-Sets/Backbone-Dyback-Lite-Adjustable-Desk-140-cm-X-70-cm/p/149173",
+    "sku": "153210",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/JBL-Flip-Essential-2-Portable-Waterproof-Bluetooth-Speaker/p/153210",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Furniture-Kitchen/Furniture/Computer-Desk-Chair-Sets/Backbone-Dyback-Lite-Adjustable-Desk-140-cm-X-70-cm/p/149173"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/JBL-Flip-Essential-2-Portable-Waterproof-Bluetooth-Speaker/p/153210"
   },
   {
-    "name": "Soodatek 2.1聲道重低音多媒體藍牙喇叭",
-    "price": 969.0,
+    "name": "DJI Osmo 360 套裝組 雙電池+自拍棒+收納包",
+    "price": 14119.0,
     "currency": "TWD",
-    "sku": "153861",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/Soodatek-21-channel-subwoofer-multimedia-Bluetooth-speaker/p/153861",
+    "sku": "159985",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/DJI-Osmo-360-Bundle-Battery-X-2-Selfie-Stick-X-1-Bag-X-1/p/159985",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/Soodatek-21-channel-subwoofer-multimedia-Bluetooth-speaker/p/153861"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/DJI-Osmo-360-Bundle-Battery-X-2-Selfie-Stick-X-1-Bag-X-1/p/159985"
   },
   {
-    "name": "Jabra Evolve 10 頭戴式 USB 有線耳機麥克風",
-    "price": 799.0,
+    "name": "TP-Link Tapo C425 電池式戶外安全攝影機",
+    "price": 2289.0,
     "currency": "TWD",
-    "sku": "156907",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Evolve-10-Wired-Headset-with-Noise-Cancelling-Microphone/p/156907",
+    "sku": "158488",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/TP-Link-Tapo-C425-Smart-Wire-Free-Security-Camera/p/158488",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Evolve-10-Wired-Headset-with-Noise-Cancelling-Microphone/p/156907"
-  },
-  {
-    "name": "飛利浦 6合1喇叭螢幕支架 SPA6500",
-    "price": 3499.0,
-    "currency": "TWD",
-    "sku": "159205",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Philips-6-in-1-Monitor-Dock-with-Speaker-SPA6500/p/159205",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Philips-6-in-1-Monitor-Dock-with-Speaker-SPA6500/p/159205"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/TP-Link-Tapo-C425-Smart-Wire-Free-Security-Camera/p/158488"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
