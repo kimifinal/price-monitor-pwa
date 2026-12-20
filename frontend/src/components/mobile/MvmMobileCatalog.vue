@@ -13,7 +13,7 @@
 // (sloplint gate 48 / the CI css-token guard). Spacing on the shared 4px grid.
 // refDate is injectable so a test pins "today" for 剩 K 天 / the 已過期 filter;
 // the UI passes none and gets the live clock.
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import MobileIcon from './MobileIcon.vue'
 import MvmMobileProductCard from './MvmMobileProductCard.vue'
 import MobileFilterSheet from './MobileFilterSheet.vue'
@@ -29,6 +29,7 @@ import {
   countActiveDealFilters,
   defaultDealFilters,
 } from '../../lib/deal-filters.js'
+import { resolveMvmJump } from '../../lib/search.js'
 
 const props = defineProps({
   tabs: { type: Array, default: () => [] },
@@ -175,6 +176,14 @@ function selectTab(t) {
   selectedTab.value = t.tab_id
   sheetOpen.value = false
 }
+
+// #115：搜尋後自動跳檔期——目前檔期 0 命中且其他檔期有命中時，跳到首個
+// 有命中的檔期（骨架順序）。只改 selectedTab 選中狀態、不觸碰 tabs 骨架
+// 資料；query 空白或所有檔期皆 0 命中時 resolveMvmJump 回 null → 不跳。
+watch([() => props.searchQuery, () => props.tabs], () => {
+  const target = resolveMvmJump(props.tabs, activeTabId.value, props.searchQuery)
+  if (target && target !== activeTabId.value) selectedTab.value = target
+})
 </script>
 
 <template>
