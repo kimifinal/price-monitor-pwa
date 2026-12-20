@@ -75,6 +75,15 @@ const searchQuery = ref('')
 const filteredCatalog = computed(() => filterCatalog(catalog, searchQuery.value))
 const filteredMvm = computed(() => filterMvmTabs(mvm.tabs, searchQuery.value))
 
+// #112: 只有 全部／特價 兩個 tab 的清單吃過濾；新品／追蹤／我的（與詳情頁）
+// 的清單不過濾——搜索框在這些 view 停用＋placeholder 提示，避免「打字無
+// 反應」impression（版面不隱藏，保持穩定）。
+const SEARCHABLE_TABS = ['deal', 'all']
+const searchEnabled = computed(() => SEARCHABLE_TABS.includes(active.value))
+const searchPlaceholder = computed(() =>
+  searchEnabled.value ? '搜尋商品或…' : '此頁面不支援搜尋',
+)
+
 const activeTabObj = computed(() => TABS.find((t) => t.key === active.value) || TABS[0])
 const activeLabel = computed(() => activeTabObj.value.label)
 const currentIcon = computed(() => activeTabObj.value.icon)
@@ -195,7 +204,8 @@ function onNotifyGoWatch() {
           type="search"
           inputmode="search"
           aria-label="搜尋商品"
-          placeholder="搜尋商品或…"
+          :placeholder="searchPlaceholder"
+          :disabled="!searchEnabled"
         />
         <button
           type="button"
