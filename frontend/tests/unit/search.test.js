@@ -2,7 +2,12 @@
 // 全庫 catalog / MVM tabs 兩種資料形的過濾純函數。
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { matchSearch, filterCatalog, filterMvmTabs } from '../../src/lib/search.js'
+import {
+  matchSearch,
+  filterCatalog,
+  filterMvmTabs,
+  resolveMvmJump,
+} from '../../src/lib/search.js'
 import { loadMvmCatalog } from '../../src/lib/mvm.js'
 import MobileApp from '../../src/components/mobile/MobileApp.vue'
 import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
@@ -342,5 +347,86 @@ describe('mode 遮蔽提示 (#114)', () => {
     expect(w.find('.cat-empty').text()).toBe(
       '4 筆符合搜尋的品項僅限線上，切到『線上』查看',
     )
+  })
+})
+
+describe('resolveMvmJump — 搜尋零命中自動跳檔期 (#115)', () => {
+  const tabs = () => [
+    { tab_id: 'a', label: '檔期A', products: [P({ sku: 1, name: '統一發票護貝膜' })] },
+    { tab_id: 'b', label: '檔期B', products: [P({ sku: 2, name: '沐浴乳' })] },
+    { tab_id: 'c', label: '檔期C', products: [] },
+  ]
+  it('目前檔期 0 命中且其他檔期有命中 → 首個有命中檔期的 tab_id（骨架順序）', () => {
+    const filtered = filterMvmTabs(tabs(), '沐浴乳')
+    expect(resolveMvmJump(filtered, 'a', '沐浴乳')).toBe('b')
+  })
+  it('跳轉目標依骨架順序，與原本選中者無關', () => {
+    const filtered = filterMvmTabs(tabs(), '沐浴乳')
+    // 即使選中的是空檔期 c，仍跳到首個有命中的 b
+    expect(resolveMvmJump(filtered, 'c', '沐浴乳')).toBe('b')
+  })
+  it('目前檔期有命中 → null（不跳）', () => {
+    const filtered = filterMvmTabs(tabs(), '護貝')
+    expect(resolveMvmJump(filtered, 'a', '護貝')).toBeNull()
+  })
+  it('query 空白／僅空白 → null（行為不變）', () => {
+    expect(resolveMvmJump(tabs(), 'a', '')).toBeNull()
+    expect(resolveMvmJump(tabs(), 'a', '   ')).toBeNull()
+  })
+  it('所有檔期 0 命中 → null（行為不變）', () => {
+    const filtered = filterMvmTabs(tabs(), '不可能存在的品名')
+    expect(resolveMvmJump(filtered, 'a', '不可能存在的品名')).toBeNull()
+  })
+  it('骨架不被 mutate：輸入 tabs 呼叫後原樣', () => {
+    const input = tabs()
+    const snapshot = JSON.parse(JSON.stringify(input))
+    const filtered = filterMvmTabs(input, '沐浴乳')
+    resolveMvmJump(filtered, 'a', '沐浴乳')
+    expect(input).toEqual(snapshot)
+  })
+  it('null-safe：null／非陣列 → null', () => {
+    expect(resolveMvmJump(null, 'a', 'x')).toBeNull()
+    expect(resolveMvmJump(undefined, 'a', 'x')).toBeNull()
+  })
+})
+
+describe('MvmMobileCatalog 自動跳檔期接線 (#115 component)', () => {
+  const raw = () => [
+    { tab_id: 'a', label: '檔期A', products: [P({ sku: 1, name: '統一發票護貝膜' })] },
+    { tab_id: 'b', label: '檔期B', products: [P({ sku: 2, name: '沐浴乳' })] },
+  ]
+  const REF = new Date(2026, 10, 20)
+
+  it('搜尋使目前檔期 0 命中、其他檔期有命中 → active chip 自動跳至首個有命中檔期', async () => {
+    const w = mount(MvmMobileCatalog, {
+      props: { tabs: raw(), searchQuery: '', refDate: REF },
+    })
+    expect(w.find('.mvm-chip.is-active').attributes('data-tab-id')).toBe('a')
+    await w.setProps({ tabs: filterMvmTabs(raw(), '沐浴乳'), searchQuery: '沐浴乳' })
+    expect(w.find('.mvm-chip.is-active').attributes('data-tab-id')).toBe('b')
+    // 骨架不被 mutate：兩個檔期 chip 仍完整渲染
+    expect(w.findAll('.mvm-chip')).toHaveLength(2)
+  })
+
+  it('所有檔期 0 命中 → 不跳，行為不變（空狀態仍指向搜尋）', async () => {
+    const w = mount(MvmMobileCatalog, {
+      props: { tabs: raw(), searchQuery: '', refDate: REF },
+    })
+    await w.setProps({
+      tabs: filterMvmTabs(raw(), '不可能存在的品名'),
+      searchQuery: '不可能存在的品名',
+    })
+    expect(w.find('.mvm-chip.is-active').attributes('data-tab-id')).toBe('a')
+    expect(w.find('.mvm-empty').text()).toBe('沒有符合搜尋的品項')
+  })
+
+  it('清空關鍵字 → 不跳（行為不變，停留目前選中檔期）', async () => {
+    const w = mount(MvmMobileCatalog, {
+      props: { tabs: raw(), searchQuery: '', refDate: REF },
+    })
+    await w.setProps({ tabs: filterMvmTabs(raw(), '沐浴乳'), searchQuery: '沐浴乳' })
+    expect(w.find('.mvm-chip.is-active').attributes('data-tab-id')).toBe('b')
+    await w.setProps({ tabs: filterMvmTabs(raw(), ''), searchQuery: '' })
+    expect(w.find('.mvm-chip.is-active').attributes('data-tab-id')).toBe('b')
   })
 })
