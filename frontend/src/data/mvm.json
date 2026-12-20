@@ -1,6 +1,6 @@
 {
   "source": "Costco",
-  "source_date": "2026/11/16",
+  "source_date": "2026-12-20",
   "price_types": {
     "online_only": {
       "label": "僅限好市多線上購物",
@@ -813,15 +813,15 @@
     },
     {
       "tab_id": "fy27p4-mvm2-w2",
-      "label": "優惠期間",
+      "label": "優惠期間2026/11/30 ~ 12/20",
       "period": "2026/11/30 ~ 12/20",
       "url": "https://www.costco.com.tw/content/fy27p4-mvm2-w2",
       "price_type": "online_online_diff",
       "description": "活動期間賣場/線上 均有 但售價 可能不同 以實際標示為準",
-      "n_products": 39,
+      "n_products": 33,
       "products": [
         {
-          "name": "汪喵星球 寵物骰子牛凍乾零食 348g",
+          "name": "汪喵星球 寵物骰子牛凍乾零食 348公克",
           "sku": 151524,
           "orig": 1289,
           "promo": 969,
@@ -829,7 +829,7 @@
           "cat": "寵物"
         },
         {
-          "name": "五月花 妙用綿柔抽取衛生紙 130抽X108",
+          "name": "五月花 妙用綿柔抽取衛生紙 輕巧包 130抽 X 108入",
           "sku": 187901,
           "orig": 1129,
           "promo": 899,
@@ -845,7 +845,7 @@
           "cat": "保健"
         },
         {
-          "name": "鈦立 葡萄糖胺強力錠 300錠(150X2)",
+          "name": "挺立 葡萄糖胺強力錠 300錠 (150錠 X 2瓶)",
           "sku": 125579,
           "orig": 1429,
           "promo": 1139,
@@ -853,286 +853,231 @@
           "cat": "保健"
         },
         {
-          "name": "BOSE SOUNDLINK FLEX 第2代",
+          "name": "鍾根堂 六年根紅蔘液 70毫升 X 30包",
+          "sku": 926599,
+          "orig": 729,
+          "promo": 579,
+          "discount": 150
+        },
+        {
+          "name": "BOSE SOUNDLINK FLEX 便攜式藍牙喇叭 (第2代)",
           "sku": 159899,
-          "orig": 4999,
-          "promo": 3979,
+          "orig": 5089,
+          "promo": 4069,
           "discount": 1020,
           "cat": "3C"
         },
         {
-          "name": "LOGITECH 羅技 MK470 鍵盤滑鼠組 珍珠白",
+          "name": "羅技 MK470 無線鍵盤滑鼠組 珍珠白",
           "sku": 159714,
-          "orig": 1179,
-          "promo": 929,
+          "orig": 1229,
+          "promo": 979,
           "discount": 250,
           "cat": "3C"
         },
         {
-          "name": "HADA LABO 肌研 極潤保濕化妝水組 400ml+100mlX2",
-          "sku": 135548,
-          "orig": 755,
-          "promo": 579,
-          "discount": 176,
-          "cat": "個護"
+          "name": "肌研 極潤保濕化粧水組 保濕型 400毫升 X 1入 + 保濕型 100毫升 X 2入",
+          "sku": 406082,
+          "orig": 779,
+          "promo": 603,
+          "discount": 176
         },
         {
-          "name": "OLAY 緊緻空氣感面霜 48gX2",
+          "name": "OLAY 緊緻空氣感面霜 48公克 X 2入",
           "sku": 135548,
-          "orig": 1439,
-          "promo": 1129,
+          "orig": 1519,
+          "promo": 1209,
           "discount": 310,
           "cat": "個護"
         },
         {
-          "name": "IRIS OHYAMA 超靜音碎紙機 P6HCS",
+          "name": "IRIS OHYAMA 超靜音小型碎紙機 P6HCS",
           "sku": 135871,
-          "orig": 2249,
-          "promo": 1779,
+          "orig": 2379,
+          "promo": 1909,
           "discount": 470,
           "cat": "家電"
         },
         {
-          "name": "PHILIPS 飛利浦 全自動美式咖啡機 HD7781",
+          "name": "飛利浦 手沖美式咖啡機 HD7781",
           "sku": 162416,
-          "orig": 3999,
-          "promo": 3139,
+          "orig": 4099,
+          "promo": 3239,
           "discount": 860,
           "cat": "家電"
         },
         {
-          "name": "STRIVECTIN 升級版淡紋面霜 47mlX2",
+          "name": "STRIVECTIN 升級版保濕淡紋面霜 47毫升 X 2入",
           "sku": 1770258,
-          "orig": 2599,
-          "promo": 1999,
+          "orig": 2659,
+          "promo": 2059,
           "discount": 600,
           "cat": "個護"
         },
         {
-          "name": "AVEENO 艾惟諾 燕麥保濕乳 1L",
+          "name": "艾惟諾 燕麥保濕乳 1公升",
           "sku": 1570816,
-          "orig": 369,
-          "promo": 289,
+          "orig": 399,
+          "promo": 319,
           "discount": 80,
           "cat": "個護"
         },
         {
-          "name": "BRITA CUBE COOL-BE 瞬熱滅菌開飲機",
+          "name": "BRITA CUBE COOL 瞬熱智能溫控冰溫熱 UVC 滅菌開飲機(共6芯 )BRITA CUBE COOL-BE",
           "sku": 162794,
-          "orig": 10999,
-          "promo": 8699,
+          "orig": 11099,
+          "promo": 8799,
           "discount": 2300,
           "cat": "家電"
         },
         {
-          "name": "3M 極淨換濾心雙入組 DS03",
+          "name": "3M 極淨便捷替換濾心兩入組",
           "sku": 96381,
-          "orig": 3099,
-          "promo": 2469,
+          "orig": 3199,
+          "promo": 2569,
           "discount": 630,
           "cat": "家品"
         },
         {
           "name": "MIO MIVUE 906W 4K 9合1 行車記錄器 32GB",
           "sku": 162751,
-          "orig": 3599,
-          "promo": 2859,
+          "orig": 3699,
+          "promo": 2959,
           "discount": 740,
           "cat": "3C"
         },
         {
-          "name": "TEFAL 法特 ULTIMATE 不沾炒鍋 32cm",
+          "name": "TEFAL 法國特福 ULTIMATE系列 不沾炒鍋 32公分含玻璃上蓋",
           "sku": 145327,
-          "orig": 2289,
-          "promo": 1789,
+          "orig": 2369,
+          "promo": 1869,
           "discount": 500,
           "cat": "廚房"
         },
         {
-          "name": "橘子工坊 蔬果碗盤洗潔液 2.7L",
+          "name": "橘子工坊 蔬果碗盤洗潔液 2.7公升",
           "sku": 238003,
-          "orig": 399,
-          "promo": 319,
+          "orig": 449,
+          "promo": 369,
           "discount": 80,
           "cat": "家清"
         },
         {
-          "name": "HOTEL GRAND 涼感舒眠枕 50X71X2",
+          "name": "HOTEL GRAND 涼感舒眠枕 50公分 X 71公分 2入",
           "sku": 1580004,
-          "orig": 749,
-          "promo": 579,
+          "orig": 819,
+          "promo": 649,
           "discount": 170,
           "cat": "家品"
         },
         {
-          "name": "CASUAL LIVING 雙人舒適毯 233X248",
+          "name": "CASUAL LIVING 雙人舒適毯 233公分 X 248公分",
           "sku": 153200,
-          "orig": 649,
-          "promo": 499,
+          "orig": 719,
+          "promo": 569,
           "discount": 150,
           "cat": "家品"
         },
         {
-          "name": "萬歲牌 總匯點心包 42gX20",
+          "name": "萬歲牌 總匯點心包 42公克 X 20包",
           "sku": 229227,
-          "orig": 549,
-          "promo": 439,
+          "orig": 579,
+          "promo": 469,
           "discount": 110,
           "cat": "食品"
         },
         {
-          "name": "北海 鱈魚香絲 600g",
+          "name": "北海 鱈魚香絲 600公克",
           "sku": 78623,
-          "orig": 299,
-          "promo": 239,
+          "orig": 319,
+          "promo": 259,
           "discount": 60,
           "cat": "食品"
         },
         {
-          "name": "BARISTA 極品嚴焙大濾掛咖啡 12gX50",
+          "name": "西雅圖 極品嚴焙大濾掛咖啡 12公克 X 50入",
           "sku": 101940,
-          "orig": 749,
-          "promo": 599,
+          "orig": 779,
+          "promo": 629,
           "discount": 150,
           "cat": "食品"
         },
         {
-          "name": "MY MOTTO 提拉米蘇味威化餅 30gX20",
+          "name": "MY MOTTO 提拉米蘇風味威化餅 30公克 X 20包",
           "sku": 163941,
-          "orig": 299,
-          "promo": 239,
+          "orig": 329,
+          "promo": 269,
           "discount": 60,
           "cat": "食品"
         },
         {
-          "name": "馬玉山 特濃核桃黑芝麻糊 37gX50",
+          "name": "馬玉山 特濃核桃黑芝麻糊 37公克 X 50包",
           "sku": 130383,
-          "orig": 499,
-          "promo": 399,
+          "orig": 519,
+          "promo": 419,
           "discount": 100,
           "cat": "食品"
         },
         {
-          "name": "親愛的 二合一白咖啡 30gX80",
+          "name": "親愛的白咖啡 二合一 30公克 X 80入",
           "sku": 179574,
-          "orig": 659,
-          "promo": 519,
+          "orig": 679,
+          "promo": 539,
           "discount": 140,
           "cat": "食品"
         },
         {
-          "name": "喜生 牛肉米漢堡 170gX12",
-          "sku": 157719,
-          "orig": 559,
-          "promo": 445,
-          "discount": 114,
-          "cat": "食品"
+          "name": "喜生 冷凍洋蔥牛肉米漢堡 170公克 X 12入",
+          "sku": 64996,
+          "orig": 599,
+          "promo": 485,
+          "discount": 114
         },
         {
-          "name": "春水良品 椒麻豆乳鍋鍋底 1200gX2",
-          "sku": 157710,
-          "orig": 359,
-          "promo": 285,
+          "name": "春水良品 椒麻豆乳鍋鍋底 1200公克 X 2包",
+          "sku": 157719,
+          "orig": 389,
+          "promo": 315,
           "discount": 74,
           "cat": "食品"
         },
         {
-          "name": "紅龍 冷凍紅燒牛肉麵 820gX4",
+          "name": "紅龍 冷凍紅燒牛肉麵 820公克 X 4入",
           "sku": 91855,
-          "orig": 669,
-          "promo": 535,
+          "orig": 729,
+          "promo": 595,
           "discount": 134,
           "cat": "食品"
         },
         {
           "name": "威德 納豆紅麴 120粒",
-          "sku": 976575,
-          "orig": 1049,
-          "promo": 839,
-          "discount": 210,
-          "cat": "保健"
+          "sku": 994805,
+          "orig": 1079,
+          "promo": 869,
+          "discount": 210
         },
         {
-          "name": "克補+ 鋅加強錠 200錠",
+          "name": "克補+鋅加強錠 200錠",
           "sku": 976575,
-          "orig": 999,
-          "promo": 799,
+          "orig": 1029,
+          "promo": 829,
           "discount": 200,
           "cat": "保健"
         },
         {
-          "name": "克補+ 鐵加強錠 200錠",
+          "name": "克補+鐵加強錠200錠",
           "sku": 976577,
-          "orig": 999,
-          "promo": 799,
+          "orig": 1029,
+          "promo": 829,
           "discount": 200,
           "cat": "保健"
         },
         {
-          "name": "威德 益生菌睡前專用 3gX60",
+          "name": "威德 益生菌睡前專用 3公克 X 60包",
           "sku": 242036,
-          "orig": 1869,
-          "promo": 1494,
+          "orig": 1899,
+          "promo": 1524,
           "discount": 375,
-          "cat": "保健"
-        },
-        {
-          "name": "五月花 妙用衛生紙 36入",
-          "sku": 132205,
-          "orig": 349,
-          "promo": 279,
-          "discount": 70,
-          "cat": "家清"
-        },
-        {
-          "name": "ASTONISH 英國潔 浴廁清潔劑 750mlX2",
-          "sku": 132205,
-          "orig": 339,
-          "promo": 269,
-          "discount": 70,
-          "cat": "家清"
-        },
-        {
-          "name": "橘子工坊 除臭酵素洗衣精 4LX100蓋",
-          "sku": 118583,
-          "orig": 539,
-          "promo": 419,
-          "discount": 120,
-          "cat": "家清"
-        },
-        {
-          "name": "CP/大成 台灣去骨清雞腿 秤賣",
-          "sku": 118583,
-          "orig": 245,
-          "promo": 195,
-          "discount": 50,
-          "type": "store_only_weight",
-          "cat": "肉品"
-        },
-        {
-          "name": "KIRKLAND 起司巧巴達 6入",
-          "sku": 162502,
-          "orig": 269,
-          "promo": 215,
-          "discount": 54,
-          "cat": "食品"
-        },
-        {
-          "name": "東北酸白菜鍋 秤賣",
-          "sku": 165666,
-          "orig": 249,
-          "promo": 198,
-          "discount": 51,
-          "type": "store_only_weight",
-          "cat": "食品"
-        },
-        {
-          "name": "LIPOVITAN 力保美達 能量補給飲料 150mlX24",
-          "sku": 99894,
-          "orig": 599,
-          "promo": 479,
-          "discount": 120,
-          "type": "online_only",
           "cat": "保健"
         }
       ]

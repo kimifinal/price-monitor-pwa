@@ -1,7 +1,7 @@
 {
   "url": "https://www.costco.com.tw/content/fy27p3-mvm2-weekday",
-  "scraped_at": "2026/11/16",
-  "method": "API JSON (SKU+品名) + 圖片(價格未 vision，需手動)",
+  "scraped_at": "2026-12-20",
+  "method": "CMS v3 API (mvm-Menu 檔期 menu + mvm-Body 產品錨點) + search API (price/basePrice 線上優惠價) — #96 每日刷新；賣場限定檔期價格仍需 vision 手動烘（search API 對其只回 price==basePrice），缺口見 daily.gaps",
   "tabs": [
     {
       "tab_id": "fy27p3-mvm2-weekday",
@@ -35,5 +35,46 @@
       "label": "優惠期間 2026/11/30 ~ 12/20",
       "count": 39
     }
-  ]
+  ],
+  "daily": {
+    "last_refresh": "2026-12-20",
+    "live_tabs": [
+      {
+        "tab_id": "fy27p4-mvm2-weekday",
+        "label": "平日限定2026/11/30 ~ 12/18",
+        "period": "",
+        "status": "kept",
+        "n_baked": 0,
+        "n_skipped": 10
+      },
+      {
+        "tab_id": "fy27p4-mvm2-w2",
+        "label": "優惠期間2026/11/30 ~ 12/20",
+        "period": "",
+        "status": "baked",
+        "n_baked": 33,
+        "n_skipped": 7
+      }
+    ],
+    "gaps": [
+      "fy27p4-mvm2-weekday sku 231119：無線上優惠（price==basePrice=489）",
+      "fy27p4-mvm2-weekday sku 132416：無線上優惠（price==basePrice=459）",
+      "fy27p4-mvm2-weekday sku 136603：無線上優惠（price==basePrice=359）",
+      "fy27p4-mvm2-weekday sku 136308：無線上優惠（price==basePrice=569）",
+      "fy27p4-mvm2-weekday sku 103338：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-weekday sku 160514：search API 查無此 SKU（下架？）",
+      "fy27p4-mvm2-weekday sku 244919：無線上優惠（price==basePrice=1149）",
+      "fy27p4-mvm2-weekday sku 8523321：無線上優惠（price==basePrice=759）",
+      "fy27p4-mvm2-weekday sku 2078691：無線上優惠（price==basePrice=34099）",
+      "fy27p4-mvm2-weekday sku 1812395：無線上優惠（price==basePrice=3399）",
+      "fy27p4-mvm2-w2 sku 87901：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-w2 sku 132205：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-w2 sku 218569：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-w2 sku 118583：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-w2 sku 162502：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-w2 sku 165666：無價格（price/basePrice 為 null——缺貨？）",
+      "fy27p4-mvm2-w2 sku 99894：search API 查無此 SKU（下架？）"
+    ],
+    "note": "tabs[] 為 2026-11-16 偵測基準（mvm_detect 用），不隨每日刷新改動；daily block 記錄目前檔期狀態與缺口。賣場限定檔期價格需 vision 手動烘。"
+  }
 }
