@@ -121,6 +121,14 @@ const visibleProducts = computed(() =>
 )
 const hasMoreProducts = computed(() => hasMore(filteredProducts.value, page.value, props.pageSize))
 
+// #114：搜尋有命中但全被 mode=store 遮蔽（命中全 online_only）→ 空狀態
+// 改給明確提示，指引切到『線上』；不自動切 mode、不更動預設 mode。
+const modeHint = computed(() => {
+  if (!props.searchQuery || !props.searchQuery.trim()) return ''
+  if (!props.catalog.length || modeProducts.value.length) return ''
+  return `${props.catalog.length} 筆符合搜尋的品項僅限線上，切到『線上』查看`
+})
+
 // The count-bar text the spec demands, for the active mode.
 const countText = computed(() => countBarText(props.catalog, mode.value))
 
@@ -220,9 +228,10 @@ function applyCat() {
       />
       <!-- #113 MF-1: 搜尋零命中判據＝catalog（MobileApp 傳入者已是
            filterCatalog(query) 產物），不用 modeProducts——否則「搜尋有命中、
-           但命中全屬線上專屬＋mode=賣場」會誤報搜尋零命中。 -->
+           但命中全屬線上專屬＋mode=賣場」會誤報搜尋零命中。
+           #114: 該遮蔽情境改給明確提示（modeHint），指引切到『線上』。 -->
       <p v-if="!hasProducts" class="cat-empty">
-        {{ searchQuery && !catalog.length ? '沒有符合搜尋的品項' : modeProducts.length ? '沒有符合條件的品項' : '本模式尚無可顯示品項' }}
+        {{ modeHint || (searchQuery && !catalog.length ? '沒有符合搜尋的品項' : modeProducts.length ? '沒有符合條件的品項' : '本模式尚無可顯示品項') }}
       </p>
       <button
         v-if="hasMoreProducts"
