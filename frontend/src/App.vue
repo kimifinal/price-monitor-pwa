@@ -48,7 +48,7 @@ const mvmSourceDate = mvm.sourceDate
 // #103: on a FIRST open with no stored choice the viewport decides —
 // matchMedia("(max-width: 768px)") matching → mobile shell, else dark. A manual
 // toggle/exit is persisted (localStorage) and wins on every later open.
-const SHELL_KEY = '***'
+const SHELL_KEY = 'price-monitor:shell'
 function readStoredShell() {
   try {
     const v = globalThis.localStorage && globalThis.localStorage.getItem(SHELL_KEY)
@@ -289,8 +289,9 @@ function onWatchlistChange(wl) {
     </section>
   </div>
 
-  <!-- #49 案 B: warm mobile shell overlay. Enters only when `mobile` is flipped by
-       the floating toggle below; unmounted in the dark default, so the .app tree
+  <!-- #49 案 B: warm mobile shell overlay. Enters when `mobile` is true —
+       首開由 viewport 決定（#103），之後開啟讀取 stored choice，
+       或由下方浮動 toggle 切換。Unmounted in the dark default, so the .app tree
        above stays byte-identical and is what loads first. -->
   <MobileApp v-if="mobile" data-mobile-shell @exit="setShell(false)" />
 

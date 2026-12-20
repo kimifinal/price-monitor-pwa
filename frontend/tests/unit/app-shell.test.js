@@ -7,7 +7,7 @@ import App from '../../src/App.vue'
 // and wins on every later open. jsdom's matchMedia never matches, so each test
 // stubs it before mounting.
 
-const KEY = '***'
+const KEY = 'price-monitor:shell'
 let wrapper = null
 const origMatchMedia = window.matchMedia
 
