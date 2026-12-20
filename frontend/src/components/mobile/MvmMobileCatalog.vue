@@ -36,6 +36,9 @@ const props = defineProps({
   initialTab: { type: String, default: '' },
   sourceDate: { type: String, default: '' },
   refDate: { type: Date, default: null },
+  // #113: the active 頂欄搜尋 query — the empty state points at the search
+  // (「沒有符合搜尋的品項」) when the query zeroed every 檔期's products.
+  searchQuery: { type: String, default: '' },
 })
 
 const emit = defineEmits(['navigate'])
@@ -226,7 +229,7 @@ function selectTab(t) {
           :end-date="header.range"
           @navigate="(p) => emit('navigate', p)"
         />
-        <p v-if="!hasProducts" class="mvm-empty">本檔期尚無可顯示品項</p>
+        <p v-if="!hasProducts" class="mvm-empty">{{ searchQuery ? '沒有符合搜尋的品項' : '本檔期尚無可顯示品項' }}</p>
         <p v-else-if="!visibleProducts.length" class="mvm-empty">沒有符合條件的品項</p>
       </main>
 

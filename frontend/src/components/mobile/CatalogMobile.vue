@@ -37,6 +37,9 @@ import { formatTWD } from '../../lib/format.js'
 const props = defineProps({
   // the baked 全庫 (loadCatalog()'s output), an array of catalog items
   catalog: { type: Array, default: () => [] },
+  // #113: the active 頂欄搜尋 query — lets the empty state say「沒有符合搜尋的
+  // 品項」when the query zeroed the list, instead of blaming the mode.
+  searchQuery: { type: String, default: '' },
   // items per "顯示更多" page; 50 in production, overridable so a test can
   // exercise pagination with a tiny fixture
   pageSize: { type: Number, default: 50 },
@@ -215,8 +218,11 @@ function applyCat() {
         :mode="mode"
         @navigate="(p) => emit('navigate', p)"
       />
+      <!-- #113 MF-1: 搜尋零命中判據＝catalog（MobileApp 傳入者已是
+           filterCatalog(query) 產物），不用 modeProducts——否則「搜尋有命中、
+           但命中全屬線上專屬＋mode=賣場」會誤報搜尋零命中。 -->
       <p v-if="!hasProducts" class="cat-empty">
-        {{ modeProducts.length ? '沒有符合條件的品項' : '本模式尚無可顯示品項' }}
+        {{ searchQuery && !catalog.length ? '沒有符合搜尋的品項' : modeProducts.length ? '沒有符合條件的品項' : '本模式尚無可顯示品項' }}
       </p>
       <button
         v-if="hasMoreProducts"

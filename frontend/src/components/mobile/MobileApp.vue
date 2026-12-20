@@ -249,12 +249,13 @@ function onNotifyGoWatch() {
         :tabs="filteredMvm"
         :price-types="mvm.priceTypes"
         :source-date="mvm.sourceDate"
+        :search-query="searchQuery"
         @navigate="openDetail"
       />
       <!-- 新品 tab (#48): 探索導向的新品 list (period + category filters). -->
       <NewArrivalsMobile v-else-if="active === 'new'" />
       <!-- 全部 tab: the warm 全庫 catalog view (#50) — 賣場/線上 toggle + 10,049 items -->
-      <CatalogMobile v-else-if="active === 'all'" :catalog="filteredCatalog" @navigate="openDetail" />
+      <CatalogMobile v-else-if="active === 'all'" :catalog="filteredCatalog" :search-query="searchQuery" @navigate="openDetail" />
       <!-- 追蹤 tab (#64): the watchlist view — per-sku cards + the 調整目標
            bottom sheet + the 取消追蹤/恢復 snackbar. 查看 opens the detail view. -->
       <WatchMobile v-else-if="active === 'watch'" @view="openDetail" />
