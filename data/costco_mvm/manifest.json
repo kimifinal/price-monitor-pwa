@@ -1,6 +1,6 @@
 {
   "url": "https://www.costco.com.tw/content/fy27p3-mvm2-weekday",
-  "scraped_at": "2026-12-20",
+  "scraped_at": "2026-12-21",
   "method": "CMS v3 API (mvm-Menu 檔期 menu + mvm-Body 產品錨點) + search API (price/basePrice 線上優惠價) — #96 每日刷新；賣場限定檔期價格仍需 vision 手動烘（search API 對其只回 price==basePrice），缺口見 daily.gaps",
   "tabs": [
     {
@@ -37,7 +37,7 @@
     }
   ],
   "daily": {
-    "last_refresh": "2026-12-20",
+    "last_refresh": "2026-12-21",
     "live_tabs": [
       {
         "tab_id": "fy27p4-mvm2-weekday",
@@ -52,8 +52,8 @@
         "label": "優惠期間2026/11/30 ~ 12/20",
         "period": "",
         "status": "baked",
-        "n_baked": 33,
-        "n_skipped": 7
+        "n_baked": 1,
+        "n_skipped": 39
       }
     ],
     "gaps": [
@@ -66,7 +66,39 @@
       "fy27p4-mvm2-weekday sku 244919：無線上優惠（price==basePrice=1149）",
       "fy27p4-mvm2-weekday sku 8523321：無線上優惠（price==basePrice=759）",
       "fy27p4-mvm2-weekday sku 2078691：無線上優惠（price==basePrice=34099）",
-      "fy27p4-mvm2-weekday sku 1812395：無線上優惠（price==basePrice=3399）",
+      "fy27p4-mvm2-weekday sku 1812395：無線上優惠（price==basePrice=3599）",
+      "fy27p4-mvm2-w2 sku 151524：無線上優惠（price==basePrice=1289）",
+      "fy27p4-mvm2-w2 sku 187901：無線上優惠（price==basePrice=1129）",
+      "fy27p4-mvm2-w2 sku 123200：無線上優惠（price==basePrice=1579）",
+      "fy27p4-mvm2-w2 sku 125579：無線上優惠（price==basePrice=1429）",
+      "fy27p4-mvm2-w2 sku 926599：無線上優惠（price==basePrice=729）",
+      "fy27p4-mvm2-w2 sku 159899：無線上優惠（price==basePrice=5089）",
+      "fy27p4-mvm2-w2 sku 159714：search API 查無此 SKU（下架？）",
+      "fy27p4-mvm2-w2 sku 406082：無線上優惠（price==basePrice=779）",
+      "fy27p4-mvm2-w2 sku 135548：無線上優惠（price==basePrice=1519）",
+      "fy27p4-mvm2-w2 sku 135871：無線上優惠（price==basePrice=2379）",
+      "fy27p4-mvm2-w2 sku 162416：無線上優惠（price==basePrice=4099）",
+      "fy27p4-mvm2-w2 sku 1770258：無線上優惠（price==basePrice=2659）",
+      "fy27p4-mvm2-w2 sku 1570816：無線上優惠（price==basePrice=399）",
+      "fy27p4-mvm2-w2 sku 162794：無線上優惠（price==basePrice=11099）",
+      "fy27p4-mvm2-w2 sku 96381：無線上優惠（price==basePrice=3199）",
+      "fy27p4-mvm2-w2 sku 162751：無線上優惠（price==basePrice=3699）",
+      "fy27p4-mvm2-w2 sku 145327：無線上優惠（price==basePrice=2369）",
+      "fy27p4-mvm2-w2 sku 238003：無線上優惠（price==basePrice=449）",
+      "fy27p4-mvm2-w2 sku 1580004：search API 查無此 SKU（下架？）",
+      "fy27p4-mvm2-w2 sku 153200：無線上優惠（price==basePrice=719）",
+      "fy27p4-mvm2-w2 sku 229227：無線上優惠（price==basePrice=579）",
+      "fy27p4-mvm2-w2 sku 78623：無線上優惠（price==basePrice=319）",
+      "fy27p4-mvm2-w2 sku 101940：無線上優惠（price==basePrice=779）",
+      "fy27p4-mvm2-w2 sku 130383：無線上優惠（price==basePrice=519）",
+      "fy27p4-mvm2-w2 sku 179574：無線上優惠（price==basePrice=679）",
+      "fy27p4-mvm2-w2 sku 64996：無線上優惠（price==basePrice=599）",
+      "fy27p4-mvm2-w2 sku 157719：無線上優惠（price==basePrice=389）",
+      "fy27p4-mvm2-w2 sku 91855：無線上優惠（price==basePrice=729）",
+      "fy27p4-mvm2-w2 sku 994805：無線上優惠（price==basePrice=1079）",
+      "fy27p4-mvm2-w2 sku 976575：無線上優惠（price==basePrice=1029）",
+      "fy27p4-mvm2-w2 sku 976577：無線上優惠（price==basePrice=1029）",
+      "fy27p4-mvm2-w2 sku 242036：無線上優惠（price==basePrice=1899）",
       "fy27p4-mvm2-w2 sku 87901：無價格（price/basePrice 為 null——缺貨？）",
       "fy27p4-mvm2-w2 sku 132205：無價格（price/basePrice 為 null——缺貨？）",
       "fy27p4-mvm2-w2 sku 218569：無價格（price/basePrice 為 null——缺貨？）",
