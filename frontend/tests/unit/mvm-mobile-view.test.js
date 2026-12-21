@@ -203,6 +203,41 @@ describe('isPeriodExpired / activePeriods (#49) — only expired dropped, null-s
   })
 })
 
+// #127 — a tiny synthetic 檔期 so the 同源計數 test is deterministic (no
+// dependence on the baked mvm.json contents): 6 products, two of them <7折.
+const SYNTH_TAB = {
+  tab_id: 'synth-127',
+  label: '測試檔期',
+  period: '2026-10-26 ~ 11/22',
+  products: [
+    { name: 'a', sku: 1, orig: 1000, promo: 500, discount: 500, type: 'online_only', cat: '家清' },
+    { name: 'b', sku: 2, orig: 1000, promo: 850, discount: 150, type: null, cat: '家清' },
+    { name: 'c', sku: 3, orig: 300, promo: 270, discount: 30, type: 'store_only', cat: '食品' },
+    { name: 'd', sku: 4, orig: null, promo: null, discount: null, type: null, cat: '食品' },
+    { name: 'e', sku: 5, orig: 2000, promo: 1400, discount: 600, type: 'store_online_diff', cat: '3C' },
+    { name: 'f', sku: 6, orig: 800, promo: 400, discount: 400, type: 'online_only', cat: '3C' },
+  ],
+}
+
+describe('#127 — section title 計數與過濾後清單同源', () => {
+  it('無篩選時 title＝檔期可渲染筆數', () => {
+    const w = mountAt({ tabs: [SYNTH_TAB] })
+    expect(w.findAll('.m-card')).toHaveLength(6)
+    expect(w.find('[data-mvm-section-title]').text()).toContain('6 筆')
+  })
+
+  it('套 deal filter 後 title 筆數＝收縮後清單長度（同源）', async () => {
+    const w = mountAt({ tabs: [SYNTH_TAB] })
+    await w.find('[data-mvm-filter]').trigger('click')
+    const chip = w.findAll('.fs-chip').find((c) => c.text().trim() === '<7折')
+    expect(chip).toBeTruthy() // <7折 chip 存在（a/f 為 5 折）
+    await chip.trigger('click')
+    await w.find('.fs-apply').trigger('click')
+    expect(w.findAll('.m-card')).toHaveLength(2) // 只剩 a + f
+    expect(w.find('[data-mvm-section-title]').text()).toContain('2 筆')
+  })
+})
+
 describe('MvmMobileProductCard.vue — 約X折 badge + 賣場/線上 last line (warm)', () => {
   const mountCard = (product, tabPriceType = '') =>
     mount(MvmMobileProductCard, {
