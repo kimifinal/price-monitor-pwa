@@ -395,7 +395,7 @@ function onNotifyGoWatch() {
 .m-search-wrap svg,
 .m-search-wrap [class*='icon'] {
   position: absolute;
-  left: 12px;
+  left: var(--sp-3); /* 12px — mockup 的 icon 左距， rides --sp token SSOT */
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
