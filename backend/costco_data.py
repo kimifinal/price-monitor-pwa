@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-20 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-21 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -31,7 +31,7 @@ DEMO_BASKET = [
   },
   {
     "name": "JBL Live 670NC 耳罩式降噪藍牙耳機",
-    "price": 2399.0,
+    "price": 1899.0,
     "currency": "TWD",
     "sku": "153876",
     "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/JBL-Live-670NC-Over-ear-Noise-Cancelling-Bluetooth-Headphones/p/153876",
@@ -156,7 +156,7 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/BOSE-Solo-Soundbar-TV-Speaker-II/p/3062725"
   },
   {
-    "name": "Honeywell 淨味空氣清淨機 HPA5350WTWV1",
+    "name": "Honeywell 空氣清淨機 HPA5350WTWV1",
     "price": 9099.0,
     "currency": "TWD",
     "sku": "157137",
@@ -193,7 +193,7 @@ DEMO_BASKET = [
   },
   {
     "name": "TCL 55吋 P6L 4K Google TV 智慧連網液晶顯示器 不含視訊盒 55P6L",
-    "price": 10599.0,
+    "price": 13299.0,
     "currency": "TWD",
     "sku": "161741",
     "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741",
@@ -229,7 +229,7 @@ DEMO_BASKET = [
   },
   {
     "name": "Sony 3.1聲道 BRAVIA Theatre Bar 5 單件式喇叭搭配無線重低音揚聲器 HT-B500 |...",
-    "price": 11949.0,
+    "price": 9549.0,
     "currency": "TWD",
     "sku": "162420",
     "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Sony-31-Channel-BRAVIA-Theatre-Bar-5-Soundbar-with-Wireless-Subwoofer-HT-B500/p/162420",
