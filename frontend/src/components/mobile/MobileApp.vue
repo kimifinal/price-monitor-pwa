@@ -210,16 +210,19 @@ function onNotifyGoWatch() {
         <span class="m-brand-name">好市多雷達</span>
       </div>
       <div class="m-appbar-mid">
-        <MobileIcon name="search" :size="18" />
-        <input
-          v-model="searchQuery"
-          class="m-search"
-          type="search"
-          inputmode="search"
-          :aria-label="searchAriaLabel"
-          :placeholder="searchPlaceholder"
-          :disabled="!searchEnabled"
-        />
+        <!-- #132: search icon 收進 input 欄位內（絕對定位於輸入框左側） -->
+        <div class="m-search-wrap">
+          <MobileIcon name="search" :size="18" />
+          <input
+            v-model="searchQuery"
+            class="m-search"
+            type="search"
+            inputmode="search"
+            :aria-label="searchAriaLabel"
+            :placeholder="searchPlaceholder"
+            :disabled="!searchEnabled"
+          />
+        </div>
         <button
           type="button"
           class="m-appbar-btn m-appbar-bell"
@@ -380,10 +383,28 @@ function onNotifyGoWatch() {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* #132: search icon 收進 input 欄位內 — wrap 承 flex 伸縮（原 input 的
+   flex 語意），icon 絕對定位於輸入框左側、不吃點擊（pointer-events:none）。 */
+.m-search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.m-search-wrap svg,
+.m-search-wrap [class*='icon'] {
+  position: absolute;
+  left: var(--sp-3); /* 12px — mockup 的 icon 左距， rides --sp token SSOT */
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--m-muted);
+}
 .m-search {
   flex: 1 1 auto;
   min-width: 0;
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 36px;
   border: 1px solid var(--m-hairline);
   border-radius: var(--radius-pill);
   background: var(--m-card);
