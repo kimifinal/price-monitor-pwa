@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MvmMobileCatalog from '../../src/components/mobile/MvmMobileCatalog.vue'
 import MvmMobileProductCard from '../../src/components/mobile/MvmMobileProductCard.vue'
-import { loadMvmCatalog, sectionHeader, isPeriodExpired, activePeriods } from '../../src/lib/mvm.js'
+import { loadMvmCatalog, sectionHeader, isPeriodExpired, activePeriods, defaultActiveTabForToday } from '../../src/lib/mvm.js'
 
 // #49 (案 B) — the warm MVM 檔期 view (the "特價" tab) + its product card.
 //
@@ -146,7 +146,9 @@ describe('MvmMobileCatalog.vue — 已過期 檔期 移除 + chip slider (#49 Ki
       props: { tabs, priceTypes: c.priceTypes, sourceDate: '2026/11/16', refDate: new Date(2026, 10, 21) },
     })
     expect(w.find('.mvm-empty-all').exists()).toBe(true)
-    expect(w.find('.mvm-empty-all').text()).toBe('全部檔期已結束')
+    // #131: gap-day graceful empty copy (Kimi 拍板) — replaces 「全部檔期已結束」;
+    // 「本檔期尚無可顯示品項」means "a 檔期 is selected but has no items", wrong here.
+    expect(w.find('.mvm-empty-all').text()).toBe('目前無進行中檔期・敬請期待')
     expect(w.find('[data-tab-id="a"]').exists()).toBe(false)
     expect(w.find('[data-tab-id="b"]').exists()).toBe(false)
     expect(w.find('[data-mvm-filter]').exists()).toBe(false) // no section when nothing is open
@@ -200,6 +202,64 @@ describe('isPeriodExpired / activePeriods (#49) — only expired dropped, null-s
     const out = activePeriods(c.tabs, REF)
     const w2 = out.find((t) => t.tab_id === 'fy27p4-mvm2-w2') // 到 12/20, 0 listed products
     expect(w2).toBeTruthy()
+  })
+})
+
+// #131 — 官方撤頁的幽靈檔期 (bake 標 removed:true) + gap 日 graceful empty。
+// 根因:no-date 佔位檔期在 isPeriodExpired 語意下「永不過期」,官網撤頁後
+// (CMS 404) 仍留在 activePeriods 佔用 OPEN chip 並 fallback 成首屏。removed
+// 標記是 bake 端確定性 404 的證據;前端只消費它,向後相容(無此欄位行為不變)。
+describe('#131 — removed 幽靈檔期不佔 activePeriods / 首屏', () => {
+  const GAP_REF = new Date(2026, 11, 25) // gap 日:weekday 到 12/18、w2 到 12/20 皆已過期
+  const GHOST = { tab_id: 'ghost-bf', label: '黑色購物週', period: '敬請期待', removed: true, products: [] }
+  const LIVE = { tab_id: 'live-1', label: '進行中', period: '2026-12-01 ~ 12/31', products: [{ sku: 1 }] }
+
+  it('activePeriods drops a removed no-date 檔期 (the ghost that never expires)', () => {
+    const out = activePeriods([GHOST, LIVE], GAP_REF)
+    expect(out.map((t) => t.tab_id)).toEqual(['live-1'])
+  })
+
+  it('a tab WITHOUT the removed field is unaffected (向後相容)', () => {
+    const legacyGhost = { tab_id: 'legacy', label: '網購星期一', period: '敬請期待', products: [] }
+    const out = activePeriods([legacyGhost], GAP_REF)
+    expect(out.map((t) => t.tab_id)).toEqual(['legacy']) // no-date → 永不過期,kept
+  })
+
+  it('defaultActiveTabForToday never falls back over a removed ghost', () => {
+    // ghost listed FIRST (list[0]) — the #96 old-rule fallback must still pick
+    // the real (expired) 檔期 with products, never the removed placeholder.
+    const tabs = [GHOST, { tab_id: 'ended', period: '2026-11-30 ~ 12/18', products: [{ sku: 2 }] }]
+    expect(defaultActiveTabForToday(tabs, '', GAP_REF)).toBe('ended')
+    // every tab removed → the honest '' (empty pool), not a ghost
+    expect(defaultActiveTabForToday([GHOST], '', GAP_REF)).toBe('')
+  })
+
+  it('a removed ghost among OPEN 檔期 renders no chip and never becomes active', () => {
+    const w = mount(MvmMobileCatalog, {
+      props: { tabs: [GHOST, LIVE], priceTypes: c.priceTypes, sourceDate: '', refDate: GAP_REF },
+    })
+    expect(w.find('[data-tab-id="ghost-bf"]').exists()).toBe(false) // no OPEN chip for it
+    expect(w.findAll('.mvm-chip')).toHaveLength(1)
+    expect(w.findAll('.mvm-list')[0].attributes('data-active-tab')).toBe('live-1')
+    expect(w.findAll('.m-card')).toHaveLength(1)
+  })
+
+  it('gap day (all 檔期 expired + ghosts removed) → graceful empty, no 本檔期尚無可顯示品項', () => {
+    const w = mount(MvmMobileCatalog, {
+      props: {
+        tabs: [
+          { tab_id: 'wd', label: '平日', period: '2026-11-30 ~ 12/18', products: [{ sku: 3 }] },
+          GHOST,
+        ],
+        priceTypes: c.priceTypes,
+        sourceDate: '',
+        refDate: GAP_REF,
+      },
+    })
+    expect(w.find('.mvm-empty-all').exists()).toBe(true)
+    expect(w.find('.mvm-empty-all').text()).toBe('目前無進行中檔期・敬請期待')
+    expect(w.text()).not.toContain('本檔期尚無可顯示品項') // wrong semantics for a gap day
+    expect(w.find('.mvm-chip').exists()).toBe(false)
   })
 })
 

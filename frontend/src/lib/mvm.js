@@ -106,8 +106,13 @@ export function defaultActiveTabForToday(tabs, initialTab, refDate) {
   )
   if (live) return live.tab_id
   // Nothing open today: the old rule, but never over a not-yet-started 檔期
-  // (an all-future pool leaves it empty, so '' is the honest answer).
-  return defaultActiveTab(list.filter((t) => !notYetStarted(t)), '')
+  // (an all-future pool leaves it empty, so '' is the honest answer) and never
+  // over a #131 官方撤頁 removed 檔期 — a ghost placeholder must not own the
+  // first screen just because every real 檔期 has ended.
+  return defaultActiveTab(
+    list.filter((t) => !notYetStarted(t) && !(t && t.removed)),
+    '',
+  )
 }
 
 /**
@@ -391,17 +396,21 @@ export function isPeriodExpired(tab, refDate) {
 
 /**
  * The 檔期 to actually OFFER: drop ONLY the 已過期 ones (Kimi's ask, an expired
- * 檔期 is removed rather than shown). Everything else stays, INCLUDING
- * empty-but-future 檔期: only expiration filters, so an empty future 檔期 is
- * still a real 檔期 to open. Pure + null-safe; reuses isPeriodExpired so "today"
- * stays injectable.
+ * 檔期 is removed rather than shown) and the #131 官方撤頁 ones (CMS page 404 →
+ * the bake marks the tab `removed: true`). Everything else stays, INCLUDING
+ * empty-but-future 檔期: only expiration / removal filters, so an empty future
+ * 檔期 is still a real 檔期 to open. The removal check matters because a
+ * date-less 佔位檔期（「敬請期待」）would otherwise NEVER expire and keep a
+ * ghost tab on the first screen. Pure + null-safe; reuses isPeriodExpired so
+ * "today" stays injectable. Backward compatible: tabs without a `removed`
+ * field behave exactly as before.
  * @param {Array<object>} tabs
  * @param {Date} [refDate]
  * @returns {Array<object>} a filtered copy (never mutates the input)
  */
 export function activePeriods(tabs, refDate) {
   const list = Array.isArray(tabs) ? tabs : []
-  return list.filter((t) => !isPeriodExpired(t, refDate))
+  return list.filter((t) => !(t && t.removed) && !isPeriodExpired(t, refDate))
 }
 
 /**

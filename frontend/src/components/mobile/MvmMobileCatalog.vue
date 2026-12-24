@@ -263,8 +263,10 @@ watch([() => props.searchQuery, () => props.tabs], () => {
       />
     </template>
 
-    <!-- every 檔期 已結束: a graceful empty state — no raw data / no "N/A" -->
-    <p v-else class="mvm-empty mvm-empty-all">全部檔期已結束</p>
+    <!-- #131 gap day（所有檔期已過期/官方撤頁、新檔期未公布的空窗）: Kimi 拍板的
+         graceful empty 文案——「本檔期尚無可顯示品項」語意是『有選定檔期但沒貨』,
+         不適用 gap 日;也不回退顯示過期價格。 -->
+    <p v-else class="mvm-empty mvm-empty-all">目前無進行中檔期・敬請期待</p>
 
     <p v-if="sourceDate" class="mvm-foot">圖片欄待補 · 資料於 {{ sourceDate }} 抓取，離線 baked。</p>
   </section>

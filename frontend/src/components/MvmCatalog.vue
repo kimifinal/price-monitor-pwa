@@ -34,7 +34,15 @@ const props = defineProps({
 const activeTab = ref(defaultActiveTabForToday(props.tabs, props.initialTab))
 
 const activeTabObj = computed(
-  () => props.tabs.find((t) => t && t.tab_id === activeTab.value) || props.tabs[0] || {},
+  () =>
+    // #131: the first find honours an explicit selection (even a removed
+    // archive 檔期 the user clicked); the fallbacks only fire when the default
+    // resolved to '' (empty pool) — there a 官方撤頁 ghost must not own the
+    // first screen, so prefer a live tab, else the very first (honest empty).
+    props.tabs.find((t) => t && t.tab_id === activeTab.value) ||
+    props.tabs.find((t) => t && !t.removed) ||
+    props.tabs[0] ||
+    {},
 )
 
 // --- sort + filter (Q3/Q4). Default = 折幅 desc, the most useful ordering. ---

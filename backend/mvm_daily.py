@@ -16,6 +16,14 @@
         檔期，保留舊 bake 並在 manifest daily block 記 gap。
       - 部分檔期 SKU search API 無價格（price/basePrice null＝缺貨、或查無此
         SKU＝下架）→ 不烘＋逐筆 log，絕不以假價補位。
+  * #131（2026-12-25 實測）：官網把 blackfriday／cyberland 的「敬請期待」佔位頁
+    撤了（CMS API 回確定性 404）、menu 也不再列 → 舊 bake 的這兩個 0 筆 tab 變成
+    幽靈（無日期＝前端 isPeriodExpired 永不過期，仍佔 OPEN chip）。修法：refresh()
+    收集撤頁證據——manifest 追蹤 tab（cyberland）在遍歷階段即由 PageGoneError 得知
+    404；「不在 menu、manifest 未追蹤」的 prev-bake tab（黑色購物週——2026-11-16
+    偵測基準從未收錄它）另行探測其 CMS 頁。確定性 404 → 標 removed:true（前端
+    activePeriods 排除）；200 或仍在 menu → 解除；瞬時錯誤一律不標也不解除
+    （沿用 failed→kept 原則）。manifest daily.removed 誠實記錄。
 
 Pure stdlib. parse/merge/decide are PURE functions over parsed dicts/HTML — all
 network goes through the injected `fetch_json(url) -> dict` callable, so the
@@ -57,9 +65,21 @@ DAILY_METHOD = (
 # --------------------------------------------------------------------------
 # network (the only impure half; tests inject their own fetch_json)
 # --------------------------------------------------------------------------
+class PageGoneError(RuntimeError):
+    """#131: the CMS page answered a DETERMINISTIC HTTP 404 — 官方撤頁.
+
+    A RuntimeError subclass so every existing `except Exception` handler keeps
+    working unchanged; the distinct TYPE is what lets refresh() tell 撤頁 (safe
+    to mark a tab `removed`) from transient noise. Only 404 qualifies: 403/429
+    are access / rate-limit states, not evidence the page is gone, and network /
+    5xx / parse failures are wobble — none of them may ever mark a tab.
+    """
+
+
 def http_get_json(url: str, timeout: float = 15, retries: int = 3, delay: float = 0.6):
     """GET url → parsed JSON. 4xx is deterministic (no retry); 5xx / network /
-    parse failures retry with backoff. Raises RuntimeError after the last try."""
+    parse failures retry with backoff. Raises RuntimeError after the last try —
+    a 404 raises PageGoneError (#131), a RuntimeError subclass."""
     last = None
     for attempt in range(retries):
         try:
@@ -67,6 +87,8 @@ def http_get_json(url: str, timeout: float = 15, retries: int = 3, delay: float 
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            if exc.code == 404:  # #131: definitive 撤頁 signal — no retry
+                raise PageGoneError("GET %s → HTTP 404" % url) from exc
             if 400 <= exc.code < 500:  # deterministic — retrying cannot help
                 raise RuntimeError("GET %s → HTTP %d" % (url, exc.code)) from exc
             last = exc
@@ -308,13 +330,41 @@ def merge_bake(prev_tabs, live_menu, tab_results):
     return tabs, report
 
 
+def apply_removed_marks(tabs, page_gone, page_up, menu_ids):
+    """#131: fold official page-removal evidence into the bake's tabs (pure).
+
+    規則（誠實優先）：
+      * page_gone（本輪確定性 404＝官方撤頁）且不在 live menu → removed: true。
+        menu 仍在列＝官網主張該檔期進行中，比單一頁面 404 更強，故 menu 優先、
+        不標記（避免 CDN 單頁不一致誤殺）。
+      * page_up（本輪 200）或仍在 menu → 清除舊標記（檔期回來了／根本沒撤）。
+      * 本輪無證據（瞬時失敗、該 tab 未被抓取）→ 前一次 bake 的狀態原樣保留
+        （failed→kept：抖動既不標記也不解除，絕不因網路問題改寫事實）。
+
+    回傳本輪 bake 中所有帶 removed: true 的 tab_id 清單（給 manifest daily）。
+    """
+    for t in tabs:
+        tid = t.get("tab_id") if isinstance(t, dict) else None
+        if not tid:
+            continue
+        if tid in menu_ids:
+            t.pop("removed", None)  # 官網 menu 仍列它＝活著，解除任何舊標記
+        elif tid in page_gone:
+            t["removed"] = True
+        elif tid in page_up:
+            t.pop("removed", None)  # 頁面恢復 200 → 解除標記
+        # else: 無證據 → 保留 prev bake 自帶的標記狀態（不動）
+    return [t.get("tab_id") for t in tabs
+            if isinstance(t, dict) and t.get("removed")]
+
+
 # --------------------------------------------------------------------------
 # manifest advance (pure)
 # --------------------------------------------------------------------------
 def update_manifest(manifest, today, report, live_menu):
     """New manifest: tabs[] is the DETECTION baseline (mvm_detect) and stays
     untouched; scraped_at/method advance and a `daily` block records this
-    refresh's per-檔期 status + the honest gaps."""
+    refresh's per-檔期 status + the honest gaps (+ #131 removed 撤頁清單)."""
     out = dict(manifest or {})
     out["scraped_at"] = today
     out["method"] = DAILY_METHOD
@@ -350,6 +400,9 @@ def update_manifest(manifest, today, report, live_menu):
         "last_refresh": today,
         "live_tabs": live_tabs,
         "gaps": gaps,
+        # #131: 本輪 bake 中標記 removed 的檔期（官網 CMS 頁確定性 404＝撤頁）。
+        # 誠實記錄：讓「檔案還在、官網已撤」的差異無所遁形，前端據此排除幽靈 tab。
+        "removed": list(report.get("removed") or []),
         "note": ("tabs[] 為 2026-11-16 偵測基準（mvm_detect 用），不隨每日刷新改動；"
                  "daily block 記錄目前檔期狀態與缺口。賣場限定檔期價格需 vision 手動烘。"),
     }
@@ -367,6 +420,8 @@ def refresh(manifest, prev_bake, fetch_json, today, delay=0.15):
     result = {"bake": new mvm.json dict, "manifest": new manifest.json dict}.
     """
     report = {}
+    page_gone = set()  # #131: tab_ids whose CMS page answered a DETERMINISTIC 404
+    page_up = set()    # #131: tab_ids whose page answered 200 THIS run (liveness)
     pages, menu, seen = {}, [], set()
     menu_ok = False
     for t in (manifest or {}).get("tabs") or []:
@@ -376,6 +431,12 @@ def refresh(manifest, prev_bake, fetch_json, today, delay=0.15):
         try:
             page = fetch_json(CMS_PAGE_URL.format(tab_id=tid))
             menu_ok = True
+            page_up.add(tid)
+        except PageGoneError:
+            # #131: deterministic 404 = official page removal — record it (the
+            # bake marks the tab removed below); transient errors stay silent.
+            page_gone.add(tid)
+            page = None
         except Exception:
             page = None
         if isinstance(page, dict):
@@ -390,6 +451,26 @@ def refresh(manifest, prev_bake, fetch_json, today, delay=0.15):
         return None, {"abort": "所有 CMS 檔期頁抓取失敗——保留舊 artifacts"}
     if not menu:
         return None, {"abort": "CMS menu 為空（無目前檔期？）——保留舊 artifacts"}
+
+    # #131: prev-bake tabs the menu no longer lists and the manifest does not
+    # track (blackfriday — the 2026-11-16 detection baseline never recorded it —
+    # is the known case). Probe their CMS pages: a deterministic 404 is the only
+    # removal evidence for an untracked tab; wobble marks nothing.
+    tracked = {t.get("tab_id") for t in (manifest or {}).get("tabs") or [] if isinstance(t, dict)}
+    menu_ids = {e["tab_id"] for e in menu}
+    for pt in (prev_bake or {}).get("tabs") or []:
+        tid = pt.get("tab_id") if isinstance(pt, dict) else None
+        if not tid or tid in menu_ids or tid in tracked or tid in page_gone:
+            continue
+        try:
+            fetch_json(CMS_PAGE_URL.format(tab_id=tid))
+            page_up.add(tid)  # 200: page is up — clears any stale removed mark
+        except PageGoneError:
+            page_gone.add(tid)
+        except Exception:
+            pass  # transient — never mark on wobble
+        if delay:
+            time.sleep(delay)
     tab_results = {}
     for e in menu:
         tid = e["tab_id"]
@@ -418,6 +499,9 @@ def refresh(manifest, prev_bake, fetch_json, today, delay=0.15):
                 decisions.append((item, action, detail))
         tab_results[tid] = {"decisions": decisions, "failed": failed}
     tabs, report = merge_bake((prev_bake or {}).get("tabs"), menu, tab_results)
+    # #131: official page removals → removed: true on the bake's tabs; the list
+    # goes into the manifest daily block so the gap is honest and auditable.
+    report["removed"] = apply_removed_marks(tabs, page_gone, page_up, menu_ids)
     new_bake = dict(prev_bake or {})  # preserves the existing key order
     new_bake["tabs"] = tabs
     new_bake["source_date"] = today
