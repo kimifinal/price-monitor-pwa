@@ -25,9 +25,15 @@ const mountAt = (props = {}) =>
   })
 
 describe('MvmMobileCatalog.vue — 6 檔 chips + section title + full list, no buy/online toggle', () => {
-  it('renders all 7 檔期 chips on the horizontal axis (Kimi 11-22: 黑色購物週 added)', () => {
+  it('renders one chip per OPEN 檔期 on the horizontal axis', () => {
     const w = mountAt()
-    expect(w.findAll('.mvm-chip')).toHaveLength(7)
+    // #131: the chip set follows activePeriods at the pinned REF — 已過期 dropped,
+    // #131 removed ghosts dropped — derived from the bake (count + order equality)
+    // so the test is green before AND after the removed marks land.
+    const expected = activePeriods(c.tabs, REF)
+    const chips = w.findAll('.mvm-chip')
+    expect(chips).toHaveLength(expected.length)
+    expect(chips.map((n) => n.attributes('data-tab-id'))).toEqual(expected.map((t) => t.tab_id))
   })
 
   it('opens the first 檔期 with products and renders its FULL item list', () => {
@@ -73,9 +79,14 @@ describe('MvmMobileCatalog.vue — 6 檔 chips + section title + full list, no b
     expect(w.findAll('.m-card')).toHaveLength(c.tabs[3].products.length) // index 3 after insert
   })
 
-  it('an empty 檔期 shows the empty-state, not a blank list', async () => {
-    const w = mountAt({ initialTab: 'fy27p4-mvm2-cyberland' })
+  it('an empty 檔期 shows the empty-state, not a blank list', () => {
+    // #131: the real bake's no-date empty 檔期 (黑色購物週/網購星期一) are now
+    // removed ghosts that render no chip — verify the empty-state contract with
+    // a synthetic OPEN-but-empty 檔期, independent of bake contents.
+    const emptyOpen = { tab_id: 'synth-empty-open', label: '空檔期', period: '2026/11/10 ~ 12/31', products: [] }
+    const w = mountAt({ tabs: [emptyOpen], initialTab: 'synth-empty-open' })
     expect(w.find('.mvm-empty').exists()).toBe(true)
+    expect(w.find('.mvm-empty').text()).toBe('本檔期尚無可顯示品項')
     expect(w.findAll('.m-card')).toHaveLength(0)
   })
 
@@ -90,31 +101,36 @@ describe('MvmMobileCatalog.vue — 6 檔 chips + section title + full list, no b
 })
 
 describe('MvmMobileCatalog.vue — 已過期 檔期 移除 + chip slider (#49 Kimi corrections)', () => {
-  it('renders ONLY the active 檔期 chips; the 已過期 one (到 11/20) is absent from the DOM', () => {
-    const w = mountAt({ refDate: new Date(2026, 10, 21) }) // pin today to 11/21
+  it('renders ONLY the OPEN 檔期 chips — 已過期 and #131 removed are absent from the DOM', () => {
+    const REF2 = new Date(2026, 10, 21) // pin today to 11/21
+    const w = mountAt({ refDate: REF2 })
+    const expected = activePeriods(c.tabs, REF2)
     const chips = w.findAll('.mvm-chip')
-    expect(chips).toHaveLength(6) // 7 檔期 − 1 已過期 (到 11/20) = 6
-    expect(w.find('[data-tab-id="fy27p3-mvm2-weekday"]').exists()).toBe(false) // 到 11/20 -> gone
-    expect(w.find('[data-tab-id="fy27p3-mvm2-w1"]').exists()).toBe(true) // 到 11/22 -> kept
-    expect(w.find('[data-tab-id="fy27p4-mvm2-cyberland"]').exists()).toBe(true) // 網購星期一 敬請期待 -> kept
-    expect(w.find('[data-tab-id="fy27p4-mvm2-blackfriday"]').exists()).toBe(true) // 黑色購物週 敬請期待 -> kept
+    // #131: the chip set is derived from activePeriods at REF2 (已過期 + removed
+    // dropped) instead of a hard-coded count — green before AND after marks land.
+    expect(chips.map((n) => n.attributes('data-tab-id'))).toEqual(expected.map((t) => t.tab_id))
+    // #49 anchor: the 到 11/20 檔期 is 已過期 at 11/21 → absent (holds whether
+    // dropped for expiry or for a future removed mark — either way, no chip).
+    expect(w.find('[data-tab-id="fy27p3-mvm2-weekday"]').exists()).toBe(false)
   })
 
   it('each dated 檔期 chip stacks the name over its range (two lines); no-date reads 敬請期待', () => {
-    const w = mountAt() // REF 11/20 -> all 7 active
-    const w1 = w.find('[data-tab-id="fy27p3-mvm2-w1"]') // 10/26 ~ 11/22 (two lines)
+    const w = mountAt() // REF 11/20 → w1 (到 11/22) is OPEN
+    const w1 = w.find('[data-tab-id="fy27p3-mvm2-w1"]')
+    expect(w1.exists()).toBe(true)
     expect(w1.find('.mvm-chip-label').exists()).toBe(true)
     expect(w1.find('.mvm-chip-end').exists()).toBe(true)
     expect(w1.find('.mvm-chip-label').text()).toBe('優惠期間')
     expect(w1.find('.mvm-chip-end').text()).toBe('10/26 ~ 11/22') // Kimi 11-22: range format
-    // the no-date 檔期 (黑色購物週 / 網購星期一) shows "敬請期待", not blank (Kimi 11-22)
-    const blackFriday = w.find('[data-tab-id="fy27p4-mvm2-blackfriday"]')
-    expect(blackFriday.find('.mvm-chip-label').text()).toBe('黑色購物週')
-    expect(blackFriday.find('.mvm-chip-end').exists()).toBe(true)
-    expect(blackFriday.find('.mvm-chip-end').text()).toBe('敬請期待')
-    const cyberland = w.find('[data-tab-id="fy27p4-mvm2-cyberland"]')
-    expect(cyberland.find('.mvm-chip-label').text()).toBe('網購星期一')
-    expect(cyberland.find('.mvm-chip-end').text()).toBe('敬請期待')
+    // #131: the no-date 敬請期待 chip is verified with a synthetic 檔期 that is
+    // NOT removed — the real bake's no-date 佔位 (黑色購物週/網購星期一) are now
+    // removed ghosts that render no chip at all (covered in the #131 block below).
+    const nodate = { tab_id: 'synth-nodate', label: '黑色購物週', period: '敬請期待', products: [] }
+    const w2 = mountAt({ tabs: [nodate] })
+    const chip = w2.find('[data-tab-id="synth-nodate"]')
+    expect(chip.find('.mvm-chip-label').text()).toBe('黑色購物週')
+    expect(chip.find('.mvm-chip-end').exists()).toBe(true)
+    expect(chip.find('.mvm-chip-end').text()).toBe('敬請期待')
   })
 
   it('the default active skips an EXPIRED first 檔期 and opens the first OPEN one with products', () => {
@@ -185,17 +201,24 @@ describe('isPeriodExpired / activePeriods (#49) — only expired dropped, null-s
     expect(isPeriodExpired({}, REF)).toBe(false)
   })
 
-  it('activePeriods drops the only 已過期 檔期 at 11/21 and keeps the rest incl. the no-date ones', () => {
+  it('activePeriods drops 已過期 and #131 removed 檔期 at 11/21, keeps the rest (incl. no-date)', () => {
     const out = activePeriods(c.tabs, REF)
-    expect(out.map((t) => t.tab_id)).toEqual([
-      'fy27p3-mvm2-w1', // 到 11/22
-      'fy27p4-mvm2-blackfriday', // 黑色購物週 敬請期待 — no date, kept
-      'fy27p4-mvm2-cyber', // 到 12/06
-      'fy27p4-mvm2-weekday', // 到 12/18
-      'fy27p4-mvm2-cyberland', // 敬請期待 (no date, kept)
-      'fy27p4-mvm2-w2', // 到 12/20
-    ])
-    expect(out.find((t) => t.tab_id === 'fy27p3-mvm2-weekday')).toBeFalsy() // 到 11/20 -> 已過期
+    const ids = out.map((t) => t.tab_id)
+    // #49 anchor: the 到 11/20 檔期 is 已過期 at 11/21 → dropped.
+    expect(ids).not.toContain('fy27p3-mvm2-weekday')
+    // soundness: nothing 已過期 or removed survives the filter.
+    for (const t of out) {
+      expect(isPeriodExpired(t, REF)).toBe(false)
+      expect(t.removed).toBeFalsy()
+    }
+    // completeness: every 檔期 that is neither 已過期 nor removed is kept —
+    // including no-date 敬請期待 佔位 (with or without a removed field). Derived
+    // from the bake, so green before AND after the #131 removed marks land.
+    for (const t of c.tabs) {
+      if (!t.removed && !isPeriodExpired(t, REF)) {
+        expect(ids).toContain(t.tab_id)
+      }
+    }
   })
 
   it('does NOT drop an empty-but-future 檔期 (Kimi only asked about expired)', () => {
