@@ -31,21 +31,28 @@ import mvmData from '../data/mvm.json'
 // #56:「線上」列序列＝每日目錄價觀測（costco-history，與 history.js recordBySku 同源）
 // ＋MVM 檔期點合併。build-time import（與 history.js 同一模式），零網路。
 import costcoHistoryData from '../data/costco-history.json'
+// #135: live-first — master 最新 bake/snapshot（live-data bootstrap 填入的 slot）
+// 優先；bundled import 降為離線 fallback。slot 無值時行為與純 bundled 完全相同。
+import { resolveMvmSource, resolveHistorySource } from './live-data.js'
 // TWD grouping lives in ONE place (format.js, issue #25). The warm mobile card
 // shows a "$" sign (the mockup), so it reuses formatTWD for the 千分位 grouping
 // and prefixes "$" itself — grouping stays single-source, no second formatter.
 import { formatTWD } from './format.js'
 
 /**
- * The catalog snapshot, as the baked JSON is shipped. Pure + synchronous so the
- * UI mounts it with no async dance and no network (offline-first).
+ * The catalog snapshot — #135 live-first：master 最新 bake（live-data slot）
+ * 有值時讀它，否則回落 bundled mvm.json（離線 fallback）。仍是 pure +
+ * synchronous：讀 slot 讓 computed 裡的呼叫建立 reactive tracking（App /
+ * MobileApp 以 computed 包這呼叫），bootstrap 換來源時整個目錄自動更新，
+ * 不需要 async dance。
  * @returns {{ tabs: Array<object>, priceTypes: object<string,object>, sourceDate: string }}
  */
 export function loadMvmCatalog() {
+  const src = resolveMvmSource(mvmData)
   // Normalize so EVERY 檔期 carries a `products` array — a couple of empty 檔期 in
   // the snapshot have no `products` key at all. Downstream (the lazy grid +
   // isEmptyTab) then treats a missing-tab and an empty-tab identically.
-  const rawTabs = Array.isArray(mvmData.tabs) ? mvmData.tabs : []
+  const rawTabs = Array.isArray(src.tabs) ? src.tabs : []
   return {
     tabs: rawTabs.map((t) =>
       t && t.products == null
@@ -54,8 +61,8 @@ export function loadMvmCatalog() {
           ? t
           : { ...t, products: [] },
     ),
-    priceTypes: mvmData.price_types || {},
-    sourceDate: mvmData.source_date || '',
+    priceTypes: src.price_types || {},
+    sourceDate: src.source_date || '',
   }
 }
 
@@ -456,8 +463,15 @@ function isPrice(v) {
 }
 
 let _onlineBySku = null
+// #135: memo 失效鍵 — 記錄這份 memo 是從哪組 source 建的（bundled import 為
+// 穩定 identity；live payload 換了 identity 就不同）。bootstrap 填入 slot 後
+// 再呼叫時 source identity 變了 → 重建，不會拿舊 memo 冒充新資料。
+let _onlineSrcMvm = null
+let _onlineSrcHist = null
 function buildOnlineRecordBySku() {
-  if (_onlineBySku) return _onlineBySku
+  const mvmSrc = resolveMvmSource(mvmData)
+  const histSrc = resolveHistorySource(costcoHistoryData)
+  if (_onlineBySku && _onlineSrcMvm === mvmSrc && _onlineSrcHist === histSrc) return _onlineBySku
   // 每個 sku 收集兩類真實點：campaign（MVM 檔期）＋ daily（每日目錄價觀測）。
   const map = new Map()
   const ensure = (key) => {
@@ -488,8 +502,9 @@ function buildOnlineRecordBySku() {
       if (prod.type) rec.priceTypes.add(String(prod.type))
     }
   }
-  // 每日目錄價觀測——與 history.js recordBySku 讀同一份 baked snapshot。
-  const items = Array.isArray(costcoHistoryData?.items) ? costcoHistoryData.items : []
+  // 每日目錄價觀測——#135: 與 history.js recordBySku 讀同一份 source（live
+  // 優先、bundled fallback），不再直接讀 build-time import。
+  const items = Array.isArray(histSrc?.items) ? histSrc.items : []
   for (const it of items) {
     if (!it || it.sku == null) continue
     const series = Array.isArray(it.series) ? it.series : []
@@ -547,6 +562,8 @@ function buildOnlineRecordBySku() {
     })
   }
   _onlineBySku = out
+  _onlineSrcMvm = mvmSrc
+  _onlineSrcHist = histSrc
   return out
 }
 

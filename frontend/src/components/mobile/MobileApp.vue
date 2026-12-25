@@ -19,6 +19,10 @@ import ProductDetail from './ProductDetail.vue'
 import NotifySheet from './NotifySheet.vue'
 import { loadMvmCatalog } from '../../lib/mvm.js'
 import { loadCatalog } from '../../lib/catalog.js'
+// #135: honest data state（live/loading/fallback）給 MvmMobileCatalog 的 footer。
+// bootstrap 由 App.vue 的 onMounted 觸發（MobileApp 在 production 永遠 mount
+// 在 App 內）；standalone mount（unit tests）不觸發 → slots 留 null → bundled。
+import { mvmDataState } from '../../lib/live-data.js'
 // #101: 頂欄搜尋 — 品名模糊比對的純過濾函數（全部／特價 tab 共用）。
 import { filterCatalog, filterMvmTabs } from '../../lib/search.js'
 // #82: reactive watch count for the 追蹤 tab badge (the store is the SSOT).
@@ -63,7 +67,9 @@ const selectedOnline = ref(null)
 const previousTab = ref('deal')
 
 // Offline-baked MVM 檔期 catalog (lib/mvm.js), rendered by the 特價 tab.
-const mvm = loadMvmCatalog()
+// #135: computed 包 loadMvmCatalog() — 讀 live-data slot 建立 reactive tracking，
+// App.vue 的 bootstrap 填入 slot 後特價 tab 自動 swap 成 master 最新 bake。
+const mvm = computed(() => loadMvmCatalog())
 
 // Offline-baked 全庫 catalog (lib/catalog.js, 10,049 items), rendered by the
 // 全部 tab (#50) — the 賣場/線上 sliding toggle + the whole catalog.
@@ -73,7 +79,7 @@ const catalog = loadCatalog()
 // 兩個 list view 收 filtered computed（純函數在 lib/search.js）。
 const searchQuery = ref('')
 const filteredCatalog = computed(() => filterCatalog(catalog, searchQuery.value))
-const filteredMvm = computed(() => filterMvmTabs(mvm.tabs, searchQuery.value))
+const filteredMvm = computed(() => filterMvmTabs(mvm.value.tabs, searchQuery.value))
 
 // #112: 只有 全部／特價 兩個 tab 的清單吃過濾；新品／追蹤／我的（與詳情頁）
 // 的清單不過濾——搜索框在這些 view 停用＋placeholder 提示，避免「打字無
@@ -260,6 +266,7 @@ function onNotifyGoWatch() {
         :tabs="filteredMvm"
         :price-types="mvm.priceTypes"
         :source-date="mvm.sourceDate"
+        :data-state="mvmDataState"
         :search-query="searchQuery"
         @navigate="openDetail"
       />

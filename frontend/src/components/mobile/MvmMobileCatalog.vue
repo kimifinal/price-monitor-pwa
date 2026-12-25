@@ -36,6 +36,10 @@ const props = defineProps({
   priceTypes: { type: Object, default: () => ({}) },
   initialTab: { type: String, default: '' },
   sourceDate: { type: String, default: '' },
+  // #135: honest data state — 'live' (master 最新 bake) | 'loading'
+  // (bootstrap 進行中，畫面上是 bundled 副本) | 'fallback' (離線 baked)。
+  // 預設 'fallback'：不傳時行為與 #135 前完全相同（誠實：那就是 bundled）。
+  dataState: { type: String, default: 'fallback' },
   refDate: { type: Date, default: null },
   // #113: the active 頂欄搜尋 query — the empty state points at the search
   // (「沒有符合搜尋的品項」) when the query zeroed every 檔期's products.
@@ -190,6 +194,19 @@ watch([() => props.searchQuery, () => props.tabs], () => {
   const target = resolveMvmJump(props.tabs, activeTabId.value, props.searchQuery)
   if (target && target !== activeTabId.value) selectedTab.value = target
 })
+
+// #135: footer 的來源標籤必須反映「實際載入的是什麼」——live 成功時不能再說
+// 「離線 baked」；loading 時明示「更新中」；fallback（含未傳 prop）維持原文案。
+// 與 MvmCatalog（desktop）的 footerText 同款語意、mobile 的「·」分隔風格。
+const footText = computed(() => {
+  if (props.dataState === 'live') {
+    return `圖片欄待補 · 資料於 ${props.sourceDate} 抓取，master 最新。`
+  }
+  if (props.dataState === 'loading') {
+    return `圖片欄待補 · 資料於 ${props.sourceDate} 抓取，離線副本 · 更新中…`
+  }
+  return `圖片欄待補 · 資料於 ${props.sourceDate} 抓取，離線 baked。`
+})
 </script>
 
 <template>
@@ -268,7 +285,10 @@ watch([() => props.searchQuery, () => props.tabs], () => {
          不適用 gap 日;也不回退顯示過期價格。 -->
     <p v-else class="mvm-empty mvm-empty-all">目前無進行中檔期・敬請期待</p>
 
-    <p v-if="sourceDate" class="mvm-foot">圖片欄待補 · 資料於 {{ sourceDate }} 抓取，離線 baked。</p>
+    <!-- #135: footer 的來源標籤必須反映「實際載入的是什麼」——live 成功時不能再
+         說「離線 baked」；loading 時明示「更新中」；fallback（含未傳 prop）維持
+         原文案。sourceDate 為空時整個 footer 不渲染（維持 v-if 語意）。 -->
+    <p v-if="sourceDate" class="mvm-foot">{{ footText }}</p>
   </section>
 </template>
 
