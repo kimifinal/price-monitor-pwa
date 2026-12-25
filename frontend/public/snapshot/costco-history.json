@@ -1,7 +1,7 @@
 {
   "snapshot_for": "/api/costco/history",
   "generated_by": "scripts/render_history_snapshot.py",
-  "count": 101,
+  "count": 103,
   "items": [
     {
       "sku": "110310",
@@ -5861,6 +5861,33 @@
       ]
     },
     {
+      "sku": "157136",
+      "name": "3M 淨呼吸 20公升雙效空氣清淨除濕機 FD-Y200L Plus",
+      "tag": "家電",
+      "current": 14399.0,
+      "current_is_real": true,
+      "low": 14399.0,
+      "high": 14399.0,
+      "drop_pct_from_high": 0.0,
+      "at_all_time_low": true,
+      "points": 1,
+      "real_points": 1,
+      "first_seen": "2026-12-25T00:00:00",
+      "last_seen": "2026-12-25T00:00:00",
+      "verdict": {
+        "verdict": "all_time_low",
+        "label": "歷史最低 👍",
+        "drop_pct": 0.0
+      },
+      "series": [
+        {
+          "observed_at": "2026-12-25T00:00:00",
+          "price": 14399.0,
+          "source": "costco"
+        }
+      ]
+    },
+    {
       "sku": "157137",
       "name": "Honeywell 空氣清淨機 HPA5350WTWV1",
       "tag": "家電",
@@ -7945,6 +7972,33 @@
         {
           "observed_at": "2026-12-25T00:00:00",
           "price": 13299.0,
+          "source": "costco"
+        }
+      ]
+    },
+    {
+      "sku": "162023",
+      "name": "Roborock 手持無線吸塵器 H60 Hub Plus",
+      "tag": "家電",
+      "current": 10099.0,
+      "current_is_real": true,
+      "low": 10099.0,
+      "high": 10099.0,
+      "drop_pct_from_high": 0.0,
+      "at_all_time_low": true,
+      "points": 1,
+      "real_points": 1,
+      "first_seen": "2026-12-25T00:00:00",
+      "last_seen": "2026-12-25T00:00:00",
+      "verdict": {
+        "verdict": "all_time_low",
+        "label": "歷史最低 👍",
+        "drop_pct": 0.0
+      },
+      "series": [
+        {
+          "observed_at": "2026-12-25T00:00:00",
+          "price": 10099.0,
           "source": "costco"
         }
       ]

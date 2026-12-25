@@ -9250,6 +9250,16 @@
   "synthetic": 0
  },
  {
+  "sku": "157136",
+  "name": "3M 淨呼吸 20公升雙效空氣清淨除濕機 FD-Y200L Plus",
+  "tag": "家電",
+  "price": 14399.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "157137",
   "name": "Honeywell 淨味空氣清淨機 HPA5350WTWV1",
   "tag": "家電",
@@ -12454,6 +12464,16 @@
   "name": "TCL 55吋 P6L 4K Google TV 智慧連網液晶顯示器 不含視訊盒 55P6L",
   "tag": "家電",
   "price": 13299.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "162023",
+  "name": "Roborock 手持無線吸塵器 H60 Hub Plus",
+  "tag": "家電",
+  "price": 10099.0,
   "currency": "TWD",
   "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
