@@ -1,6 +1,6 @@
 {
   "source": "Costco",
-  "source_date": "2026-12-24",
+  "source_date": "2026-12-25",
   "price_types": {
     "online_only": {
       "label": "僅限好市多線上購物",
@@ -608,7 +608,8 @@
       "description": "黑色購物週/網路周一 活動 以官方正式公告為準",
       "n_products": 0,
       "note": "2026-11-16 抓取時 Costco 尚未公布此檔期",
-      "products": []
+      "products": [],
+      "removed": true
     },
     {
       "tab_id": "fy27p4-mvm2-cyber",
@@ -855,7 +856,8 @@
       "url": "https://www.costco.com.tw/content/fy27p4-mvm2-cyberland",
       "n_products": 0,
       "note": "尚未開放 CMS 回傳 0 個產品",
-      "products": []
+      "products": [],
+      "removed": true
     },
     {
       "tab_id": "fy27p4-mvm2-w2",
