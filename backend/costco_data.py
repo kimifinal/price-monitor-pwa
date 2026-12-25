@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-24 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-25 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -192,13 +192,22 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/Kitchen-Appliances/Coffee-Machines-Blenders-Juicers/Recolte-Food-Chopper-RCP-3/p/162967"
   },
   {
-    "name": "TCL 55吋 P6L 4K Google TV 智慧連網液晶顯示器 不含視訊盒 55P6L",
-    "price": 13299.0,
+    "name": "TCL 65吋 4K Mini LED Google TV 量子智能液晶顯示器 不含視訊盒 65C6K | Cos...",
+    "price": 19989.0,
     "currency": "TWD",
-    "sku": "161741",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741",
+    "sku": "153537",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/60-69-TVs/TCL-65-inch-4K-Mini-LED-Google-TV-Smart-Monitor-without-Tuner-Box-65C6K/p/153537",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/60-69-TVs/TCL-65-inch-4K-Mini-LED-Google-TV-Smart-Monitor-without-Tuner-Box-65C6K/p/153537"
+  },
+  {
+    "name": "徠芬 往復式電動刮鬍刀 P3",
+    "price": 2409.0,
+    "currency": "TWD",
+    "sku": "163007",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Hair-Skin-Care-Tools/Laifen-Electric-Shaver-P3/p/163007",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Hair-Skin-Care-Tools/Laifen-Electric-Shaver-P3/p/163007"
   },
   {
     "name": "Sony 3.1聲道 BRAVIA Theatre Bar 5 單件式喇叭搭配無線重低音揚聲器 HT-B500 |...",
@@ -255,6 +264,15 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Dehumidifiers-Dry-Cabinets/Whirlpool-20-L-6th-Sense-Smart-Dehumidifier-WDEE20TW/p/143539"
   },
   {
+    "name": "TCL 55吋 P6L 4K Google TV 智慧連網液晶顯示器 不含視訊盒 55P6L",
+    "price": 13299.0,
+    "currency": "TWD",
+    "sku": "161741",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741",
+    "tag": "家電",
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Televisions-TV-Accessories/50-59-TVs/TCL-55-inch-P6L-4K-Google-TV-Smart-Monitor-without-Tuner-Box-55P6L/p/161741"
+  },
+  {
     "name": "Honeywell 濾網 HRF-ARVP300",
     "price": 2699.0,
     "currency": "TWD",
@@ -262,24 +280,6 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-Filter-HRF-ARVP300/p/157667",
     "tag": "家電",
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-Filter-HRF-ARVP300/p/157667"
-  },
-  {
-    "name": "Honeywell X560 UVC 殺菌空氣清淨機 HPA560WTW",
-    "price": 21599.0,
-    "currency": "TWD",
-    "sku": "158372",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-X560-UVC-Air-Purifier-HPA560WTW/p/158372",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-X560-UVC-Air-Purifier-HPA560WTW/p/158372"
-  },
-  {
-    "name": "伊萊克斯 空氣清淨機 Pure A9 PA91-406GY",
-    "price": 9269.0,
-    "currency": "TWD",
-    "sku": "136398",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Electrolux-Tailored-Air-Purifier-Pure-A9-PA91-406GY/p/136398",
-    "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Electrolux-Tailored-Air-Purifier-Pure-A9-PA91-406GY/p/136398"
   }
 ]
 

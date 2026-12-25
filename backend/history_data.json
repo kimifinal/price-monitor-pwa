@@ -1140,6 +1140,16 @@
   "synthetic": 0
  },
  {
+  "sku": "143539",
+  "name": "惠而浦 20公升第六感智能除濕機 WDEE20TW",
+  "tag": "家電",
+  "price": 8999.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "143549",
   "name": "BOSCH 60公分 4系列獨立式洗碗機 SMS4ITW00X",
   "tag": "家電",
@@ -2290,6 +2300,16 @@
   "synthetic": 0
  },
  {
+  "sku": "147918",
+  "name": "飛利浦 2.1 聲道 無線重低音杜比全景聲聲霸 TAB6309",
+  "tag": "家電",
+  "price": 7599.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "148022",
   "name": "Klipsch Flexus 無線聲霸 Core 100",
   "tag": "家電",
@@ -3220,6 +3240,16 @@
   "synthetic": 0
  },
  {
+  "sku": "149115",
+  "name": "Samsung 3.1聲道 兩件式家庭劇院含重低音 HW-S700D/ZW",
+  "tag": "家電",
+  "price": 9999.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "149173",
   "name": "Backbone Dyback Lite 電動升降桌 140公分 X 70公分",
   "tag": "3C",
@@ -3930,6 +3960,16 @@
   "synthetic": 0
  },
  {
+  "sku": "150874",
+  "name": "SHOKZ OpenSwim Pro S710 水陸兩用專業藍牙運動耳機 頁岩灰",
+  "tag": "3C",
+  "price": 4669.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "151006",
   "name": "Hisense 100吋 ULED MiniLED + QD 量子點 144Hz HSR240 VIDDA 智慧連...",
   "tag": "家電",
@@ -4210,6 +4250,16 @@
   "synthetic": 0
  },
  {
+  "sku": "153210",
+  "name": "JBL Flip Essential 2 可攜式防水藍牙喇叭",
+  "tag": "3C",
+  "price": 2999.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "153489",
   "name": "Philips Hi-fi 頭戴式藍牙耳機 TAH5209BK",
   "tag": "3C",
@@ -4406,6 +4456,16 @@
   "price": 2289.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "153489",
+  "name": "Philips Hi-fi 頭戴式藍牙耳機 TAH5209BK",
+  "tag": "3C",
+  "price": 2289.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -5166,6 +5226,16 @@
   "price": 24989.0,
   "currency": "TWD",
   "observed_at": "2026-12-09T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "153537",
+  "name": "TCL 65吋 4K Mini LED Google TV 量子智能液晶顯示器 不含視訊盒 65C6K | Cos...",
+  "tag": "家電",
+  "price": 19989.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -6710,6 +6780,16 @@
   "synthetic": 0
  },
  {
+  "sku": "153876",
+  "name": "JBL Live 670NC 耳罩式降噪藍牙耳機",
+  "tag": "3C",
+  "price": 1899.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "153992",
   "name": "創維 75吋 4K QLED HSR120 AI卡拉OK 聯網液晶顯示器 75Q750GK",
   "tag": "家電",
@@ -7680,6 +7760,16 @@
   "synthetic": 0
  },
  {
+  "sku": "154155",
+  "name": "JBL BAR 2.1 DEEP BASS (MK2) 2.1聲道條型音箱",
+  "tag": "家電",
+  "price": 9699.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "154298",
   "name": "Soodatek CAT.7 FFTP 雙屏蔽 10Gpbs 超高速網路線 RJ45 5公尺",
   "tag": "3C",
@@ -8056,6 +8146,16 @@
   "price": 5599.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "156610",
+  "name": "SteelSeries 賽睿 Arctis Pro 無線電競耳機麥克風",
+  "tag": "3C",
+  "price": 5599.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -9140,6 +9240,16 @@
   "synthetic": 0
  },
  {
+  "sku": "156974",
+  "name": "iClever BTH18 炫光無線兒童耳機",
+  "tag": "3C",
+  "price": 1079.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "157137",
   "name": "Honeywell 淨味空氣清淨機 HPA5350WTWV1",
   "tag": "家電",
@@ -9710,6 +9820,16 @@
   "synthetic": 0
  },
  {
+  "sku": "157137",
+  "name": "Honeywell 空氣清淨機 HPA5350WTWV1",
+  "tag": "家電",
+  "price": 9099.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "157488",
   "name": "Soodatek GaN PD140W 氮化鎵急速充電 USB-C 套裝",
   "tag": "3C",
@@ -10070,6 +10190,16 @@
   "synthetic": 0
  },
  {
+  "sku": "157667",
+  "name": "Honeywell 濾網 HRF-ARVP300",
+  "tag": "家電",
+  "price": 2699.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "157668",
   "name": "Oasis Super Pro 桌上型多溫氣泡開飲機 IF-3FIZZ01K",
   "tag": "家電",
@@ -10256,6 +10386,16 @@
   "price": 2289.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "158488",
+  "name": "TP-Link Tapo C425 電池式戶外安全攝影機",
+  "tag": "3C",
+  "price": 2289.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -10540,6 +10680,16 @@
   "synthetic": 0
  },
  {
+  "sku": "159435",
+  "name": "飛利浦 觸控螢幕真無線藍芽耳機 TAT6000",
+  "tag": "3C",
+  "price": 2899.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "159542",
   "name": "MMOMENT 512GB 磁性外接可攜式固態硬碟 SSD",
   "tag": "3C",
@@ -10820,6 +10970,16 @@
   "synthetic": 0
  },
  {
+  "sku": "159895",
+  "name": "PHILIPS 百年紀念半開放頭戴式藍牙耳機-TAH2000",
+  "tag": "3C",
+  "price": 1299.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "159985",
   "name": "DJI Osmo 360 套裝組 雙電池+自拍棒+收納包",
   "tag": "3C",
@@ -10866,6 +11026,16 @@
   "price": 14119.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "159985",
+  "name": "DJI Osmo 360 套裝組 雙電池+自拍棒+收納包",
+  "tag": "3C",
+  "price": 14119.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -11880,6 +12050,16 @@
   "synthetic": 0
  },
  {
+  "sku": "161367",
+  "name": "Soundcore AeroClip 開放式藍牙耳夾耳機",
+  "tag": "3C",
+  "price": 2599.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "161520",
   "name": "Samsung 55吋 Mini LED 4K AI 量子智慧顯示器 UA55M1EHAXXZW | Costco...",
   "tag": "家電",
@@ -12266,6 +12446,16 @@
   "price": 13299.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "161741",
+  "name": "TCL 55吋 P6L 4K Google TV 智慧連網液晶顯示器 不含視訊盒 55P6L",
+  "tag": "家電",
+  "price": 13299.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -13000,6 +13190,16 @@
   "synthetic": 0
  },
  {
+  "sku": "162420",
+  "name": "Sony 3.1聲道 BRAVIA Theatre Bar 5 單件式喇叭搭配無線重低音揚聲器 HT-B500 |...",
+  "tag": "家電",
+  "price": 9549.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "162427",
   "name": "Hawk 360° 旋轉升降螢幕架 附抽屜",
   "tag": "3C",
@@ -13570,6 +13770,16 @@
   "synthetic": 0
  },
  {
+  "sku": "162427",
+  "name": "Hawk 360° 旋轉升降螢幕架 附抽屜",
+  "tag": "3C",
+  "price": 839.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "162860",
   "name": "Klipsch GIG XL 藍牙派對音響 含Fiesta有線麥克風",
   "tag": "3C",
@@ -13910,6 +14120,16 @@
   "synthetic": 0
  },
  {
+  "sku": "162967",
+  "name": "Recolte 食物調理機 RCP-3 (有線版)",
+  "tag": "家電",
+  "price": 1539.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "162979",
   "name": "HP OmniBook 3 14吋 AI 筆記型電腦 14-HV0028AU",
   "tag": "3C",
@@ -13996,6 +14216,16 @@
   "price": 43499.0,
   "currency": "TWD",
   "observed_at": "2026-12-17T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "163007",
+  "name": "徠芬 往復式電動刮鬍刀 P3",
+  "tag": "家電",
+  "price": 2409.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -14350,6 +14580,16 @@
   "synthetic": 0
  },
  {
+  "sku": "163482",
+  "name": "Jamo Cinema 3 聲霸+重低音組合",
+  "tag": "家電",
+  "price": 10999.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "163729",
   "name": "Jabra Perform Go 4 藍牙耳機",
   "tag": "3C",
@@ -14560,6 +14800,16 @@
   "synthetic": 0
  },
  {
+  "sku": "163729",
+  "name": "Jabra Perform Go 4 藍牙耳機",
+  "tag": "3C",
+  "price": 2799.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "163730",
   "name": "JBL Cinema SB580 3.1聲道家庭劇院",
   "tag": "家電",
@@ -14766,6 +15016,16 @@
   "price": 10099.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "163730",
+  "name": "JBL Cinema SB580 3.1聲道家庭劇院",
+  "tag": "家電",
+  "price": 10099.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -14966,6 +15226,16 @@
   "price": 2999.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "163848",
+  "name": "墨覺 專業游泳骨傳導耳機",
+  "tag": "3C",
+  "price": 2999.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -15716,6 +15986,16 @@
   "price": 4249.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "169089",
+  "name": "Apple AirPods 5",
+  "tag": "3C",
+  "price": 4249.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  },
@@ -16630,6 +16910,16 @@
   "synthetic": 0
  },
  {
+  "sku": "3062725",
+  "name": "BOSE Solo Soundbar 電視音響 II",
+  "tag": "家電",
+  "price": 8149.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
   "sku": "6677010",
   "name": "DeWALT 得偉 乾濕兩用吸塵器",
   "tag": "家電",
@@ -17126,6 +17416,16 @@
   "price": 3399.0,
   "currency": "TWD",
   "observed_at": "2026-12-24T00:00:00",
+  "source": "costco",
+  "synthetic": 0
+ },
+ {
+  "sku": "6677010",
+  "name": "DeWALT 得偉 乾濕兩用吸塵器",
+  "tag": "家電",
+  "price": 3399.0,
+  "currency": "TWD",
+  "observed_at": "2026-12-25T00:00:00",
   "source": "costco",
   "synthetic": 0
  }
