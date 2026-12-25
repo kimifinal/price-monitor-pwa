@@ -1,6 +1,6 @@
 // search.js 的 vitest 覆蓋（#101）：品名模糊比對（不區分大小寫）＋
 // 全庫 catalog / MVM tabs 兩種資料形的過濾純函數。
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import {
   matchSearch,
@@ -354,12 +354,25 @@ describe('搜尋零命中空狀態文案 (#113)', () => {
     // MF-2 回歸防護：拔掉 MobileApp.vue 對 MvmMobileCatalog 的 :search-query
     // binding，Mvm 空狀態會靜默退回「本檔期尚無可顯示品項」、其餘測試全綠
     // ——這頁測試會紅。預設 active = 特價 tab，直接 setValue 無匹配 query。
-    const w = mount(MobileApp)
-    const input = w.find('.m-search')
-    expect(input.exists()).toBe(true)
-    await input.setValue(NO_MATCH)
-    expect(w.find('.mvm-empty').exists()).toBe(true)
-    expect(w.find('.mvm-empty').text()).toBe('沒有符合搜尋的品項')
+    //
+    // #131: MobileApp 不傳 ref-date → MvmMobileCatalog 用 live clock。在 gap 日
+    // （所有 dated 檔期已過期、#131 removed 幽靈亦被 activePeriods 排除）首屏
+    // 合法為 graceful empty「目前無進行中檔期・敬請期待」，per-檔期搜尋空狀態
+    // 的前提（有一個 OPEN 檔期承載清單）不成立。釘時鐘到 bake 快照日
+    // （2026-11-16，各 dated 檔期皆 OPEN），使本測試與 removed 標記落地與否、
+    // 與執行日是否為 gap 日皆無關，恒定驗證 :search-query 接線。
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 10, 16, 12, 0, 0))
+    try {
+      const w = mount(MobileApp)
+      const input = w.find('.m-search')
+      expect(input.exists()).toBe(true)
+      await input.setValue(NO_MATCH)
+      expect(w.find('.mvm-empty').exists()).toBe(true)
+      expect(w.find('.mvm-empty').text()).toBe('沒有符合搜尋的品項')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

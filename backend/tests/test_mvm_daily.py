@@ -6,10 +6,14 @@ Fixtures are trimmed copies of the real shapes captured 2026-12-19 (see #96).
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from mvm_daily import (  # noqa: E402
     CMS_PAGE_URL,
+    PageGoneError,
+    apply_removed_marks,
     decide_product,
     merge_bake,
     parse_body,
@@ -63,19 +67,26 @@ def _search(price, base, code):
 class FakeCostco:
     """fetch_json stand-in: CMS pages keyed by tab_id, search keyed by sku.
 
-    `fail_pages` / `fail_skus` raise (simulating network / HTTP failure)."""
+    `fail_pages` / `fail_skus` raise a generic RuntimeError (simulating
+    transient network / 5xx noise — must NEVER mark a tab removed).
+    `gone_pages` raises PageGoneError (simulating a deterministic HTTP 404 =
+    官方撤頁 — the only thing that may mark a tab removed, #131)."""
 
-    def __init__(self, pages, search, fail_pages=frozenset(), fail_skus=frozenset()):
+    def __init__(self, pages, search, fail_pages=frozenset(), fail_skus=frozenset(),
+                 gone_pages=frozenset()):
         self.pages = pages
         self.search = search
         self.fail_pages = fail_pages
         self.fail_skus = fail_skus
+        self.gone_pages = gone_pages
         self.urls = []
 
     def __call__(self, url):
         self.urls.append(url)
         if "cms/pages" in url:
             tid = url.split("pageLabelOrId=")[1].split("&")[0]
+            if tid in self.gone_pages:
+                raise PageGoneError("GET ... HTTP 404")
             if tid in self.fail_pages:
                 raise RuntimeError("GET ... HTTP 404")
             return self.pages[tid]
@@ -113,6 +124,28 @@ OLD_W2 = [_tab("fy27p4-mvm2-w2", [
     {"name": "KOHLER 電解水生成器", "sku": 151524, "orig": 1289, "promo": 969,
      "discount": 320, "cat": "家電"}], label="優惠期間", period="2026-11-30 ~ 12/20")]
 OLD_TABS = OLD_WD + OLD_W2
+
+# #131 fixtures（2026-12-25 實際 bake 的幽靈 tab）：blackfriday 從未出現在
+# manifest 2026-11-16 偵測基準（untracked，要靠 probe 探測）；cyberland 有被
+# 追蹤（manifest 遍歷即知 404）。兩者的「敬請期待」佔位頁都已被官網撤掉。
+GHOST_BF = _tab("fy27p4-mvm2-blackfriday", [], label="黑色購物週", period="敬請期待")
+GHOST_CL = _tab("fy27p4-mvm2-cyberland", [], label="網購星期一", period="敬請期待")
+MANIFEST_GHOSTS = {
+    "url": MANIFEST["url"],
+    "scraped_at": "2026-11-16",
+    "method": MANIFEST["method"],
+    "tabs": [
+        {"tab_id": "fy27p4-mvm2-weekday", "label": "平日限定 2026-11-30 ~ 12/18", "count": 9},
+        {"tab_id": "fy27p4-mvm2-w2", "label": "優惠期間 2026-11-30 ~ 12/20", "count": 39},
+        {"tab_id": "fy27p4-mvm2-cyberland", "label": "網購星期一", "count": 0},
+    ],
+}
+GHOST_SEARCH = {
+    "151524": _search(969.0, 1289.0, "151524"),
+    "87901": {"products": [{"code": "87901", "price": None, "basePrice": None}]},
+    "489": _search(489.0, 489.0, "489"),
+}
+GHOST_PAGES = {"fy27p4-mvm2-weekday": WEEKDAY_PAGE, "fy27p4-mvm2-w2": W2_PAGE}
 
 
 # ---------------------------------------------------------------- parsing --
@@ -425,6 +458,120 @@ def test_refresh_marks_an_anchorless_body_unresolved_and_bakes_no_empty_tab():
           if t["tab_id"] == "fy27p4-mvm2-weekday"][0]
     assert wd["products"][0]["promo"] == 359  # 舊 bake 保留
     assert not report["added_empty"]  # 失敗 ≠ 無驗證價：不烘 empty tab
+
+
+# --------------------------------------------------------------------- #131 --
+def test_apply_removed_marks_pure_rules():
+    # 純函數規則：確定性 404 標記、200/menu 解除、無證據保留 prev 狀態。
+    # menu 優先——官網 menu 仍列的檔期就算單頁 404 也不標（避免 CDN 誤殺）。
+    tabs = [
+        {"tab_id": "gone", "label": "A"},                       # 404 → 標記
+        {"tab_id": "up", "label": "B", "removed": True},        # 舊標記 + 200 → 解除
+        {"tab_id": "menu-tab", "label": "C", "removed": True},  # 舊標記 + 在 menu → 解除
+        {"tab_id": "stale", "label": "D", "removed": True},     # 無證據 → 保留舊標記
+        {"tab_id": "clean", "label": "E"},                      # 無證據 → 保持乾淨
+    ]
+    removed = apply_removed_marks(
+        tabs,
+        page_gone={"gone", "menu-tab"},
+        page_up={"up"},
+        menu_ids={"menu-tab"},
+    )
+    by_id = {t["tab_id"]: t for t in tabs}
+    assert by_id["gone"].get("removed") is True
+    assert "removed" not in by_id["up"]
+    assert "removed" not in by_id["menu-tab"]  # menu 優先，404 不標記
+    assert by_id["stale"].get("removed") is True  # 抖動不改寫事實
+    assert "removed" not in by_id["clean"]
+    assert removed == ["gone", "stale"]
+
+
+def test_refresh_marks_removed_on_deterministic_404():
+    # #131 核心場景（2026-12-25 實測重現）：tracked 的 cyberland 在 manifest
+    # 遍歷階段吃到 PageGoneError；untracked 的 blackfriday 由 probe 探測到 404。
+    # 兩者標 removed:true 並記進 manifest daily.removed；menu 上的活檔期不受影響。
+    fake = FakeCostco(GHOST_PAGES, GHOST_SEARCH,
+                      gone_pages={"fy27p4-mvm2-cyberland", "fy27p4-mvm2-blackfriday"})
+    prev_bake = {"tabs": OLD_TABS + [GHOST_BF, GHOST_CL]}
+    result, report = refresh(MANIFEST_GHOSTS, prev_bake, fake, "2026-12-25", delay=0)
+    assert result is not None
+    by_id = {t["tab_id"]: t for t in result["bake"]["tabs"]}
+    assert by_id["fy27p4-mvm2-blackfriday"].get("removed") is True
+    assert by_id["fy27p4-mvm2-cyberland"].get("removed") is True
+    assert "removed" not in by_id["fy27p4-mvm2-weekday"]  # 活檔期不受影響
+    assert "removed" not in by_id["fy27p4-mvm2-w2"]
+    # 幽靈 tab 的舊資料原樣保留（只加標記、不刪內容）
+    assert by_id["fy27p4-mvm2-blackfriday"]["label"] == "黑色購物週"
+    assert report["removed"] == ["fy27p4-mvm2-blackfriday", "fy27p4-mvm2-cyberland"]
+    assert result["manifest"]["daily"]["removed"] == report["removed"]
+    # untracked tab 真的被 probe 過（blackfriday 不在 manifest tabs[] 裡）
+    assert any("pageLabelOrId=fy27p4-mvm2-blackfriday" in u for u in fake.urls)
+
+
+def test_refresh_clears_removed_when_page_answers_200():
+    # removed 後頁面恢復 200 → 解除標記；又見 404 → 維持標記（誠實反映現況）。
+    pages = dict(GHOST_PAGES)
+    pages["fy27p4-mvm2-blackfriday"] = _page("", "")  # blackfriday 頁回來了
+    fake = FakeCostco(pages, GHOST_SEARCH, gone_pages={"fy27p4-mvm2-cyberland"})
+    prev_bake = {"tabs": OLD_TABS + [dict(GHOST_BF, removed=True),
+                                     dict(GHOST_CL, removed=True)]}
+    result, report = refresh(MANIFEST_GHOSTS, prev_bake, fake, "2026-12-26", delay=0)
+    assert result is not None
+    by_id = {t["tab_id"]: t for t in result["bake"]["tabs"]}
+    assert "removed" not in by_id["fy27p4-mvm2-blackfriday"]  # 200 → 解除
+    assert by_id["fy27p4-mvm2-cyberland"].get("removed") is True  # 還是 404 → 維持
+    assert report["removed"] == ["fy27p4-mvm2-cyberland"]
+    assert result["manifest"]["daily"]["removed"] == ["fy27p4-mvm2-cyberland"]
+
+
+def test_refresh_never_marks_on_transient_failure():
+    # 瞬時錯誤（generic RuntimeError＝5xx/網路抖動）絕不標記、也絕不解除舊標記
+    # （failed→kept：不因網路問題縮水或改寫事實）。
+    fake = FakeCostco(GHOST_PAGES, GHOST_SEARCH,
+                      fail_pages={"fy27p4-mvm2-cyberland", "fy27p4-mvm2-blackfriday"})
+    prev_bake = {"tabs": OLD_TABS + [GHOST_BF, dict(GHOST_CL, removed=True)]}
+    result, report = refresh(MANIFEST_GHOSTS, prev_bake, fake, "2026-12-25", delay=0)
+    assert result is not None  # menu 來自 weekday/w2，不因 ghost 失敗而 abort
+    by_id = {t["tab_id"]: t for t in result["bake"]["tabs"]}
+    assert "removed" not in by_id["fy27p4-mvm2-blackfriday"]  # 抖動不標記
+    assert by_id["fy27p4-mvm2-cyberland"].get("removed") is True  # 舊標記保留
+    # daily.removed 誠實反映「現行標記狀態」（stale mark 仍算在內）
+    assert report["removed"] == ["fy27p4-mvm2-cyberland"]
+
+
+def test_refresh_records_no_removed_for_clean_bake():
+    # 向後相容：無撤頁證據時 daily.removed 為空 list、tabs 不帶 removed 欄位。
+    fake = FakeCostco(GHOST_PAGES, GHOST_SEARCH)
+    result, report = refresh(MANIFEST, {"tabs": OLD_TABS}, fake, "2026-12-25", delay=0)
+    assert result is not None
+    assert report["removed"] == []
+    assert result["manifest"]["daily"]["removed"] == []
+    assert all("removed" not in t for t in result["bake"]["tabs"])
+
+
+def test_http_get_json_maps_404_to_page_gone(monkeypatch):
+    # http_get_json 的 HTTP 縫：確定性 404 → PageGoneError（不重試）；403/429
+    # → 一般 RuntimeError（非撤頁證據）。monkeypatch urlopen——仍不開 socket。
+    from email.message import Message
+    import urllib.error
+    import urllib.request
+
+    import mvm_daily
+
+    calls = []
+
+    def fake_urlopen(req, timeout=None):
+        calls.append(req.full_url)
+        code = 404 if "gone" in req.full_url else 403
+        raise urllib.error.HTTPError(req.full_url, code, "x", Message(), None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(PageGoneError):
+        mvm_daily.http_get_json("https://x/gone", retries=3, delay=0)
+    assert len(calls) == 1  # 404 是 Deterministic——不重試
+    with pytest.raises(RuntimeError) as excinfo:
+        mvm_daily.http_get_json("https://x/forbidden", retries=1, delay=0)
+    assert not isinstance(excinfo.value, PageGoneError)  # 403 ≠ 撤頁證據
 
 
 # ------------------------------------------------------ main() fail-safe --

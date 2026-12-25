@@ -6,6 +6,7 @@ import NewArrivalsMobile from '../../src/components/mobile/NewArrivalsMobile.vue
 import WatchMobile from '../../src/components/mobile/WatchMobile.vue'
 import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
 import MeMobile from '../../src/components/mobile/MeMobile.vue'
+import { loadMvmCatalog, activePeriods } from '../../src/lib/mvm.js'
 
 // #48 — the warm e-commerce mobile shell (案 B / #49).
 // The and 5-tab 底部導航: 特價 / 新品 / 追蹤 / 全部 / 我的.
@@ -24,9 +25,14 @@ const mountShell = () => mount(MobileApp)
 
 // The catalog is a 2026-11-16 snapshot. The 已過期 檔期 filter (activePeriods)
 // drops only 檔期 whose 結束日 has passed; the 11/20 檔期 slips past a later
-// "today". Pin the clock to the snapshot date so the full 7-檔期 assertion stays
+// "today". Pin the clock to the snapshot date so the chip-count assertion stays
 // deterministic instead of rotating with the wall clock. (Only the Date clock is
 // pinned here; microtask flushes from .trigger() still resolve.)
+//
+// #131: the OPEN-檔期 chip count is DERIVED via activePeriods at the pinned
+// clock (已過期 + removed 幽靈 both dropped by the same filter the component
+// uses) instead of hard-coding 7 — green before AND after removed marks land.
+const expectedOpenChips = () => activePeriods(loadMvmCatalog().tabs).length
 beforeAll(() => {
   vi.useFakeTimers()
   vi.setSystemTime(2026, 10, 16, 12, 0, 0)
@@ -52,9 +58,9 @@ describe('MobileApp.vue — 暖色 shell + 5-tab 導航 (特價/新品/追蹤/�
     const w = mountShell()
     // the 特價 tab (index 0) carries is-active
     expect(w.findAll('.m-tab')[0].classes()).toContain('is-active')
-    // the MVM 檔期 view is mounted: its 7 檔期 chips + catalog are present
+    // the MVM 檔期 view is mounted: its OPEN-檔期 chips + catalog are present
     expect(w.findComponent(MvmMobileCatalog).exists()).toBe(true)
-    expect(w.findAll('.mvm-chip')).toHaveLength(7) // Kimi 11-22: 黑色購物週 added
+    expect(w.findAll('.mvm-chip')).toHaveLength(expectedOpenChips()) // #131: derived, not hard-coded
     // and this default screen is NOT a placeholder
     expect(w.find('.m-placeholder').exists()).toBe(false)
   })
@@ -136,7 +142,7 @@ describe('MobileApp.vue — 暖色 shell + 5-tab 導航 (特價/新品/追蹤/�
     expect(w.findComponent(MeMobile).exists()).toBe(true)
     await w.findAll('.m-tab')[0].trigger('click') // back to 特價 (index 0)
     expect(w.findComponent(MvmMobileCatalog).exists()).toBe(true)
-    expect(w.findAll('.mvm-chip')).toHaveLength(7) // Kimi 11-22: 黑色購物週 added
+    expect(w.findAll('.mvm-chip')).toHaveLength(expectedOpenChips()) // #131: derived, not hard-coded
     expect(w.find('.m-placeholder').exists()).toBe(false)
   })
 
