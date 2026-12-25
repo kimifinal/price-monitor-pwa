@@ -878,5 +878,735 @@
         }
       ]
     }
+  ],
+  "campaigns": [
+    {
+      "tab_id": "hero-furnituresale",
+      "label": "指定家具 買多省多",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_FurnitureSale",
+      "source": "hero",
+      "n_products": 3,
+      "products": [
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    },
+    {
+      "tab_id": "hero-coffee",
+      "label": "國際咖啡日",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_Coffee",
+      "source": "hero",
+      "n_products": 10,
+      "products": [
+        {
+          "name": "西雅圖二合一咖啡 21公克 X 100入",
+          "sku": 109399,
+          "orig": 779,
+          "promo": 629,
+          "discount": 150
+        },
+        {
+          "name": "飛利浦 全自動義式咖啡機 EP2331",
+          "sku": 146253,
+          "orig": 16499,
+          "promo": 13099,
+          "discount": 3400
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "Nescafe Excella 雀巢無糖黑咖啡 900毫升 X 12 入",
+          "sku": 161342,
+          "orig": 599,
+          "promo": 485,
+          "discount": 114
+        },
+        {
+          "name": "Magnum 藍山調合咖啡豆 907公克",
+          "sku": 468577,
+          "orig": 739,
+          "promo": 599,
+          "discount": 140
+        },
+        {
+          "name": "星巴克 太妃核果風味拿鐵 + 焦糖瑪奇朵咖啡膠囊 48顆 適用NESCAFE Dolce Gusto機器",
+          "sku": 136549,
+          "orig": 999,
+          "promo": 799,
+          "discount": 200
+        },
+        {
+          "name": "星巴克 派克市場 + 家常美式咖啡膠囊 72顆 適用NESCAFE Dolce Gusto機器",
+          "sku": 136621,
+          "orig": 1549,
+          "promo": 1209,
+          "discount": 340
+        },
+        {
+          "name": "西雅圖 即品約克夏奶茶 25公克 X 100入 X 120組",
+          "sku": 156877,
+          "orig": 71999,
+          "promo": 57359,
+          "discount": 14640
+        },
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    },
+    {
+      "tab_id": "hero-keepwarm",
+      "label": "保暖禦寒",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_KeepWarm",
+      "source": "hero",
+      "n_products": 22,
+      "products": [
+        {
+          "name": "正負零 23公升 除濕機 XQJ-DC020",
+          "sku": 160787,
+          "orig": 14599,
+          "promo": 11599,
+          "discount": 3000
+        },
+        {
+          "name": "Life Comfort 隨意毯 152公分 X 177公分",
+          "sku": 1796171,
+          "orig": 555,
+          "promo": 439,
+          "discount": 116
+        },
+        {
+          "name": "伊萊克斯 12公升極適家居 500 清淨除濕機 ED1251DD",
+          "sku": 154926,
+          "orig": 12789,
+          "promo": 9789,
+          "discount": 3000
+        },
+        {
+          "name": "Tommy Hilfiger 男輕量軟殼外套",
+          "sku": 2007566,
+          "orig": 1599,
+          "promo": 1279,
+          "discount": 320
+        },
+        {
+          "name": "惠而浦 20公升第六感智能除濕機 WDEE20TW",
+          "sku": 143539,
+          "orig": 11299,
+          "promo": 8999,
+          "discount": 2300
+        },
+        {
+          "name": "Hotel Suite 雙人鵝絨絲被 180公分 X 210公分",
+          "sku": 136305,
+          "orig": 2799,
+          "promo": 2239,
+          "discount": 560
+        },
+        {
+          "name": "32 Degrees 男羽絨背心",
+          "sku": 1789710,
+          "orig": 1029,
+          "promo": 819,
+          "discount": 210
+        },
+        {
+          "name": "艾美特 紅外線電暖爐 Air9 木紋色",
+          "sku": 161097,
+          "orig": 2599,
+          "promo": 2049,
+          "discount": 550
+        },
+        {
+          "name": "32 Degrees 女羽絨背心",
+          "sku": 2010332,
+          "orig": 849,
+          "promo": 649,
+          "discount": 200
+        },
+        {
+          "name": "Tommy Hilfiger 女連帽外套",
+          "sku": 178618,
+          "orig": 1599,
+          "promo": 1269,
+          "discount": 330
+        },
+        {
+          "name": "3M 淨呼吸 20公升雙效空氣清淨除濕機 FD-Y200L Plus",
+          "sku": 157136,
+          "orig": 17999,
+          "promo": 14399,
+          "discount": 3600
+        },
+        {
+          "name": "32 Degrees 女羽絨外套",
+          "sku": 158599,
+          "orig": 1149,
+          "promo": 899,
+          "discount": 250
+        },
+        {
+          "name": "32 Degrees 男輕量羽絨外套",
+          "sku": 2010523,
+          "orig": 1749,
+          "promo": 1399,
+          "discount": 350
+        },
+        {
+          "name": "32 Degrees 女絎縫連帽外套",
+          "sku": 2010460,
+          "orig": 949,
+          "promo": 749,
+          "discount": 200
+        },
+        {
+          "name": "Tommy Hilfiger 女長版連帽外套",
+          "sku": 2010471,
+          "orig": 2749,
+          "promo": 2199,
+          "discount": 550
+        },
+        {
+          "name": "32 Degrees 女羽絨背心",
+          "sku": 1878949,
+          "orig": 849,
+          "promo": 679,
+          "discount": 170
+        },
+        {
+          "name": "3M 新絲舒眠單人涼透被 150公分 X 180公分",
+          "sku": 111136,
+          "orig": 2499,
+          "promo": 1999,
+          "discount": 500
+        },
+        {
+          "name": "Brush Finch 女羽絨外套",
+          "sku": 8524663,
+          "orig": 2049,
+          "promo": 1639,
+          "discount": 410
+        },
+        {
+          "name": "Scotch & Soda 女牛仔外套",
+          "sku": 158489,
+          "orig": 849,
+          "promo": 649,
+          "discount": 200
+        },
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    },
+    {
+      "tab_id": "hero-travel",
+      "label": "2026 > 2027 跨年必備",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_Travel",
+      "source": "hero",
+      "n_products": 23,
+      "products": [
+        {
+          "name": "舒特膚長效潤膚霜 550公克",
+          "sku": 137177,
+          "orig": 499,
+          "promo": 399,
+          "discount": 100
+        },
+        {
+          "name": "顧可飛 黃金比例金盞花葉黃素+紅藻蝦紅素軟膠囊 130粒",
+          "sku": 147910,
+          "orig": 989,
+          "promo": 789,
+          "discount": 200
+        },
+        {
+          "name": "善存 3效順暢益生菌粉末顆粒 90包",
+          "sku": 145212,
+          "orig": 1329,
+          "promo": 1069,
+          "discount": 260
+        },
+        {
+          "name": "威德 益生菌保護力配方 3公克 X 60包",
+          "sku": 142037,
+          "orig": 1599,
+          "promo": 1279,
+          "discount": 320
+        },
+        {
+          "name": "Vital Proteins 膠原蛋白粉 680公克",
+          "sku": 1303463,
+          "orig": 1169,
+          "promo": 929,
+          "discount": 240
+        },
+        {
+          "name": "沖繩薑黃堂 琥金發酵薑黃錠 5錠 X 140包",
+          "sku": 145931,
+          "orig": 865,
+          "promo": 695,
+          "discount": 170
+        },
+        {
+          "name": "正官庄 28D高麗蔘活力飲 100毫升 X 20瓶",
+          "sku": 86999,
+          "orig": 969,
+          "promo": 769,
+          "discount": 200
+        },
+        {
+          "name": "3M 雙線牙線棒組合包 950支",
+          "sku": 327109,
+          "orig": 749,
+          "promo": 599,
+          "discount": 150
+        },
+        {
+          "name": "Costco 好市多帆布購物袋 2入組",
+          "sku": 2015334,
+          "orig": 349,
+          "promo": 289,
+          "discount": 60
+        },
+        {
+          "name": "Cath Kidston 護手霜 30毫升 X 8入",
+          "sku": 253374,
+          "orig": 459,
+          "promo": 364,
+          "discount": 95
+        },
+        {
+          "name": "徠芬 往復式電動刮鬍刀 P3",
+          "sku": 163007,
+          "orig": 2999,
+          "promo": 2409,
+          "discount": 590
+        },
+        {
+          "name": "Schiff MegaRed 濃縮純淨藻油 Omega-3 軟膠囊(食品) 50顆",
+          "sku": 142926,
+          "orig": 1319,
+          "promo": 1059,
+          "discount": 260
+        },
+        {
+          "name": "Tescom 大風量負離子吹風機 TD570TW",
+          "sku": 152520,
+          "orig": 1519,
+          "promo": 1189,
+          "discount": 330
+        },
+        {
+          "name": "JBL Live 670NC 耳罩式降噪藍牙耳機",
+          "sku": 153876,
+          "orig": 2399,
+          "promo": 1899,
+          "discount": 500
+        },
+        {
+          "name": "Palladium 女橘標防水鯊齒鞋",
+          "sku": 156947,
+          "orig": 2859,
+          "promo": 2259,
+          "discount": 600
+        },
+        {
+          "name": "New Balance 女W996慢跑鞋",
+          "sku": 160661,
+          "orig": 2559,
+          "promo": 2059,
+          "discount": 500
+        },
+        {
+          "name": "New Balance 男U996慢跑鞋",
+          "sku": 160660,
+          "orig": 2559,
+          "promo": 2059,
+          "discount": 500
+        },
+        {
+          "name": "Reebok 男慢跑鞋",
+          "sku": 2037432,
+          "orig": 1369,
+          "promo": 1089,
+          "discount": 280
+        },
+        {
+          "name": "香蕉船 兒童防曬乳液 SPF 50+ PA++++ 90毫升 X 3入",
+          "sku": 403688,
+          "orig": 599,
+          "promo": 479,
+          "discount": 120
+        },
+        {
+          "name": "Delsey 22吋+29吋行李箱 2入組",
+          "sku": 156483,
+          "orig": 5599,
+          "promo": 4579,
+          "discount": 1020
+        },
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    },
+    {
+      "tab_id": "hero-christmas",
+      "label": "妝點聖誕氣息 / 聖誕倒數",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_Christmas",
+      "source": "hero",
+      "n_products": 14,
+      "products": [
+        {
+          "name": "Life Comfort 隨意毯 152公分 X 177公分",
+          "sku": 1796171,
+          "orig": 555,
+          "promo": 439,
+          "discount": 116
+        },
+        {
+          "name": "Sony 3.1聲道 BRAVIA Theatre Bar 5 單件式喇叭搭配無線重低音揚聲器 HT-B500",
+          "sku": 162420,
+          "orig": 11949,
+          "promo": 9549,
+          "discount": 2400
+        },
+        {
+          "name": "Sony PlayStation 5 DualSense 無線控制器 珍珠白 + 充電座",
+          "sku": 161796,
+          "orig": 3329,
+          "promo": 3069,
+          "discount": 260
+        },
+        {
+          "name": "SNUGGLE 精油香氛室內擴香組 150毫升 X 2入",
+          "sku": 160643,
+          "orig": 549,
+          "promo": 439,
+          "discount": 110
+        },
+        {
+          "name": "Hotel Suite 雙人鵝絨絲被 180公分 X 210公分",
+          "sku": 136305,
+          "orig": 2799,
+          "promo": 2239,
+          "discount": 560
+        },
+        {
+          "name": "Yankee Candle 車用香氛吊飾 5入",
+          "sku": 1806537,
+          "orig": 399,
+          "promo": 325,
+          "discount": 74
+        },
+        {
+          "name": "Sand + Fog 香氛噴霧 1公升",
+          "sku": 163134,
+          "orig": 539,
+          "promo": 429,
+          "discount": 110
+        },
+        {
+          "name": "COCODOR 旋轉木馬燭罩 + 大豆蠟燭 130公克 X 4入組",
+          "sku": 163201,
+          "orig": 959,
+          "promo": 759,
+          "discount": 200
+        },
+        {
+          "name": "Nintendo Switch 2 寶可夢傳說 Z-A + Pokémon Pokopia 組合",
+          "sku": 163907,
+          "orig": 18799,
+          "promo": 18099,
+          "discount": 700
+        },
+        {
+          "name": "OVO 小蘋果 HD 增強版智慧投影機 U3-S",
+          "sku": 163732,
+          "orig": 12499,
+          "promo": 9999,
+          "discount": 2500
+        },
+        {
+          "name": "3M 新絲舒眠單人涼透被 150公分 X 180公分",
+          "sku": 111136,
+          "orig": 2499,
+          "promo": 1999,
+          "discount": 500
+        },
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    },
+    {
+      "tab_id": "hero-bedding",
+      "label": "舒適睡眠 / 寢具寢飾推薦",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_Bedding",
+      "source": "hero",
+      "n_products": 13,
+      "products": [
+        {
+          "name": "Hotel Suite 雙人鵝絨絲被 180公分 X 210公分",
+          "sku": 136305,
+          "orig": 2799,
+          "promo": 2239,
+          "discount": 560
+        },
+        {
+          "name": "Life Comfort 隨意毯 152公分 X 177公分",
+          "sku": 1796171,
+          "orig": 555,
+          "promo": 439,
+          "discount": 116
+        },
+        {
+          "name": "La Belle 雙人300織純棉刺繡被套床包4件組 150公分 X 186公分 藤蔓款",
+          "sku": 136117,
+          "orig": 3199,
+          "promo": 2549,
+          "discount": 650
+        },
+        {
+          "name": "La Belle 雙人特大300織純棉刺繡被套床包4件組 180公分 X 210公分 藤蔓款",
+          "sku": 136128,
+          "orig": 3799,
+          "promo": 2999,
+          "discount": 800
+        },
+        {
+          "name": "La Belle 雙人加大300織純棉刺繡被套床包4件組 180公分 X 186公分 藤蔓款",
+          "sku": 136119,
+          "orig": 3399,
+          "promo": 2699,
+          "discount": 700
+        },
+        {
+          "name": "La Belle 雙人300織純棉刺繡被套床包4件組 150公分 X 186公分 葉子款",
+          "sku": 136118,
+          "orig": 3199,
+          "promo": 2549,
+          "discount": 650
+        },
+        {
+          "name": "La Belle 雙人加大300織純棉刺繡被套床包4件組 180公分 X 186公分 葉子款",
+          "sku": 136120,
+          "orig": 3399,
+          "promo": 2699,
+          "discount": 700
+        },
+        {
+          "name": "La Belle 雙人特大300織純棉刺繡被套床包4件組 180公分 X 210公分 葉子款",
+          "sku": 136129,
+          "orig": 3799,
+          "promo": 2999,
+          "discount": 800
+        },
+        {
+          "name": "Heniemo 舒適透氣坐墊 40公分 X 40公分 X 5公分",
+          "sku": 160949,
+          "orig": 539,
+          "promo": 429,
+          "discount": 110
+        },
+        {
+          "name": "3M 新絲舒眠單人涼透被 150公分 X 180公分",
+          "sku": 111136,
+          "orig": 2499,
+          "promo": 1999,
+          "discount": 500
+        },
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    },
+    {
+      "tab_id": "hero-3c",
+      "label": "3C / 電視 / 筆電優惠",
+      "period": "2026-12-14 ~ 12/27",
+      "url": "https://www.costco.com.tw/c/Hero_3C",
+      "source": "hero",
+      "n_products": 9,
+      "products": [
+        {
+          "name": "Sony PlayStation 5 DualSense 無線控制器 珍珠白 + 充電座",
+          "sku": 161796,
+          "orig": 3329,
+          "promo": 3069,
+          "discount": 260
+        },
+        {
+          "name": "JBL Live 670NC 耳罩式降噪藍牙耳機",
+          "sku": 153876,
+          "orig": 2399,
+          "promo": 1899,
+          "discount": 500
+        },
+        {
+          "name": "TCL 85吋 A400M 高階 QD-Mini LED 量子智能連網液晶顯示器 不含視訊盒 85A400M",
+          "sku": 161724,
+          "orig": 59999,
+          "promo": 47999,
+          "discount": 12000
+        },
+        {
+          "name": "Nintendo Switch 2 寶可夢傳說 Z-A + Pokémon Pokopia 組合",
+          "sku": 163907,
+          "orig": 18799,
+          "promo": 18099,
+          "discount": 700
+        },
+        {
+          "name": "Hisense 50吋 4K HSR 120 Hi-QLED 量子點杜比影音雙認證 AI 語音 VIDAA 智慧連網影遊顯示器 50Q6S",
+          "sku": 163476,
+          "orig": 15999,
+          "promo": 12799,
+          "discount": 3200
+        },
+        {
+          "name": "OVO 小蘋果 HD 增強版智慧投影機 U3-S",
+          "sku": 163732,
+          "orig": 12499,
+          "promo": 9999,
+          "discount": 2500
+        },
+        {
+          "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
+          "sku": 312200,
+          "orig": 1439,
+          "promo": 1100,
+          "discount": 339
+        },
+        {
+          "name": "星巴克 佛羅娜綜合咖啡豆 1.13公斤",
+          "sku": 408462,
+          "orig": 1035,
+          "promo": 835,
+          "discount": 200
+        },
+        {
+          "name": "益節 加強型迷你錠 60錠",
+          "sku": 363985,
+          "orig": 1399,
+          "promo": 1119,
+          "discount": 280
+        }
+      ]
+    }
   ]
 }
