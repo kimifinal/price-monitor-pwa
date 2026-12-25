@@ -18,6 +18,9 @@ import { SNAPSHOT_DIR, joinBase } from './offline-cache.js'
 // Build-time import of the baked snapshot (the SAME pattern as catalog.js / mvm.js),
 // so the detail view needs zero network — `recordBySku` (below) is its bySku lookup.
 import costcoHistoryData from '../data/costco-history.json'
+// #135: live-first — master 最新 snapshot（live-data bootstrap 填入的 slot）
+// 優先；bundled import 降為離線 fallback。slot 無值時行為與純 bundled 相同。
+import { resolveHistorySource } from './live-data.js'
 
 /** Committed baked-in snapshot, resolved relative to the app base. */
 export const SNAPSHOT_PATHS = {
@@ -159,14 +162,18 @@ async function tryEndpoint({ live, snapshot }, baseURL, source, fetch, mayProbeL
  *   drop_pct_from_high / at_all_time_low), or null
  */
 let _historyBySku = null
+// #135: memo 失效鍵 — source identity 變了（bootstrap 換來源）就重建。
+let _historySrc = null
 function historyBySku() {
-  if (_historyBySku) return _historyBySku
+  const src = resolveHistorySource(costcoHistoryData)
+  if (_historyBySku && _historySrc === src) return _historyBySku
   const bySku = new Map()
-  const items = Array.isArray(costcoHistoryData?.items) ? costcoHistoryData.items : []
+  const items = Array.isArray(src?.items) ? src.items : []
   for (const it of items) {
     if (it && it.sku != null) bySku.set(String(it.sku), it)
   }
   _historyBySku = bySku
+  _historySrc = src
   return bySku
 }
 

@@ -13,6 +13,9 @@
 * unparseable `first_seen` never crashes a filter.
  */
 import costcoHistoryData from '../data/costco-history.json'
+// #135: live-first — master 最新 snapshot（live-data bootstrap 填入的 slot）
+// 優先；bundled import 降為離線 fallback。slot 無值時行為與純 bundled 相同。
+import { resolveHistorySource } from './live-data.js'
 import { formatTWD } from './format.js'
 
 /**
@@ -23,6 +26,17 @@ import { formatTWD } from './format.js'
 export const allItems = Array.isArray(costcoHistoryData?.items)
   ? costcoHistoryData.items
   : []
+
+/**
+ * #135: live-first 的 items 來源 — master 最新 snapshot 有值時用 live 的，
+ * 否則回落 bundled allItems。在 computed 裡呼叫時讀 slot 建立 reactive
+ * tracking，bootstrap 換來源時新品清單自動更新。
+ * @returns {Array<object>} items（live 或 bundled，shape 已驗證）
+ */
+export function currentItems() {
+  const src = resolveHistorySource(costcoHistoryData)
+  return Array.isArray(src?.items) ? src.items : []
+}
 
 /**
  * Milliseconds of an ISO timestamp, or NaN when the value is missing/unparseable.
@@ -115,7 +129,9 @@ export function sortNew(list, mode = 'newest') {
 * @returns {Array} items with `first_seen` ≤ days, sorted newest → oldest
  */
 export function newArrivals(days = 30, refDate = new Date()) {
-  const items = withinPeriods(allItems, days, refDate)
+  // #135: live-first — 用 currentItems()（master 最新優先、bundled fallback），
+  // 不再直接讀 module 層 allItems。
+  const items = withinPeriods(currentItems(), days, refDate)
   return sortNew(items, 'newest')
 }
 

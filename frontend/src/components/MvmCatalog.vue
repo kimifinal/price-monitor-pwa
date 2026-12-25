@@ -27,6 +27,10 @@ const props = defineProps({
   initialTab: { type: String, default: '' },
   // the crawl date, shown in the footer (else the footer omits it)
   sourceDate: { type: String, default: '' },
+  // #135: honest data state — 'live' (master 最新 bake) | 'loading'
+  // (bootstrap 進行中，畫面上是 bundled 副本) | 'fallback' (離線 baked)。
+  // 預設 'fallback'：不傳時行為與 #135 前完全相同（誠實：那就是 bundled）。
+  dataState: { type: String, default: 'fallback' },
 })
 
 // active 檔期 — #96: period-aware default (the first 檔期 still open TODAY
@@ -92,8 +96,25 @@ const SORT_MODES = [
   { key: 'price', label: '金額' },
 ]
 
-const footerText = computed(() =>
-  props.sourceDate ? `圖片欄待補。資料於 ${props.sourceDate} 抓取，離線 baked。` : '圖片欄待補。',
+// #135: footer 的來源標籤必須反映「實際載入的是什麼」——live 成功時不能再
+// 說「離線 baked」；loading 時明示「更新中」；fallback（含未傳 prop）維持
+// 原文案。sourceDate 為空時維持「圖片欄待補。」不加任何來源子句（gate 19）。
+const footerText = computed(() => {
+  if (!props.sourceDate) return '圖片欄待補。'
+  if (props.dataState === 'live') {
+    return `圖片欄待補。資料於 ${props.sourceDate} 抓取，master 最新。`
+  }
+  if (props.dataState === 'loading') {
+    return `圖片欄待補。資料於 ${props.sourceDate} 抓取，離線副本 · 更新中…`
+  }
+  return `圖片欄待補。資料於 ${props.sourceDate} 抓取，離線 baked。`
+})
+
+// #135: 副標的「離線 baked」同樣誠實——live 時改說 master 最新。
+const subText = computed(() =>
+  props.dataState === 'live'
+    ? '每週檔期目錄，master 最新：選一檔期，看該期間所有品項的品名、促價、折幅、類型與分類。'
+    : '每週檔期目錄，離線 baked：選一檔期，看該期間所有品項的品名、促價、折幅、類型與分類。',
 )
 </script>
 
@@ -105,7 +126,7 @@ const footerText = computed(() =>
         <span>好市多 MVM 檔期</span>
       </h1>
       <p class="mvm-sub">
-        每週檔期目錄，離線 baked：選一檔期，看該期間所有品項的品名、促價、折幅、類型與分類。
+        {{ subText }}
       </p>
     </header>
 

@@ -21,6 +21,9 @@ import MvmCatalog from './components/MvmCatalog.vue'
 // byte-identical and stays the default view (mobile=false).
 import MobileApp from './components/mobile/MobileApp.vue'
 import { loadMvmCatalog } from './lib/mvm.js'
+// #135: runtime fetch master 最新資料 — bootstrap 在 onMounted 觸發；
+// mvmDataState 給 MVM 目錄的 honest 標籤用（live/loading/fallback）。
+import { loadLiveData, mvmDataState } from './lib/live-data.js'
 // issue #23: live-section collapse + 3-state filter. Pure helpers that REUSE the
 // verdict SSOT (monitor.js) — never re-derive a verdict. FOLD_LIMIT is left out of
 // this import: foldCards already applies it as its internal default, so importing
@@ -32,15 +35,17 @@ const items = ref(loadItems())
 const alerts = computed(() => alertedItems(items.value))
 const sorted = computed(() => sortByUrgency(items.value))
 
-// --- MVM 檔期目錄（離線 baked，6 檔期） -----------------------------------
-// Baked in src/data/mvm.json, so the WHOLE catalog renders offline with no
-// fetch — mirroring how loadLiveHistory keeps the 比價 cards offline-safe. The
-// default active tab is the first 檔期 carrying products (MvmCatalog picks it;
+// --- MVM 檔期目錄（#135 live-first，6 檔期） --------------------------------
+// Bundled in src/data/mvm.json renders FIRST (offline-safe, never blank)；
+// #135: computed 包 loadMvmCatalog() — 裡面讀 live-data slot 建立 reactive
+// tracking，onMounted 的 bootstrap 填入 slot 後整個目錄自動 swap 成 master
+// 最新 bake（swap 模式：先 bundled、後 live，honest 標籤見 MvmCatalog）。
+// The default active tab is the first 檔期 carrying products (MvmCatalog picks it;
 // an empty 檔期 never owns the first screen).
-const mvm = loadMvmCatalog()
-const mvmTabs = mvm.tabs
-const mvmPriceTypes = mvm.priceTypes
-const mvmSourceDate = mvm.sourceDate
+const mvm = computed(() => loadMvmCatalog())
+const mvmTabs = computed(() => mvm.value.tabs)
+const mvmPriceTypes = computed(() => mvm.value.priceTypes)
+const mvmSourceDate = computed(() => mvm.value.sourceDate)
 
 // #49 案 B: which shell is shown. The dark PWA (.app markup below) is the
 // default tree; the warm mobile shell is an overlay. Never mutates the dark
@@ -126,6 +131,9 @@ const liveCards = ref([])
 // only when truly empty (post-load, no data).
 const loading = ref(true)
 onMounted(async () => {
+  // #135: bootstrap — fetch master 最新 bake/snapshot（6s 逾時、永不 throws）。
+  // 不 await：MVM 目錄先渲染 bundled，slot 填入後 computed 自動 swap。
+  loadLiveData()
   try {
     const base = import.meta.env.BASE_URL || ''
     liveCards.value = await loadLiveHistory(base)
@@ -285,6 +293,7 @@ function onWatchlistChange(wl) {
         :tabs="mvmTabs"
         :price-types="mvmPriceTypes"
         :source-date="mvmSourceDate"
+        :data-state="mvmDataState"
       />
     </section>
   </div>
