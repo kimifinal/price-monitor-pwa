@@ -44,6 +44,8 @@ const sorted = computed(() => sortByUrgency(items.value))
 // an empty 檔期 never owns the first screen).
 const mvm = computed(() => loadMvmCatalog())
 const mvmTabs = computed(() => mvm.value.tabs)
+// #137: hero 活動（top-level campaigns[] 區塊）——與 MVM 檔期並列同一 chip 列。
+const mvmCampaigns = computed(() => mvm.value.campaigns)
 const mvmPriceTypes = computed(() => mvm.value.priceTypes)
 const mvmSourceDate = computed(() => mvm.value.sourceDate)
 
@@ -291,6 +293,7 @@ function onWatchlistChange(wl) {
     <section class="mvm" data-section="mvm">
       <MvmCatalog
         :tabs="mvmTabs"
+        :campaigns="mvmCampaigns"
         :price-types="mvmPriceTypes"
         :source-date="mvmSourceDate"
         :data-state="mvmDataState"

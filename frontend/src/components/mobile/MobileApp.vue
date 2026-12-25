@@ -80,6 +80,11 @@ const catalog = loadCatalog()
 const searchQuery = ref('')
 const filteredCatalog = computed(() => filterCatalog(catalog, searchQuery.value))
 const filteredMvm = computed(() => filterMvmTabs(mvm.value.tabs, searchQuery.value))
+// #137: hero 活動與檔期走同一支頂欄搜尋過濾（filterMvmTabs 對「骨架＋products」
+// 形狀通用）——搜尋命中 hero 品項時 chip 列與清單維持一致。
+const filteredCampaigns = computed(() =>
+  filterMvmTabs(mvm.value.campaigns || [], searchQuery.value),
+)
 
 // #112: 只有 全部／特價 兩個 tab 的清單吃過濾；新品／追蹤／我的（與詳情頁）
 // 的清單不過濾——搜索框在這些 view 停用＋placeholder 提示，避免「打字無
@@ -264,6 +269,7 @@ function onNotifyGoWatch() {
       <MvmMobileCatalog
         v-else-if="active === 'deal'"
         :tabs="filteredMvm"
+        :campaigns="filteredCampaigns"
         :price-types="mvm.priceTypes"
         :source-date="mvm.sourceDate"
         :data-state="mvmDataState"

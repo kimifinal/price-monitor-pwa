@@ -12,6 +12,7 @@ import SectionIcon from './SectionIcon.vue'
 import MvmProductCard from './MvmProductCard.vue'
 import {
   defaultActiveTabForToday,
+  activeHeroCampaigns,
   tabCountText,
   categoriesOf,
   filterByCategory,
@@ -21,6 +22,9 @@ import {
 const props = defineProps({
   // costco_mvm.tabs (6 檔期)
   tabs: { type: Array, default: () => [] },
+  // #137: costco_mvm.campaigns — hero 活動（耶誕/跨年…），與 MVM 檔期並列
+  // 同一 chip 列；不傳 → 行為與 #137 前完全相同。
+  campaigns: { type: Array, default: () => [] },
   // costco_mvm.price_types (3 types + label/meaning)
   priceTypes: { type: Object, default: () => ({}) },
   // the tab to open first (else the first tab that carries products)
@@ -35,7 +39,15 @@ const props = defineProps({
 
 // active 檔期 — #96: period-aware default (the first 檔期 still open TODAY
 // that carries products; an ended 檔期 no longer owns the first screen).
-const activeTab = ref(defaultActiveTabForToday(props.tabs, props.initialTab))
+// #137: 無 open 檔期時首屏讓給有效 hero 活動（#12 優先序：有效檔期 > hero）。
+const activeTab = ref(
+  defaultActiveTabForToday(props.tabs, props.initialTab, undefined, props.campaigns),
+)
+
+// #137: 並列 chip 列（Kimi 拍板）——MVM 檔期（含歷史/過期，現有行為）＋有效
+// hero 活動（activeHeroCampaigns：過期/無期間/removed 排除）。campaigns 不傳
+// → chips 內容與 tabs 相同（向後相容）。
+const chips = computed(() => [...props.tabs, ...activeHeroCampaigns(props.campaigns)])
 
 const activeTabObj = computed(
   () =>
@@ -43,9 +55,9 @@ const activeTabObj = computed(
     // archive 檔期 the user clicked); the fallbacks only fire when the default
     // resolved to '' (empty pool) — there a 官方撤頁 ghost must not own the
     // first screen, so prefer a live tab, else the very first (honest empty).
-    props.tabs.find((t) => t && t.tab_id === activeTab.value) ||
-    props.tabs.find((t) => t && !t.removed) ||
-    props.tabs[0] ||
+    chips.value.find((t) => t && t.tab_id === activeTab.value) ||
+    chips.value.find((t) => t && !t.removed) ||
+    chips.value[0] ||
     {},
 )
 
@@ -133,7 +145,7 @@ const subText = computed(() =>
     <!-- 6 檔期 tab bar. Each is a real <button>; the non-active ones mount no grid. -->
     <nav class="mvm-tabs" aria-label="選擇檔期">
       <button
-        v-for="tab in tabs"
+        v-for="tab in chips"
         :key="tab.tab_id"
         type="button"
         class="mvm-tab"

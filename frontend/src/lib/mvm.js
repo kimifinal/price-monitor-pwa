@@ -45,7 +45,7 @@ import { formatTWD } from './format.js'
  * synchronous：讀 slot 讓 computed 裡的呼叫建立 reactive tracking（App /
  * MobileApp 以 computed 包這呼叫），bootstrap 換來源時整個目錄自動更新，
  * 不需要 async dance。
- * @returns {{ tabs: Array<object>, priceTypes: object<string,object>, sourceDate: string }}
+ * @returns {{ tabs: Array<object>, campaigns: Array<object>, priceTypes: object<string,object>, sourceDate: string }}
  */
 export function loadMvmCatalog() {
   const src = resolveMvmSource(mvmData)
@@ -53,6 +53,11 @@ export function loadMvmCatalog() {
   // the snapshot have no `products` key at all. Downstream (the lazy grid +
   // isEmptyTab) then treats a missing-tab and an empty-tab identically.
   const rawTabs = Array.isArray(src.tabs) ? src.tabs : []
+  // #137: hero 活動 — top-level `campaigns[]` 獨立區塊（**不進 tabs[]**：現有
+  // MVM 消費者與對 tabs 的斷言零差異）。與 tabs 同款正規化：非 object 元素丟
+  // 棄、products 補齊；舊 bake 無此 key → []（零差異）。#135 live-first：live
+  // payload 帶 campaigns 時同源讀到，不需新 fetch 邏輯。
+  const rawCampaigns = Array.isArray(src.campaigns) ? src.campaigns : []
   return {
     // #135 gate 19：live 來源的 tabs 可能混進 null/字串等非 object 元素——下面的
     // map 會讀 t.products，單一 null 元素就能讓 computed 在 render 期 throw
@@ -68,6 +73,15 @@ export function loadMvmCatalog() {
       ),
     priceTypes: src.price_types || {},
     sourceDate: src.source_date || '',
+    campaigns: rawCampaigns
+      .filter((c) => c && typeof c === 'object')
+      .map((c) =>
+        c.products == null
+          ? { ...c, products: [] }
+          : Array.isArray(c.products)
+            ? c
+            : { ...c, products: [] },
+      ),
   }
 }
 
@@ -95,14 +109,27 @@ export function defaultActiveTab(tabs, initialTab) {
  * 檔期 is expired (or none is live-with-products), falls back to
  * defaultActiveTab's old rule so the page still opens something. `refDate` is
  * injectable so a test can pin "today" without waiting a real day.
+ * #137: optional `campaigns` — when NO MVM 檔期 is open-with-products today,
+ * the first screen yields to a live hero campaign (#12 優先序：有效檔期 >
+ * 有效 hero 活動；hero 同守 #96 MF-1 未開始規則與有品項規則)。不傳 →
+ * 行為與 #137 前完全相同（向後相容）。
  * @param {Array<object>} tabs
  * @param {string} [initialTab]
  * @param {Date} [refDate]
+ * @param {Array<object>} [campaigns] #137: hero campaigns (loadMvmCatalog().campaigns)
  * @returns {string} a tab_id
  */
-export function defaultActiveTabForToday(tabs, initialTab, refDate) {
+export function defaultActiveTabForToday(tabs, initialTab, refDate, campaigns) {
   const list = Array.isArray(tabs) ? tabs : []
-  if (initialTab && list.some((t) => t && t.tab_id === initialTab)) return initialTab
+  // #137: initialTab 也可以是 hero 活動（搜尋跳轉／deep link）——只認 active
+  // 的（過期/無期間的不認，落回下面的優先序）。
+  const camps = activeHeroCampaigns(campaigns, refDate)
+  if (
+    initialTab &&
+    (list.some((t) => t && t.tab_id === initialTab) ||
+      camps.some((c) => c && c.tab_id === initialTab))
+  )
+    return initialTab
   const ref = refDate instanceof Date ? refDate : new Date()
   const today = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate())
   // #96 MF-1: a 檔期 whose START is still in the future is not "open today" —
@@ -117,6 +144,13 @@ export function defaultActiveTabForToday(tabs, initialTab, refDate) {
     (t) => t && Array.isArray(t.products) && t.products.length > 0,
   )
   if (live) return live.tab_id
+  // #137/#12: 無 MVM 檔期 open-with-products → 首屏讓給有效的 hero 活動——
+  // 與檔期同規則（#96 MF-1 未開始不搶首屏、無品項不搶）。camps 已由
+  // activeHeroCampaigns 排除過期/無期間者。
+  const campLive = camps
+    .filter((c) => !notYetStarted(c))
+    .find((c) => Array.isArray(c.products) && c.products.length > 0)
+  if (campLive) return campLive.tab_id
   // Nothing open today: the old rule, but never over a not-yet-started 檔期
   // (an all-future pool leaves it empty, so '' is the honest answer) and never
   // over a #131 官方撤頁 removed 檔期 — a ghost placeholder must not own the
@@ -423,6 +457,32 @@ export function isPeriodExpired(tab, refDate) {
 export function activePeriods(tabs, refDate) {
   const list = Array.isArray(tabs) ? tabs : []
   return list.filter((t) => !(t && t.removed) && !isPeriodExpired(t, refDate))
+}
+
+/**
+ * #137: the hero campaigns to PRESENT — drop the ended ones (isPeriodExpired,
+ * the SAME source as MVM 檔期) and the #131 lesson defense: a hero entry with
+ * NO parseable period is excluded HERE. isPeriodExpired returns false for
+ * date-less entries (= never expires), so a hero bake that ever lost its
+ * period would become a ghost chip — this filter rather drops it than keeps
+ * it. (The backend eligibility rule already refuses to bake period-less
+ * campaigns; this is the frontend's last line of defense.) Pure + null-safe;
+ * never mutates the input.
+ * @param {Array<object>} campaigns
+ * @param {Date} [refDate]
+ * @returns {Array<object>} a filtered copy
+ */
+export function activeHeroCampaigns(campaigns, refDate) {
+  const list = Array.isArray(campaigns) ? campaigns : []
+  const ref = refDate instanceof Date ? refDate : new Date()
+  return list.filter(
+    (c) =>
+      c &&
+      typeof c === 'object' &&
+      !c.removed &&
+      parsePeriodEnd(c.period, ref.getFullYear()) != null &&
+      !isPeriodExpired(c, refDate),
+  )
 }
 
 /**
