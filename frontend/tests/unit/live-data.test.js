@@ -252,6 +252,23 @@ describe('live-first 消費者 — slot 換來源時讀到 live、重置後回�
     expect(loadMvmCatalog().sourceDate).toBe(bundled.sourceDate)
   })
 
+  it('loadMvmCatalog：tabs 混進 null/字串壞元素 → 丟棄壞的、序列變短不崩潰（#135 gate 19）', () => {
+    // shape gate 只檢查 Array.isArray(tabs)——live payload 的壞元素會直達這裡。
+    // map 會讀 t.products：沒有 filter 的話，一個 null 就讓 computed 在 render
+    // 期 throw（App.vue 白畫面）。釘住「序列變短而非崩潰」的降級契約。
+    liveMvm.value = {
+      tabs: [null, 'junk', 42, { tab_id: 'ok-1', label: '正常檔期', products: [] }],
+      price_types: {},
+      source_date: '2099-01-01',
+    }
+    const catalog = loadMvmCatalog()
+    expect(catalog.tabs).toHaveLength(1)
+    expect(catalog.tabs[0].tab_id).toBe('ok-1')
+
+    liveMvm.value = null
+    expect(loadMvmCatalog().tabs.some((t) => t.tab_id === 'ok-1')).toBe(false)
+  })
+
   it('recordBySku：live slot → live record；重置 → null（memo 因 source identity 改變而重建）', () => {
     // 先建立 bundled memo（9990001 不在 bundled → null）
     expect(recordBySku(9990001)).toBeNull()

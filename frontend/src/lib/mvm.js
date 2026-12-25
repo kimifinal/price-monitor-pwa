@@ -54,13 +54,18 @@ export function loadMvmCatalog() {
   // isEmptyTab) then treats a missing-tab and an empty-tab identically.
   const rawTabs = Array.isArray(src.tabs) ? src.tabs : []
   return {
-    tabs: rawTabs.map((t) =>
-      t && t.products == null
-        ? { ...t, products: [] }
-        : Array.isArray(t.products)
-          ? t
-          : { ...t, products: [] },
-    ),
+    // #135 gate 19：live 來源的 tabs 可能混進 null/字串等非 object 元素——下面的
+    // map 會讀 t.products，單一 null 元素就能讓 computed 在 render 期 throw
+    // （App.vue 白畫面）。非 object 元素直接丟棄：序列變短而非崩潰。
+    tabs: rawTabs
+      .filter((t) => t && typeof t === 'object')
+      .map((t) =>
+        t.products == null
+          ? { ...t, products: [] }
+          : Array.isArray(t.products)
+            ? t
+            : { ...t, products: [] },
+      ),
     priceTypes: src.price_types || {},
     sourceDate: src.source_date || '',
   }
