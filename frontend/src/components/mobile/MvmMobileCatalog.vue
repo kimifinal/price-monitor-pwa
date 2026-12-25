@@ -22,6 +22,7 @@ import {
   defaultActiveTab,
   sectionHeader,
   activePeriods,
+  activeHeroCampaigns,
   categoriesOf,
 } from '../../lib/mvm.js'
 import {
@@ -33,6 +34,9 @@ import { resolveMvmJump } from '../../lib/search.js'
 
 const props = defineProps({
   tabs: { type: Array, default: () => [] },
+  // #137: hero 活動（耶誕/跨年…）— 與 MVM 檔期並列同一 chip 列；不傳 →
+  // 行為與 #137 前完全相同。
+  campaigns: { type: Array, default: () => [] },
   priceTypes: { type: Object, default: () => ({}) },
   initialTab: { type: String, default: '' },
   sourceDate: { type: String, default: '' },
@@ -55,7 +59,14 @@ const refForHeader = () => (props.refDate instanceof Date ? props.refDate : unde
 // 切換檔期 renders ONLY periods that are still open. activePeriods drops an
 // 已過期 檔期 (its 結束日 < today); empty-but-future 檔期 stay — Kimi only asked
 // to remove EXPIRED ones, not empty ones.
-const periods = computed(() => activePeriods(props.tabs, refForHeader()))
+// #137: 並列 chip 列（Kimi 拍板）——MVM open 檔期在前、有效 hero 活動在後
+// （activeHeroCampaigns：過期/無期間/removed 排除）。hero 帶期間（後端資格
+// 規則保證），無期間幽靈在此再擋一層（#131 教訓）。graceful empty（#131）
+// 於此自動退為最後防線：MVM+hero 全空 → periods 空 → hasActive false。
+const periods = computed(() => [
+  ...activePeriods(props.tabs, refForHeader()),
+  ...activeHeroCampaigns(props.campaigns, refForHeader()),
+])
 const hasActive = computed(() => periods.value.length > 0)
 
 // The user's selection (a chip click) / the auto default — first 檔期 with
@@ -63,7 +74,11 @@ const hasActive = computed(() => periods.value.length > 0)
 // scans ALL tabs, so it can name an 已過期 檔期; the resolution below NEVER
 // renders a removed chip — it falls back to the first OPEN period the moment a
 // selection has expired.
-const selectedTab = ref(defaultActiveTab(props.tabs, props.initialTab))
+// #137: scan the MERGED list (MVM 在前、hero 在後)——#12 優先序（有效檔期 >
+// hero）由掃描順序自然導出；campaigns 空時與舊行為相同。
+const selectedTab = ref(
+  defaultActiveTab([...props.tabs, ...props.campaigns], props.initialTab),
+)
 const activeTab = computed(() => {
   const list = periods.value
   if (!list.length) return {} // every 檔期 已結束 -> the graceful empty state
@@ -190,8 +205,13 @@ function selectTab(t) {
 // #115：搜尋後自動跳檔期——目前檔期 0 命中且其他檔期有命中時，跳到首個
 // 有命中的檔期（骨架順序）。只改 selectedTab 選中狀態、不觸碰 tabs 骨架
 // 資料；query 空白或所有檔期皆 0 命中時 resolveMvmJump 回 null → 不跳。
-watch([() => props.searchQuery, () => props.tabs], () => {
-  const target = resolveMvmJump(props.tabs, activeTabId.value, props.searchQuery)
+// #137：跳轉範圍含 hero 活動（merged 骨架順序＝MVM 在前、hero 在後）。
+watch([() => props.searchQuery, () => props.tabs, () => props.campaigns], () => {
+  const target = resolveMvmJump(
+    [...props.tabs, ...props.campaigns],
+    activeTabId.value,
+    props.searchQuery,
+  )
   if (target && target !== activeTabId.value) selectedTab.value = target
 })
 

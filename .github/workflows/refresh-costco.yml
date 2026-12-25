@@ -161,6 +161,15 @@ jobs:
         # 嚴禁編價。細節見 backend/mvm_daily.py。
         run: python3 scripts/refresh_mvm.py
 
+      - name: Refresh Hero 活動頁 (#137 — 首頁發現 + 期間資格 + search API 價格驗證 → 烘 mvm.json campaigns)
+        # 排程安全：首頁／單頁失敗 → 保留現有 campaigns 並 exit 0（不紅 Cron，
+        # #131 PageGoneError 哲學）。首頁 SSR 發現 /c/Hero_* 活動頁（耶誕／跨年
+        # 等），頁首站-wide banner 的期間（M/D~M/D）＝資格證據；逐 SKU search
+        # API 驗證 price<basePrice 才烘入 top-level campaigns[]（不進 tabs[]，
+        # MVM 消費者零差異），嚴禁編價。缺口記 data/costco_mvm/{date}_hero.json。
+        # 細節見 backend/hero_campaigns.py。
+        run: python3 scripts/refresh_hero.py
+
       - name: Scan + deliver alerts (#2 — reuses the price_verdict SSOT)
         # Reads the persisted history, fires an alert per SKU that crosses an alarm
         # verdict AND isn't already in the dedup state. Routing: use the explicit

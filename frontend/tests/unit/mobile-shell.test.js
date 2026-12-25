@@ -6,7 +6,7 @@ import NewArrivalsMobile from '../../src/components/mobile/NewArrivalsMobile.vue
 import WatchMobile from '../../src/components/mobile/WatchMobile.vue'
 import CatalogMobile from '../../src/components/mobile/CatalogMobile.vue'
 import MeMobile from '../../src/components/mobile/MeMobile.vue'
-import { loadMvmCatalog, activePeriods } from '../../src/lib/mvm.js'
+import { loadMvmCatalog, activePeriods, activeHeroCampaigns } from '../../src/lib/mvm.js'
 
 // #48 — the warm e-commerce mobile shell (案 B / #49).
 // The and 5-tab 底部導航: 特價 / 新品 / 追蹤 / 全部 / 我的.
@@ -32,7 +32,12 @@ const mountShell = () => mount(MobileApp)
 // #131: the OPEN-檔期 chip count is DERIVED via activePeriods at the pinned
 // clock (已過期 + removed 幽靈 both dropped by the same filter the component
 // uses) instead of hard-coding 7 — green before AND after removed marks land.
-const expectedOpenChips = () => activePeriods(loadMvmCatalog().tabs).length
+// #137: chip 列＝MVM open 檔期＋有效 hero 活動（並列，Kimi 拍板）——同為
+// derived：bundled bake 無 campaigns 區塊時第二項恆 0，bot 烘入後自動計入。
+const expectedOpenChips = () => {
+  const c = loadMvmCatalog()
+  return activePeriods(c.tabs).length + activeHeroCampaigns(c.campaigns).length
+}
 beforeAll(() => {
   vi.useFakeTimers()
   vi.setSystemTime(2026, 10, 16, 12, 0, 0)
