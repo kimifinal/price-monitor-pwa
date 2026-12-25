@@ -189,9 +189,25 @@ def test_resolve_period_invalid_dates_are_none():
 
 
 def test_resolve_period_tie_prefers_earlier_year():
-    # 同分（leap 年構造：2024-07-02 對 1/1~1/3 距 2024 與 2025 各 183 天）→
-    # 取較早年（最近一次發生＝保守：過期頁不冒充未來場）
-    assert resolve_period("1/1~1/3", date(2024, 7, 2)) == (date(2024, 1, 1), date(2024, 1, 3))
+    # 同分（leap 年構造：2024-01-03～2025-01-01 全 364 天，真正中點 2024-07-03
+    # 距 2024 與 2025 檔期各 182 天）→ 取較早年（最近一次發生＝保守：過期頁
+    # 不冒充未來場）。錨點必須是真正中點——若用 07-02（距 181/183 不同分），
+    # strict-< 的 tie-break 規則失去鑑別力（<= 回歸選 2025 也抓不到）。
+    assert resolve_period("1/1~1/3", date(2024, 7, 3)) == (date(2024, 1, 1), date(2024, 1, 3))
+
+
+def test_resolve_period_reversed_explicit_range_is_none():
+    # 幽靈期間防線（#137 審查）：end 年 explicit 且早於 start（官網筆誤／反向
+    # 區間）→ 視為不可解析、不烘（與月日非法 13/45 同哲學）。無此守衛時
+    # refresh() 會烘出 end<start 的幽靈 chip——end≥today 時前端 isPeriodExpired
+    # 救不了（它只擋 end<today），chip 會帶著不可能的期間渲染。
+    # 無年分支結構上不會反向（跨年規則強制 end 年＝start 年+1），不適用。
+    assert resolve_period("2026-12-14~2025-01-01", TODAY) is None
+    assert resolve_period("2027-01-01~2026-12-14", TODAY) is None
+    assert resolve_period("2026-12-14~2026-01-03", TODAY) is None
+    # 合法跨年（end 年較晚）不受影響
+    assert resolve_period("2026-12-28~2027-01-03", TODAY) == (
+        date(2026, 12, 28), date(2027, 1, 3))
 
 
 def test_resolve_period_fullwidth_tilde():

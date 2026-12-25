@@ -189,6 +189,8 @@ def resolve_period(period_text, today):
       過期頁自然以 end<today 出局，不會冒充未來場；保守：寧可判過期不烘）。
     * 跨年（end 月日 < start 月日）→ end 年＝start 年+1（任務規則）。
     * 月日非法（13/45）→ None（＝無可解析期間，不烘＋記 log）。
+    * end 年 explicit 且早於 start 年（反向區間，官網資料矛盾）→ None
+      （同上；無此守衛會烘出 end<start 的幽靈期間，前端擋不住 end≥today 者）。
     """
     m = _PERIOD_RE.search(period_text or "")
     if not m:
@@ -204,7 +206,9 @@ def resolve_period(period_text, today):
             return None
         if y2 is not None:
             end = _safe_date(int(y2), em, ed)
-            return (start, end) if end is not None else None
+            if end is None or end < start:
+                return None  # 反向區間＝矛盾資料 → 不烘（幽靈期間防線）
+            return (start, end)
         end_year = y1 + 1 if (em, ed) < (sm, sd) else y1
         end = _safe_date(end_year, em, ed)
         return (start, end) if end is not None else None
