@@ -917,7 +917,7 @@
       "period": "2026-12-14 ~ 12/27",
       "url": "https://www.costco.com.tw/c/Hero_Coffee",
       "source": "hero",
-      "n_products": 10,
+      "n_products": 9,
       "products": [
         {
           "name": "西雅圖二合一咖啡 21公克 X 100入",
@@ -948,11 +948,11 @@
           "discount": 114
         },
         {
-          "name": "Magnum 藍山調合咖啡豆 907公克",
-          "sku": 468577,
-          "orig": 739,
-          "promo": 599,
-          "discount": 140
+          "name": "星巴克 派克市場 + 家常美式咖啡膠囊 72顆 適用NESCAFE Dolce Gusto機器",
+          "sku": 136621,
+          "orig": 1549,
+          "promo": 1209,
+          "discount": 340
         },
         {
           "name": "星巴克 太妃核果風味拿鐵 + 焦糖瑪奇朵咖啡膠囊 48顆 適用NESCAFE Dolce Gusto機器",
@@ -960,13 +960,6 @@
           "orig": 999,
           "promo": 799,
           "discount": 200
-        },
-        {
-          "name": "星巴克 派克市場 + 家常美式咖啡膠囊 72顆 適用NESCAFE Dolce Gusto機器",
-          "sku": 136621,
-          "orig": 1549,
-          "promo": 1209,
-          "discount": 340
         },
         {
           "name": "西雅圖 即品約克夏奶茶 25公克 X 100入 X 120組",
@@ -997,7 +990,7 @@
       "period": "2026-12-14 ~ 12/27",
       "url": "https://www.costco.com.tw/c/Hero_KeepWarm",
       "source": "hero",
-      "n_products": 22,
+      "n_products": 21,
       "products": [
         {
           "name": "正負零 23公升 除濕機 XQJ-DC020",
@@ -1077,18 +1070,18 @@
           "discount": 3600
         },
         {
-          "name": "32 Degrees 女羽絨外套",
-          "sku": 158599,
-          "orig": 1149,
-          "promo": 899,
-          "discount": 250
-        },
-        {
           "name": "32 Degrees 男輕量羽絨外套",
           "sku": 2010523,
           "orig": 1749,
           "promo": 1399,
           "discount": 350
+        },
+        {
+          "name": "32 Degrees 女羽絨外套",
+          "sku": 158599,
+          "orig": 1149,
+          "promo": 899,
+          "discount": 250
         },
         {
           "name": "32 Degrees 女絎縫連帽外套",
@@ -1098,13 +1091,6 @@
           "discount": 200
         },
         {
-          "name": "Tommy Hilfiger 女長版連帽外套",
-          "sku": 2010471,
-          "orig": 2749,
-          "promo": 2199,
-          "discount": 550
-        },
-        {
           "name": "32 Degrees 女羽絨背心",
           "sku": 1878949,
           "orig": 849,
@@ -1112,18 +1098,18 @@
           "discount": 170
         },
         {
+          "name": "Tommy Hilfiger 女長版連帽外套",
+          "sku": 2010471,
+          "orig": 2749,
+          "promo": 2199,
+          "discount": 550
+        },
+        {
           "name": "3M 新絲舒眠單人涼透被 150公分 X 180公分",
           "sku": 111136,
           "orig": 2499,
           "promo": 1999,
           "discount": 500
-        },
-        {
-          "name": "Brush Finch 女羽絨外套",
-          "sku": 8524663,
-          "orig": 2049,
-          "promo": 1639,
-          "discount": 410
         },
         {
           "name": "Scotch & Soda 女牛仔外套",
@@ -1234,18 +1220,18 @@
           "discount": 95
         },
         {
-          "name": "徠芬 往復式電動刮鬍刀 P3",
-          "sku": 163007,
-          "orig": 2999,
-          "promo": 2409,
-          "discount": 590
-        },
-        {
           "name": "Schiff MegaRed 濃縮純淨藻油 Omega-3 軟膠囊(食品) 50顆",
           "sku": 142926,
           "orig": 1319,
           "promo": 1059,
           "discount": 260
+        },
+        {
+          "name": "徠芬 往復式電動刮鬍刀 P3",
+          "sku": 163007,
+          "orig": 2999,
+          "promo": 2409,
+          "discount": 590
         },
         {
           "name": "Tescom 大風量負離子吹風機 TD570TW",
@@ -1262,22 +1248,8 @@
           "discount": 500
         },
         {
-          "name": "Palladium 女橘標防水鯊齒鞋",
-          "sku": 156947,
-          "orig": 2859,
-          "promo": 2259,
-          "discount": 600
-        },
-        {
           "name": "New Balance 女W996慢跑鞋",
           "sku": 160661,
-          "orig": 2559,
-          "promo": 2059,
-          "discount": 500
-        },
-        {
-          "name": "New Balance 男U996慢跑鞋",
-          "sku": 160660,
           "orig": 2559,
           "promo": 2059,
           "discount": 500
@@ -1288,6 +1260,20 @@
           "orig": 1369,
           "promo": 1089,
           "discount": 280
+        },
+        {
+          "name": "Palladium 女橘標防水鯊齒鞋",
+          "sku": 156947,
+          "orig": 2859,
+          "promo": 2259,
+          "discount": 600
+        },
+        {
+          "name": "New Balance 男U996慢跑鞋",
+          "sku": 160660,
+          "orig": 2559,
+          "promo": 2059,
+          "discount": 500
         },
         {
           "name": "香蕉船 兒童防曬乳液 SPF 50+ PA++++ 90毫升 X 3入",
