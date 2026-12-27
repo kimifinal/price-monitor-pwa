@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-26 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-27 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -102,13 +102,22 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Centennial-Semi-Open-Bluetooth-Headphones-TAH2000/p/159895"
   },
   {
-    "name": "SteelSeries 賽睿 Arctis Pro 無線電競耳機麥克風",
-    "price": 5599.0,
+    "name": "Jabra Evolve 10 頭戴式 USB 有線耳機麥克風",
+    "price": 799.0,
     "currency": "TWD",
-    "sku": "156610",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610",
+    "sku": "156907",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Evolve-10-Wired-Headset-with-Noise-Cancelling-Microphone/p/156907",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SteelSeries-Arctis-Pro-Wireless-Gaming-Headphones/p/156610"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Evolve-10-Wired-Headset-with-Noise-Cancelling-Microphone/p/156907"
+  },
+  {
+    "name": "Nintendo Switch 2 寶可夢傳說 Z-A + Pokémon Pokopia 組合 | Costco...",
+    "price": 18099.0,
+    "currency": "TWD",
+    "sku": "163907",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Video-Games-Consoles/Nintendo-Switch-2-Bundle-Pokemon-Legends-Z-A-Pokemon-Pokopia/p/163907",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Video-Games-Consoles/Nintendo-Switch-2-Bundle-Pokemon-Legends-Z-A-Pokemon-Pokopia/p/163907"
   },
   {
     "name": "Philips Hi-fi 頭戴式藍牙耳機 TAH5209BK",
@@ -120,13 +129,13 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Hi-fi-Over-ear-Wireless-Bluetooth-Headphones-TAH5209BK/p/153489"
   },
   {
-    "name": "JBL Flip Essential 2 可攜式防水藍牙喇叭",
-    "price": 2999.0,
+    "name": "Insta360 GO Ultra 運動攝影機套裝組",
+    "price": 12699.0,
     "currency": "TWD",
-    "sku": "153210",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/JBL-Flip-Essential-2-Portable-Waterproof-Bluetooth-Speaker/p/153210",
+    "sku": "155144",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/Insta360-GO-Ultra-Action-Camera-Set/p/155144",
     "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Bluetooth-Speakers-Landline-Phones/JBL-Flip-Essential-2-Portable-Waterproof-Bluetooth-Speaker/p/153210"
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/Insta360-GO-Ultra-Action-Camera-Set/p/155144"
   },
   {
     "name": "DJI Osmo 360 套裝組 雙電池+自拍棒+收納包",
@@ -136,15 +145,6 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/DJI-Osmo-360-Bundle-Battery-X-2-Selfie-Stick-X-1-Bag-X-1/p/159985",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/DJI-Osmo-360-Bundle-Battery-X-2-Selfie-Stick-X-1-Bag-X-1/p/159985"
-  },
-  {
-    "name": "TP-Link Tapo C425 電池式戶外安全攝影機",
-    "price": 2289.0,
-    "currency": "TWD",
-    "sku": "158488",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/TP-Link-Tapo-C425-Smart-Wire-Free-Security-Camera/p/158488",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/TP-Link-Tapo-C425-Smart-Wire-Free-Security-Camera/p/158488"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
