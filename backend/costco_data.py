@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-27 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-28 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -202,7 +202,7 @@ DEMO_BASKET = [
   },
   {
     "name": "徠芬 往復式電動刮鬍刀 P3",
-    "price": 2409.0,
+    "price": 2999.0,
     "currency": "TWD",
     "sku": "163007",
     "url": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Hair-Skin-Care-Tools/Laifen-Electric-Shaver-P3/p/163007",
@@ -256,7 +256,7 @@ DEMO_BASKET = [
   },
   {
     "name": "惠而浦 20公升第六感智能除濕機 WDEE20TW",
-    "price": 8999.0,
+    "price": 11299.0,
     "currency": "TWD",
     "sku": "143539",
     "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Dehumidifiers-Dry-Cabinets/Whirlpool-20-L-6th-Sense-Smart-Dehumidifier-WDEE20TW/p/143539",
@@ -265,7 +265,7 @@ DEMO_BASKET = [
   },
   {
     "name": "3M 淨呼吸 20公升雙效空氣清淨除濕機 FD-Y200L Plus",
-    "price": 14399.0,
+    "price": 17999.0,
     "currency": "TWD",
     "sku": "157136",
     "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Dehumidifiers-Dry-Cabinets/3M-Filtrete-20-L-Air-Purifier-Dehumidifier-FD-Y200L-Plus/p/157136",
