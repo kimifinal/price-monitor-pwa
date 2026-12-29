@@ -886,7 +886,7 @@
       "period": "2026-12-28 ~ 2027/1/3",
       "url": "https://www.costco.com.tw/c/Hero_KeepWarm",
       "source": "hero",
-      "n_products": 18,
+      "n_products": 17,
       "products": [
         {
           "name": "Life Comfort 隨意毯 152公分 X 177公分",
@@ -910,11 +910,18 @@
           "discount": 320
         },
         {
-          "name": "Hotel Suite 雙人鵝絨絲被 180公分 X 210公分",
-          "sku": 136305,
-          "orig": 2799,
-          "promo": 2239,
-          "discount": 560
+          "name": "32 Degrees 女羽絨背心",
+          "sku": 2010332,
+          "orig": 849,
+          "promo": 649,
+          "discount": 200
+        },
+        {
+          "name": "艾美特 紅外線電暖爐 Air9 木紋色",
+          "sku": 161097,
+          "orig": 2599,
+          "promo": 2049,
+          "discount": 550
         },
         {
           "name": "32 Degrees 男羽絨背心",
@@ -924,25 +931,11 @@
           "discount": 210
         },
         {
-          "name": "32 Degrees 女羽絨背心",
-          "sku": 2010332,
-          "orig": 849,
-          "promo": 649,
-          "discount": 200
-        },
-        {
           "name": "Tommy Hilfiger 女連帽外套",
           "sku": 178618,
           "orig": 1599,
           "promo": 1269,
           "discount": 330
-        },
-        {
-          "name": "艾美特 紅外線電暖爐 Air9 木紋色",
-          "sku": 161097,
-          "orig": 2599,
-          "promo": 2049,
-          "discount": 550
         },
         {
           "name": "32 Degrees 女羽絨外套",
@@ -973,18 +966,18 @@
           "discount": 550
         },
         {
-          "name": "Hotel Grand 羽毛枕 2入組 45公分 X 66公分 X 5公分",
-          "sku": 130667,
-          "orig": 1069,
-          "promo": 855,
-          "discount": 214
-        },
-        {
           "name": "Scotch & Soda 女牛仔外套",
           "sku": 158489,
           "orig": 849,
           "promo": 649,
           "discount": 200
+        },
+        {
+          "name": "Hotel Grand 羽毛枕 2入組 45公分 X 66公分 X 5公分",
+          "sku": 130667,
+          "orig": 1069,
+          "promo": 855,
+          "discount": 214
         },
         {
           "name": "Essential SPA 浴室浴簾地墊 4件組",
@@ -1022,7 +1015,7 @@
       "period": "2026-12-28 ~ 2027/1/3",
       "url": "https://www.costco.com.tw/c/Hero_Travel",
       "source": "hero",
-      "n_products": 23,
+      "n_products": 24,
       "products": [
         {
           "name": "舒特膚長效潤膚霜 550公克",
@@ -1053,6 +1046,13 @@
           "discount": 320
         },
         {
+          "name": "Vital Proteins 膠原蛋白粉 680公克",
+          "sku": 1303463,
+          "orig": 1169,
+          "promo": 929,
+          "discount": 240
+        },
+        {
           "name": "沖繩薑黃堂 琥金發酵薑黃錠 5錠 X 140包",
           "sku": 145931,
           "orig": 865,
@@ -1074,18 +1074,18 @@
           "discount": 150
         },
         {
-          "name": "Costco 好市多帆布購物袋 2入組",
-          "sku": 2015334,
-          "orig": 349,
-          "promo": 289,
-          "discount": 60
-        },
-        {
           "name": "Cath Kidston 護手霜 30毫升 X 8入",
           "sku": 253374,
           "orig": 459,
           "promo": 364,
           "discount": 95
+        },
+        {
+          "name": "Costco 好市多帆布購物袋 2入組",
+          "sku": 2015334,
+          "orig": 349,
+          "promo": 289,
+          "discount": 60
         },
         {
           "name": "Tescom 大風量負離子吹風機 TD570TW",
@@ -1095,13 +1095,6 @@
           "discount": 330
         },
         {
-          "name": "JBL Live 670NC 耳罩式降噪藍牙耳機",
-          "sku": 153876,
-          "orig": 2399,
-          "promo": 1899,
-          "discount": 500
-        },
-        {
           "name": "Schiff MegaRed 濃縮純淨藻油 Omega-3 軟膠囊(食品) 50顆",
           "sku": 142926,
           "orig": 1319,
@@ -1109,18 +1102,18 @@
           "discount": 260
         },
         {
+          "name": "JBL Live 670NC 耳罩式降噪藍牙耳機",
+          "sku": 153876,
+          "orig": 2399,
+          "promo": 1899,
+          "discount": 500
+        },
+        {
           "name": "Reebok 男慢跑鞋",
           "sku": 2037432,
           "orig": 1369,
           "promo": 1089,
           "discount": 280
-        },
-        {
-          "name": "Palladium 女橘標防水鯊齒鞋",
-          "sku": 156947,
-          "orig": 2859,
-          "promo": 2259,
-          "discount": 600
         },
         {
           "name": "New Balance 男U996慢跑鞋",
@@ -1135,6 +1128,13 @@
           "orig": 2559,
           "promo": 2059,
           "discount": 500
+        },
+        {
+          "name": "Palladium 女橘標防水鯊齒鞋",
+          "sku": 156947,
+          "orig": 2859,
+          "promo": 2259,
+          "discount": 600
         },
         {
           "name": "香蕉船 兒童防曬乳液 SPF 50+ PA++++ 90毫升 X 3入",
@@ -1231,18 +1231,18 @@
           "discount": 140
         },
         {
-          "name": "威拂 除塵魔撢組(無香) 握把 X 1 + 補充紙 X 32片",
-          "sku": 417742,
-          "orig": 429,
-          "promo": 355,
-          "discount": 74
-        },
-        {
           "name": "好神拖 手壓式洗脫雙效旋轉拖把組 附替換布盤 3入",
           "sku": 220232,
           "orig": 1069,
           "promo": 869,
           "discount": 200
+        },
+        {
+          "name": "威拂 除塵魔撢組(無香) 握把 X 1 + 補充紙 X 32片",
+          "sku": 417742,
+          "orig": 429,
+          "promo": 355,
+          "discount": 74
         },
         {
           "name": "3M 魔利 奈米銅配方萬用去污劑 500毫升 + 補充瓶3785毫升",
@@ -1287,7 +1287,7 @@
       "period": "2026-12-28 ~ 2027/1/3",
       "url": "https://www.costco.com.tw/c/Hero_Health",
       "source": "hero",
-      "n_products": 17,
+      "n_products": 18,
       "products": [
         {
           "name": "益節 加強型迷你錠 60錠",
@@ -1351,6 +1351,13 @@
           "orig": 789,
           "promo": 619,
           "discount": 170
+        },
+        {
+          "name": "Vital Proteins 膠原蛋白粉 680公克",
+          "sku": 1303463,
+          "orig": 1169,
+          "promo": 929,
+          "discount": 240
         },
         {
           "name": "沖繩薑黃堂 琥金發酵薑黃錠 5錠 X 140包",
@@ -1468,18 +1475,18 @@
           "discount": 700
         },
         {
-          "name": "Hisense 50吋 4K HSR 120 Hi-QLED 量子點杜比影音雙認證 AI 語音 VIDAA 智慧連網影遊顯示器 50Q6S",
-          "sku": 163476,
-          "orig": 15999,
-          "promo": 12799,
-          "discount": 3200
-        },
-        {
           "name": "OVO 小蘋果 HD 增強版智慧投影機 U3-S",
           "sku": 163732,
           "orig": 12499,
           "promo": 9999,
           "discount": 2500
+        },
+        {
+          "name": "Hisense 50吋 4K HSR 120 Hi-QLED 量子點杜比影音雙認證 AI 語音 VIDAA 智慧連網影遊顯示器 50Q6S",
+          "sku": 163476,
+          "orig": 15999,
+          "promo": 12799,
+          "discount": 3200
         },
         {
           "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
@@ -1512,13 +1519,6 @@
       "source": "hero",
       "n_products": 19,
       "products": [
-        {
-          "name": "吉栗源 有機甘栗仁 100 公克 X 10 包",
-          "sku": 144760,
-          "orig": 359,
-          "promo": 289,
-          "discount": 70
-        },
         {
           "name": "卡廸那95℃ 鮮脆薯條鹽味 60公克 X 10入",
           "sku": 117409,
@@ -1562,6 +1562,13 @@
           "discount": 320
         },
         {
+          "name": "Vital Proteins 膠原蛋白粉 680公克",
+          "sku": 1303463,
+          "orig": 1169,
+          "promo": 929,
+          "discount": 240
+        },
+        {
           "name": "沖繩薑黃堂 琥金發酵薑黃錠 5錠 X 140包",
           "sku": 145931,
           "orig": 865,
@@ -1597,13 +1604,6 @@
           "discount": 220
         },
         {
-          "name": "Stockmeyer 焦糖餅乾音樂盒 300公克",
-          "sku": 1339241,
-          "orig": 439,
-          "promo": 359,
-          "discount": 80
-        },
-        {
           "name": "Schiff MegaRed 濃縮純淨藻油 Omega-3 軟膠囊(食品) 50顆",
           "sku": 142926,
           "orig": 1319,
@@ -1616,6 +1616,13 @@
           "orig": 979,
           "promo": 819,
           "discount": 160
+        },
+        {
+          "name": "Stockmeyer 焦糖餅乾音樂盒 300公克",
+          "sku": 1339241,
+          "orig": 439,
+          "promo": 359,
+          "discount": 80
         },
         {
           "name": "冠寶 起司捲心餅 178.6公克 X 5包",
