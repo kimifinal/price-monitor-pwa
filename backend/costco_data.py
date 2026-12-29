@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2026-12-28 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2026-12-29 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -57,42 +57,6 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Apple-AirPods-5/p/169089"
   },
   {
-    "name": "墨覺 專業游泳骨傳導耳機",
-    "price": 2999.0,
-    "currency": "TWD",
-    "sku": "163848",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Mojawa-Bone-Conduction-Swimming-Headphones/p/163848",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Mojawa-Bone-Conduction-Swimming-Headphones/p/163848"
-  },
-  {
-    "name": "Jabra Perform Go 4 藍牙耳機",
-    "price": 2799.0,
-    "currency": "TWD",
-    "sku": "163729",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Perform-Go-4-Single-Ear-Bluetooth-Headset/p/163729",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Jabra-Perform-Go-4-Single-Ear-Bluetooth-Headset/p/163729"
-  },
-  {
-    "name": "飛利浦 觸控螢幕真無線藍芽耳機 TAT6000",
-    "price": 2899.0,
-    "currency": "TWD",
-    "sku": "159435",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Touchscreen-True-Wireless-Bluetooth-Earphones-TAT6000/p/159435",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/Philips-Touchscreen-True-Wireless-Bluetooth-Earphones-TAT6000/p/159435"
-  },
-  {
-    "name": "SHOKZ OpenSwim Pro S710 水陸兩用專業藍牙運動耳機 頁岩灰",
-    "price": 4669.0,
-    "currency": "TWD",
-    "sku": "150874",
-    "url": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SHOKZ-OpenSwim-Pro-S710-Waterproof-and-Land-Compatible-Bluetooth-Sport-Headphones-Grey/p/150874",
-    "tag": "3C",
-    "category_path": "https://www.costco.com.tw/Digital-Mobile/Wearables-Audio/Headphones-Audio-Devices/SHOKZ-OpenSwim-Pro-S710-Waterproof-and-Land-Compatible-Bluetooth-Sport-Headphones-Grey/p/150874"
-  },
-  {
     "name": "PHILIPS 百年紀念半開放頭戴式藍牙耳機-TAH2000",
     "price": 1299.0,
     "currency": "TWD",
@@ -145,6 +109,42 @@ DEMO_BASKET = [
     "url": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/DJI-Osmo-360-Bundle-Battery-X-2-Selfie-Stick-X-1-Bag-X-1/p/159985",
     "tag": "3C",
     "category_path": "https://www.costco.com.tw/Digital-Mobile/Cameras/Security-Cameras-Drones/DJI-Osmo-360-Bundle-Battery-X-2-Selfie-Stick-X-1-Bag-X-1/p/159985"
+  },
+  {
+    "name": "Acer Nitro 23.8吋 VG240Y W5 電競螢幕",
+    "price": 3999.0,
+    "currency": "TWD",
+    "sku": "163802",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Monitors/Acer-Nitro-238-inch-VG240Y-W5-Gaming-Monitor/p/163802",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Monitors/Acer-Nitro-238-inch-VG240Y-W5-Gaming-Monitor/p/163802"
+  },
+  {
+    "name": "Looploop Tag 超薄 全球定位防丟卡 2入組 AT-20C",
+    "price": 1099.0,
+    "currency": "TWD",
+    "sku": "157592",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Looploop-Tag-Ultra-Thin-Item-Finder-2-Pack-Set-AT-20C/p/157592",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Mobile-Tablets/Mobile-Tablets-Accessories/Looploop-Tag-Ultra-Thin-Item-Finder-2-Pack-Set-AT-20C/p/157592"
+  },
+  {
+    "name": "SteelSeries 賽睿 Apex 7 TKL 有線電競鍵盤(紅軸) 英文",
+    "price": 2199.0,
+    "currency": "TWD",
+    "sku": "157688",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/SteelSeries-Apex-7-TKL-RGB-Wired-Gaming-Keyboard-Red-Switch-English/p/157688",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/SteelSeries-Apex-7-TKL-RGB-Wired-Gaming-Keyboard-Red-Switch-English/p/157688"
+  },
+  {
+    "name": "飛利浦 6合1喇叭螢幕支架 SPA6500",
+    "price": 3499.0,
+    "currency": "TWD",
+    "sku": "159205",
+    "url": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Philips-6-in-1-Monitor-Dock-with-Speaker-SPA6500/p/159205",
+    "tag": "3C",
+    "category_path": "https://www.costco.com.tw/Digital-Mobile/Laptops-Computers/Keyboards-Mice-Computer-Accessories/Philips-6-in-1-Monitor-Dock-with-Speaker-SPA6500/p/159205"
   },
   {
     "name": "BOSE Solo Soundbar 電視音響 II",
