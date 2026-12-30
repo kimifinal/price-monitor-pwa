@@ -776,10 +776,10 @@
       "high": 11299.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": false,
-      "points": 6,
-      "real_points": 6,
+      "points": 7,
+      "real_points": 7,
       "first_seen": "2026-12-24T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -813,6 +813,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 11299.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 11299.0,
           "source": "costco"
         }
@@ -1350,10 +1355,10 @@
       "high": 9591.0,
       "drop_pct_from_high": 20.8,
       "at_all_time_low": true,
-      "points": 42,
-      "real_points": 28,
+      "points": 43,
+      "real_points": 29,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -1567,6 +1572,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 7599.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 7599.0,
           "source": "costco"
         }
@@ -1806,10 +1816,10 @@
       "high": 12536.81,
       "drop_pct_from_high": 20.2,
       "at_all_time_low": true,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -2123,6 +2133,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 9999.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 9999.0,
           "source": "costco"
         }
@@ -2664,10 +2679,10 @@
       "high": 4669.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 5,
-      "real_points": 5,
+      "points": 6,
+      "real_points": 6,
       "first_seen": "2026-12-24T00:00:00",
-      "last_seen": "2026-12-28T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -2696,6 +2711,11 @@
         },
         {
           "observed_at": "2026-12-28T00:00:00",
+          "price": 4669.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 4669.0,
           "source": "costco"
         }
@@ -2971,10 +2991,10 @@
       "high": 2289.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 25,
-      "real_points": 25,
+      "points": 26,
+      "real_points": 26,
       "first_seen": "2026-12-05T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -3103,6 +3123,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 2289.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 2289.0,
           "source": "costco"
         }
@@ -3477,10 +3502,10 @@
       "high": 24989.0,
       "drop_pct_from_high": 20.0,
       "at_all_time_low": true,
-      "points": 18,
-      "real_points": 18,
+      "points": 19,
+      "real_points": 19,
       "first_seen": "2026-11-26T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -3574,6 +3599,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 19989.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 19989.0,
           "source": "costco"
         }
@@ -4206,10 +4236,10 @@
       "high": 2399.0,
       "drop_pct_from_high": 20.8,
       "at_all_time_low": true,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -4525,6 +4555,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 1899.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 1899.0,
+          "source": "costco"
         }
       ]
     },
@@ -4760,10 +4795,10 @@
       "high": 12557.32,
       "drop_pct_from_high": 22.8,
       "at_all_time_low": true,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -5079,6 +5114,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 9699.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 9699.0,
+          "source": "costco"
         }
       ]
     },
@@ -5134,10 +5174,10 @@
       "high": 12699.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 3,
-      "real_points": 3,
+      "points": 4,
+      "real_points": 4,
       "first_seen": "2026-12-27T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -5156,6 +5196,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 12699.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 12699.0,
           "source": "costco"
         }
@@ -5581,10 +5626,10 @@
       "high": 799.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 17,
-      "real_points": 17,
+      "points": 18,
+      "real_points": 18,
       "first_seen": "2026-11-15T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -5673,6 +5718,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 799.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 799.0,
           "source": "costco"
         }
@@ -5775,10 +5825,10 @@
       "high": 1079.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": false,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -6094,6 +6144,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 1079.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 1079.0,
+          "source": "costco"
         }
       ]
     },
@@ -6107,10 +6162,10 @@
       "high": 17999.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": false,
-      "points": 5,
-      "real_points": 5,
+      "points": 6,
+      "real_points": 6,
       "first_seen": "2026-12-25T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -6141,6 +6196,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 17999.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 17999.0,
+          "source": "costco"
         }
       ]
     },
@@ -6154,10 +6214,10 @@
       "high": 9099.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": false,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -6471,6 +6531,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 9099.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 9099.0,
           "source": "costco"
         }
@@ -7168,10 +7233,10 @@
       "high": 2899.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 5,
-      "real_points": 5,
+      "points": 6,
+      "real_points": 6,
       "first_seen": "2026-12-24T00:00:00",
-      "last_seen": "2026-12-28T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -7200,6 +7265,11 @@
         },
         {
           "observed_at": "2026-12-28T00:00:00",
+          "price": 2899.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 2899.0,
           "source": "costco"
         }
@@ -7272,10 +7342,10 @@
       "high": 1299.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 26,
-      "real_points": 26,
+      "points": 27,
+      "real_points": 27,
       "first_seen": "2026-11-18T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -7411,6 +7481,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 1299.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 1299.0,
+          "source": "costco"
         }
       ]
     },
@@ -7424,10 +7499,10 @@
       "high": 14119.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 10,
-      "real_points": 10,
+      "points": 11,
+      "real_points": 11,
       "first_seen": "2026-12-20T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -7481,6 +7556,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 14119.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 14119.0,
           "source": "costco"
         }
@@ -7804,10 +7884,10 @@
       "high": 2599.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": false,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -8123,6 +8203,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 2599.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 2599.0,
+          "source": "costco"
         }
       ]
     },
@@ -8402,10 +8487,10 @@
       "high": 10099.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 5,
-      "real_points": 5,
+      "points": 6,
+      "real_points": 6,
       "first_seen": "2026-12-25T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -8434,6 +8519,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 10099.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 10099.0,
           "source": "costco"
         }
@@ -8630,10 +8720,10 @@
       "high": 15230.88,
       "drop_pct_from_high": 37.3,
       "at_all_time_low": true,
-      "points": 55,
-      "real_points": 41,
+      "points": 56,
+      "real_points": 42,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -8914,6 +9004,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 9549.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 9549.0,
+          "source": "costco"
         }
       ]
     },
@@ -8927,10 +9022,10 @@
       "high": 844.63,
       "drop_pct_from_high": 0.7,
       "at_all_time_low": false,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -9246,6 +9341,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 839.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 839.0,
+          "source": "costco"
         }
       ]
     },
@@ -9311,10 +9411,10 @@
       "high": 1539.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 33,
-      "real_points": 33,
+      "points": 34,
+      "real_points": 34,
       "first_seen": "2026-11-26T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -9483,6 +9583,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 1539.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 1539.0,
           "source": "costco"
         }
@@ -9565,10 +9670,10 @@
       "high": 2999.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": false,
-      "points": 5,
-      "real_points": 5,
+      "points": 6,
+      "real_points": 6,
       "first_seen": "2026-12-25T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "near_high",
         "label": "接近高點",
@@ -9597,6 +9702,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 2999.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 2999.0,
           "source": "costco"
         }
@@ -9669,10 +9779,10 @@
       "high": 10999.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 33,
-      "real_points": 33,
+      "points": 34,
+      "real_points": 34,
       "first_seen": "2026-11-26T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -9843,6 +9953,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 10999.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 10999.0,
+          "source": "costco"
         }
       ]
     },
@@ -9856,10 +9971,10 @@
       "high": 2799.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 25,
-      "real_points": 25,
+      "points": 26,
+      "real_points": 26,
       "first_seen": "2026-12-04T00:00:00",
-      "last_seen": "2026-12-28T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -9990,6 +10105,11 @@
           "observed_at": "2026-12-28T00:00:00",
           "price": 2799.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 2799.0,
+          "source": "costco"
         }
       ]
     },
@@ -10003,10 +10123,10 @@
       "high": 10099.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 26,
-      "real_points": 26,
+      "points": 27,
+      "real_points": 27,
       "first_seen": "2026-12-04T00:00:00",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -10140,6 +10260,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 10099.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 10099.0,
           "source": "costco"
         }
@@ -10187,10 +10312,10 @@
       "high": 2999.0,
       "drop_pct_from_high": 0.0,
       "at_all_time_low": true,
-      "points": 23,
-      "real_points": 23,
+      "points": 24,
+      "real_points": 24,
       "first_seen": "2026-11-26T00:00:00",
-      "last_seen": "2026-12-28T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -10311,6 +10436,11 @@
           "observed_at": "2026-12-28T00:00:00",
           "price": 2999.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 2999.0,
+          "source": "costco"
         }
       ]
     },
@@ -10324,10 +10454,10 @@
       "high": 22764.04,
       "drop_pct_from_high": 20.5,
       "at_all_time_low": true,
-      "points": 18,
-      "real_points": 4,
+      "points": 19,
+      "real_points": 5,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -10421,6 +10551,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 18099.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 18099.0,
           "source": "costco"
         }
@@ -10535,10 +10670,10 @@
       "high": 5111.17,
       "drop_pct_from_high": 16.9,
       "at_all_time_low": true,
-      "points": 54,
-      "real_points": 40,
+      "points": 55,
+      "real_points": 41,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -10814,6 +10949,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 4249.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 4249.0,
+          "source": "costco"
         }
       ]
     },
@@ -11041,10 +11181,10 @@
       "high": 10228.4,
       "drop_pct_from_high": 20.3,
       "at_all_time_low": true,
-      "points": 62,
-      "real_points": 48,
+      "points": 63,
+      "real_points": 49,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -11360,6 +11500,11 @@
           "observed_at": "2026-12-29T00:00:00",
           "price": 8149.0,
           "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
+          "price": 8149.0,
+          "source": "costco"
         }
       ]
     },
@@ -11373,10 +11518,10 @@
       "high": 4034.88,
       "drop_pct_from_high": 15.8,
       "at_all_time_low": true,
-      "points": 55,
-      "real_points": 41,
+      "points": 56,
+      "real_points": 42,
       "first_seen": "2026-10-29T16:46:26.200725",
-      "last_seen": "2026-12-29T00:00:00",
+      "last_seen": "2026-12-30T00:00:00",
       "verdict": {
         "verdict": "all_time_low",
         "label": "歷史最低 👍",
@@ -11655,6 +11800,11 @@
         },
         {
           "observed_at": "2026-12-29T00:00:00",
+          "price": 3399.0,
+          "source": "costco"
+        },
+        {
+          "observed_at": "2026-12-30T00:00:00",
           "price": 3399.0,
           "source": "costco"
         }
