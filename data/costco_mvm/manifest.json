@@ -1,6 +1,6 @@
 {
   "url": "https://www.costco.com.tw/content/fy27p3-mvm2-weekday",
-  "scraped_at": "2026-12-30",
+  "scraped_at": "2026-12-31",
   "method": "CMS v3 API (mvm-Menu 檔期 menu + mvm-Body 產品錨點) + search API (price/basePrice 線上優惠價) — #96 每日刷新；賣場限定檔期價格仍需 vision 手動烘（search API 對其只回 price==basePrice），缺口見 daily.gaps",
   "tabs": [
     {
@@ -37,7 +37,7 @@
     }
   ],
   "daily": {
-    "last_refresh": "2026-12-30",
+    "last_refresh": "2026-12-31",
     "live_tabs": [
       {
         "tab_id": "fy27p4-mvm2-weekday",
@@ -80,7 +80,7 @@
       "fy27p4-mvm2-w2 sku 162416：無線上優惠（price==basePrice=4099）",
       "fy27p4-mvm2-w2 sku 1770258：無線上優惠（price==basePrice=2659）",
       "fy27p4-mvm2-w2 sku 1570816：無線上優惠（price==basePrice=399）",
-      "fy27p4-mvm2-w2 sku 162794：search API 查無此 SKU（下架？）",
+      "fy27p4-mvm2-w2 sku 162794：無線上優惠（price==basePrice=11099）",
       "fy27p4-mvm2-w2 sku 96381：無線上優惠（price==basePrice=3199）",
       "fy27p4-mvm2-w2 sku 162751：無線上優惠（price==basePrice=3699）",
       "fy27p4-mvm2-w2 sku 145327：無線上優惠（price==basePrice=2369）",
