@@ -886,7 +886,7 @@
       "period": "2026-12-28 ~ 2027/1/3",
       "url": "https://www.costco.com.tw/c/Hero_KeepWarm",
       "source": "hero",
-      "n_products": 22,
+      "n_products": 25,
       "products": [
         {
           "name": "Life Comfort 隨意毯 152公分 X 177公分",
@@ -910,6 +910,13 @@
           "discount": 320
         },
         {
+          "name": "艾美特 紅外線電暖爐 Air9 木紋色",
+          "sku": 161097,
+          "orig": 2599,
+          "promo": 2049,
+          "discount": 550
+        },
+        {
           "name": "32 Degrees 女羽絨背心",
           "sku": 2010332,
           "orig": 849,
@@ -931,25 +938,11 @@
           "discount": 200
         },
         {
-          "name": "Tommy Hilfiger 女連帽外套",
-          "sku": 178618,
-          "orig": 1599,
-          "promo": 1269,
-          "discount": 330
-        },
-        {
           "name": "32 Degrees 女羽絨外套",
           "sku": 158599,
           "orig": 1149,
           "promo": 899,
           "discount": 250
-        },
-        {
-          "name": "32 Degrees 男輕量羽絨外套",
-          "sku": 2010523,
-          "orig": 1749,
-          "promo": 1399,
-          "discount": 350
         },
         {
           "name": "Tommy Hilfiger 女長版連帽外套",
@@ -959,11 +952,18 @@
           "discount": 550
         },
         {
-          "name": "Scotch & Soda 女牛仔外套",
-          "sku": 158489,
-          "orig": 849,
-          "promo": 649,
-          "discount": 200
+          "name": "Tommy Hilfiger 女連帽外套",
+          "sku": 178618,
+          "orig": 1599,
+          "promo": 1269,
+          "discount": 330
+        },
+        {
+          "name": "32 Degrees 男輕量羽絨外套",
+          "sku": 2010523,
+          "orig": 1749,
+          "promo": 1399,
+          "discount": 350
         },
         {
           "name": "Hotel Grand 羽毛枕 2入組 45公分 X 66公分 X 5公分",
@@ -978,6 +978,27 @@
           "orig": 755,
           "promo": 455,
           "discount": 300
+        },
+        {
+          "name": "Tommy Hilfiger 男多口袋外套",
+          "sku": 2010514,
+          "orig": 2049,
+          "promo": 1629,
+          "discount": 420
+        },
+        {
+          "name": "Scotch & Soda 女牛仔外套",
+          "sku": 158489,
+          "orig": 849,
+          "promo": 649,
+          "discount": 200
+        },
+        {
+          "name": "Tommy Hilfiger 女軟殼外套",
+          "sku": 2010452,
+          "orig": 1749,
+          "promo": 1399,
+          "discount": 350
         },
         {
           "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
@@ -1050,7 +1071,7 @@
       "period": "2026-12-28 ~ 2027/1/3",
       "url": "https://www.costco.com.tw/c/Hero_Travel",
       "source": "hero",
-      "n_products": 26,
+      "n_products": 25,
       "products": [
         {
           "name": "舒特膚長效潤膚霜 550公克",
@@ -1102,6 +1123,13 @@
           "discount": 240
         },
         {
+          "name": "3M 雙線牙線棒組合包 950支",
+          "sku": 327109,
+          "orig": 749,
+          "promo": 599,
+          "discount": 150
+        },
+        {
           "name": "Cath Kidston 護手霜 30毫升 X 8入",
           "sku": 253374,
           "orig": 459,
@@ -1114,6 +1142,13 @@
           "orig": 349,
           "promo": 289,
           "discount": 60
+        },
+        {
+          "name": "舒特膚 活化緊緻潤膚霜 340公克 X 2入",
+          "sku": 160747,
+          "orig": 1229,
+          "promo": 979,
+          "discount": 250
         },
         {
           "name": "Schiff MegaRed 濃縮純淨藻油 Omega-3 軟膠囊(食品) 50顆",
@@ -1130,25 +1165,11 @@
           "discount": 500
         },
         {
-          "name": "舒特膚 活化緊緻潤膚霜 340公克 X 2入",
-          "sku": 160747,
-          "orig": 1229,
-          "promo": 979,
-          "discount": 250
-        },
-        {
           "name": "Reebok 男慢跑鞋",
           "sku": 2037432,
           "orig": 1369,
           "promo": 1089,
           "discount": 280
-        },
-        {
-          "name": "Bondstreet Ultimate 多功能後背包",
-          "sku": 1805676,
-          "orig": 1349,
-          "promo": 1089,
-          "discount": 260
         },
         {
           "name": "Palladium 女橘標防水鯊齒鞋",
@@ -1158,15 +1179,15 @@
           "discount": 600
         },
         {
-          "name": "New Balance 男U996慢跑鞋",
-          "sku": 160660,
+          "name": "New Balance 女W996慢跑鞋",
+          "sku": 160661,
           "orig": 2559,
           "promo": 2059,
           "discount": 500
         },
         {
-          "name": "New Balance 女W996慢跑鞋",
-          "sku": 160661,
+          "name": "New Balance 男U996慢跑鞋",
+          "sku": 160660,
           "orig": 2559,
           "promo": 2059,
           "discount": 500
@@ -1191,13 +1212,6 @@
           "orig": 599,
           "promo": 479,
           "discount": 120
-        },
-        {
-          "name": "3M 雙線牙線棒組合包 950支",
-          "sku": 327109,
-          "orig": 749,
-          "promo": 599,
-          "discount": 150
         },
         {
           "name": "吉栗源 有機甘栗仁 100 公克 X 10 包",
@@ -1416,13 +1430,6 @@
           "discount": 260
         },
         {
-          "name": "來復易 復健褲內褲型成人紙尿褲 XL號 48片",
-          "sku": 159278,
-          "orig": 1299,
-          "promo": 1035,
-          "discount": 264
-        },
-        {
           "name": "威德 益生菌保護力配方 3公克 X 60包",
           "sku": 142037,
           "orig": 1599,
@@ -1432,6 +1439,13 @@
         {
           "name": "來復易 復健褲內褲型成人紙尿褲 M號 64片",
           "sku": 207970,
+          "orig": 1299,
+          "promo": 1035,
+          "discount": 264
+        },
+        {
+          "name": "來復易 復健褲內褲型成人紙尿褲 XL號 48片",
+          "sku": 159278,
           "orig": 1299,
           "promo": 1035,
           "discount": 264
@@ -1692,15 +1706,8 @@
       "period": "2026-12-28 ~ 2027/1/3",
       "url": "https://www.costco.com.tw/c/Hero_NYGift",
       "source": "hero",
-      "n_products": 23,
+      "n_products": 24,
       "products": [
-        {
-          "name": "吉栗源 有機甘栗仁 100 公克 X 10 包",
-          "sku": 144760,
-          "orig": 359,
-          "promo": 289,
-          "discount": 70
-        },
         {
           "name": "卡廸那95℃ 鮮脆薯條鹽味 60公克 X 10入",
           "sku": 117409,
@@ -1721,6 +1728,13 @@
           "orig": 989,
           "promo": 789,
           "discount": 200
+        },
+        {
+          "name": "韓味不二 鹽烤海苔 5公克 X 36入",
+          "sku": 98701,
+          "orig": 459,
+          "promo": 379,
+          "discount": 80
         },
         {
           "name": "善存 3效順暢益生菌粉末顆粒 90包",
@@ -1786,11 +1800,11 @@
           "discount": 260
         },
         {
-          "name": "Stockmeyer 焦糖餅乾音樂盒 300公克",
-          "sku": 1339241,
-          "orig": 439,
-          "promo": 359,
-          "discount": 80
+          "name": "冠寶 起司捲心餅 178.6公克 X 5包",
+          "sku": 8876836,
+          "orig": 489,
+          "promo": 399,
+          "discount": 90
         },
         {
           "name": "老協珍 冷凍四方封肉 1000公克",
@@ -1800,11 +1814,11 @@
           "discount": 160
         },
         {
-          "name": "冠寶 起司捲心餅 178.6公克 X 5包",
-          "sku": 8876836,
-          "orig": 489,
-          "promo": 399,
-          "discount": 90
+          "name": "Stockmeyer 焦糖餅乾音樂盒 300公克",
+          "sku": 1339241,
+          "orig": 439,
+          "promo": 359,
+          "discount": 80
         },
         {
           "name": "舒潔 三層抽取式衛生紙 120抽 X 64入",
@@ -1826,6 +1840,13 @@
           "orig": 749,
           "promo": 599,
           "discount": 150
+        },
+        {
+          "name": "吉栗源 有機甘栗仁 100 公克 X 10 包",
+          "sku": 144760,
+          "orig": 359,
+          "promo": 289,
+          "discount": 70
         },
         {
           "name": "益節 加強型迷你錠 60錠",
