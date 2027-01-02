@@ -1,6 +1,6 @@
 """Offline snapshot of Costco 3C + 家電 PDP prices.
 
-Refreshed 2027-01-01 via BFS crawl of Costco PDP "相關推薦" links
+Refreshed 2027-01-02 via BFS crawl of Costco PDP "相關推薦" links
 (15 家電 + 15 3C items, all real SKUs).
 Used by the API (live=False default) and by the offline unit tests so CI stays
 offline-safe and free of 429 limits.
@@ -237,49 +237,49 @@ DEMO_BASKET = [
     "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-21-CH-Soundbar-TAB6309/p/147918"
   },
   {
-    "name": "DeWALT 得偉 乾濕兩用吸塵器",
-    "price": 3399.0,
+    "name": "飛利浦 7.1.4 無線重低音家庭劇院 Soundbar TAB8750/96",
+    "price": 18999.0,
     "currency": "TWD",
-    "sku": "6677010",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/DeWALT-DryWet-Vacuum/p/6677010",
+    "sku": "159453",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-714-Dolby-Atmos-Soundbar-TAB875096/p/159453",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Small-Appliances/Vacuums-Floor-Care/DeWALT-DryWet-Vacuum/p/6677010"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Philips-714-Dolby-Atmos-Soundbar-TAB875096/p/159453"
   },
   {
-    "name": "Honeywell X560 UVC 殺菌空氣清淨機 HPA560WTW",
-    "price": 21599.0,
+    "name": "Soodatek 2.0聲道二合一分離式聲霸",
+    "price": 599.0,
     "currency": "TWD",
-    "sku": "158372",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-X560-UVC-Air-Purifier-HPA560WTW/p/158372",
+    "sku": "154302",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Soodatek-20Ch-2-in-1-Detachable-Soundbar/p/154302",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-X560-UVC-Air-Purifier-HPA560WTW/p/158372"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Soodatek-20Ch-2-in-1-Detachable-Soundbar/p/154302"
   },
   {
-    "name": "Honeywell 濾網 HRF-ARVP300",
-    "price": 2699.0,
+    "name": "Sony 黑膠唱盤音響組",
+    "price": 32999.0,
     "currency": "TWD",
-    "sku": "157667",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-Filter-HRF-ARVP300/p/157667",
+    "sku": "163975",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Sony-Stereo-Turntable-Audio-System/p/163975",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Honeywell-Filter-HRF-ARVP300/p/157667"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Sony-Stereo-Turntable-Audio-System/p/163975"
   },
   {
-    "name": "伊萊克斯 空氣清淨機 Pure A9 PA91-406GY",
-    "price": 9269.0,
+    "name": "TCL Q85H 7.1.4聲道 Dolby Atmos 重低音旗艦級家庭劇院聲霸",
+    "price": 22999.0,
     "currency": "TWD",
-    "sku": "136398",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Electrolux-Tailored-Air-Purifier-Pure-A9-PA91-406GY/p/136398",
+    "sku": "154771",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/TCL-Q85H-714-Channel-Dolby-Atmos-Soundbar-with-Wireless-Subwoofer-and-Satellite-Speakers/p/154771",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Electrolux-Tailored-Air-Purifier-Pure-A9-PA91-406GY/p/136398"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/TCL-Q85H-714-Channel-Dolby-Atmos-Soundbar-with-Wireless-Subwoofer-and-Satellite-Speakers/p/154771"
   },
   {
-    "name": "Winix 一級能效智能雙效濾淨空氣清淨機 T800",
-    "price": 6599.0,
+    "name": "Denon Home 550 Soundbar+無線重低音組合",
+    "price": 34999.0,
     "currency": "TWD",
-    "sku": "163419",
-    "url": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Smart-Air-Purifier-T800/p/163419",
+    "sku": "153201",
+    "url": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Denon-Home-550-Soundbar-with-Wireless-Subwoofer/p/153201",
     "tag": "家電",
-    "category_path": "https://www.costco.com.tw/Televisions-Appliances/Cooling-Heating-Air-Treatment/Air-Purifiers-Filters-Accessories/Winix-Smart-Air-Purifier-T800/p/163419"
+    "category_path": "https://www.costco.com.tw/Televisions-Appliances/TV-Home-Entertainment/Soundbars-Home-Theater/Denon-Home-550-Soundbar-with-Wireless-Subwoofer/p/153201"
   }
 ]
 
